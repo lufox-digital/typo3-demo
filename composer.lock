@@ -1842,16 +1842,16 @@
         },
         {
             "name": "friendsoftypo3/visual-editor",
-            "version": "1.11.1",
+            "version": "1.12.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/FriendsOfTYPO3/visual_editor.git",
-                "reference": "a56ed8f09235107de214007751615aa5d4b4a1a6"
+                "reference": "b50dbb11f4bf63801d9b7842cf82e3dddd485092"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/FriendsOfTYPO3/visual_editor/zipball/a56ed8f09235107de214007751615aa5d4b4a1a6",
-                "reference": "a56ed8f09235107de214007751615aa5d4b4a1a6",
+                "url": "https://api.github.com/repos/FriendsOfTYPO3/visual_editor/zipball/b50dbb11f4bf63801d9b7842cf82e3dddd485092",
+                "reference": "b50dbb11f4bf63801d9b7842cf82e3dddd485092",
                 "shasum": ""
             },
             "require": {
@@ -1880,6 +1880,10 @@
             "type": "typo3-cms-extension",
             "extra": {
                 "typo3/cms": {
+                    "Package": {
+                        "providesPackages": []
+                    },
+                    "version": "dev-",
                     "extension-key": "visual_editor",
                     "cms-package-dir": "{$vendor-dir}/typo3/cms"
                 }
@@ -1907,10 +1911,10 @@
             ],
             "support": {
                 "issues": "https://github.com/FriendsOfTYPO3/visual_editor/issues",
-                "source": "https://github.com/FriendsOfTYPO3/visual_editor/tree/1.11.1"
+                "source": "https://github.com/FriendsOfTYPO3/visual_editor/tree/1.12.0"
             },
-            "time": "2026-11-16T22:07:06+00:00",
-            "published-time": "2026-11-16T22:08:12+00:00"
+            "time": "2026-12-03T06:37:21+00:00",
+            "published-time": "2026-12-03T06:43:37+00:00"
         },
         {
             "name": "georgringer/news",
