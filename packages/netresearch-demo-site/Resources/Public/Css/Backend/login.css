@@ -9,3 +9,75 @@
 .typo3-login .btn-login:focus-visible {
     outline-color: var(--typo3-text-color-primary);
 }
+
+/*
+ * Lufox look of the backend login, matched to the Lufox sign-in pages of
+ * GitLab and Jira: the crystal fox on a violet starry sky with a light sweep
+ * every 4 seconds. ext_localconf.php sets cosmic-bg.webp as the core login
+ * background image; core puts it on .typo3-login. The rules below place it
+ * as GitLab does and add the glow layer.
+ */
+.typo3-login {
+    background-color: #0d0b24;
+    background-position: 30% 50%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+.typo3-login-inner {
+    position: relative;
+    z-index: 1;
+}
+
+/* Glow layer: a light map of the fox, floor and nebula, seen through a band
+   that runs from bottom right to top left every 4 s. */
+.typo3-login::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: url(../../Images/Backend/cosmic-glow.webp) 30% 50% / cover no-repeat;
+    mix-blend-mode: screen;
+    mask-image: repeating-linear-gradient(-15.5deg, rgb(0 0 0 / 0.011) 0.00vh, rgb(0 0 0 / 0.011) 2.95vh, rgb(0 0 0 / 0.011) 5.90vh, rgb(0 0 0 / 0.011) 8.85vh, rgb(0 0 0 / 0.011) 11.80vh, rgb(0 0 0 / 0.011) 14.75vh, rgb(0 0 0 / 0.013) 17.70vh, rgb(0 0 0 / 0.014) 20.65vh, rgb(0 0 0 / 0.015) 23.60vh, rgb(0 0 0 / 0.016) 26.55vh, rgb(0 0 0 / 0.018) 29.50vh, rgb(0 0 0 / 0.030) 32.45vh, rgb(0 0 0 / 0.067) 35.40vh, rgb(0 0 0 / 0.145) 38.35vh, rgb(0 0 0 / 0.275) 41.30vh, rgb(0 0 0 / 0.453) 44.25vh, rgb(0 0 0 / 0.651) 47.20vh, rgb(0 0 0 / 0.829) 50.15vh, rgb(0 0 0 / 0.938) 53.10vh, rgb(0 0 0 / 0.982) 56.05vh, rgb(0 0 0 / 1.000) 59.00vh, rgb(0 0 0 / 0.816) 61.95vh, rgb(0 0 0 / 0.634) 64.90vh, rgb(0 0 0 / 0.431) 67.85vh, rgb(0 0 0 / 0.252) 70.80vh, rgb(0 0 0 / 0.119) 73.75vh, rgb(0 0 0 / 0.042) 76.70vh, rgb(0 0 0 / 0.004) 79.65vh, rgb(0 0 0 / 0.000) 82.60vh, rgb(0 0 0 / 0.000) 85.55vh, rgb(0 0 0 / 0.000) 88.50vh, rgb(0 0 0 / 0.000) 91.45vh, rgb(0 0 0 / 0.000) 94.40vh, rgb(0 0 0 / 0.000) 97.35vh, rgb(0 0 0 / 0.000) 100.30vh, rgb(0 0 0 / 0.000) 103.25vh, rgb(0 0 0 / 0.000) 106.20vh, rgb(0 0 0 / 0.000) 109.15vh, rgb(0 0 0 / 0.000) 112.10vh, rgb(0 0 0 / 0.000) 115.05vh, rgb(0 0 0 / 0.000) 118.00vh);
+    mask-size: calc(100vw + 40vh) 220vh;
+    mask-repeat: no-repeat;
+    mask-position: 0 0;
+    animation: lx-sweep 4s linear infinite;
+    pointer-events: none;
+}
+@keyframes lx-sweep {
+    from { mask-position: 0 0; }
+    to { mask-position: -31.55vh -113.72vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .typo3-login::after {
+        display: none;
+    }
+}
+
+/* Lufox logo (ext_localconf.php sets it; core inlines the SVG). The file is
+   1340 px wide; GitLab shows it at 224 x 56. Its word mark is black, so it
+   takes the scheme's text colour and stays readable on the dark card. */
+.typo3-login-logo svg {
+    width: 224px;
+    max-width: 100%;
+    height: auto;
+}
+.typo3-login-logo svg path[fill="#000000"] {
+    fill: var(--typo3-text-color-base);
+}
+
+/* In the dark scheme the #3A383D button sits on a near-black card; a light
+   border keeps its outline visible (#8a8888 on the card: above 3:1). */
+@media (prefers-color-scheme: dark) {
+    .typo3-login .btn-login {
+        --typo3-btn-border-color: #8a8888;
+        --typo3-btn-hover-border-color: #8a8888;
+        --typo3-btn-focus-border-color: #8a8888;
+    }
+}
+
+/* Violet glow around the card, as on GitLab. */
+.typo3-login .card-login {
+    box-shadow: 0 0 0 1px rgb(200 161 255 / .35), 0 0 48px rgb(124 92 255 / .35);
+}

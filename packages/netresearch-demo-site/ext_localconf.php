@@ -15,12 +15,18 @@ $GLOBALS['TYPO3_CONF_VARS']['RTE']['Presets']['default'] = 'EXT:netresearch_demo
 $GLOBALS['TYPO3_CONF_VARS']['RTE']['Presets']['bootstrap'] = 'EXT:netresearch_demo_site/Configuration/RTE/Default.yaml';
 
 // Backend login colour. The login button carries white text on this colour;
-// unset, core falls back to #f80, which gives that text 2.39:1. #257880 is the
-// Netresearch teal for a fill under white text (5.15:1). Core applies the same
-// value to the logo accent and the card border, and derives the button's focus
-// ring from it — that ring is corrected in Css/Backend/login.css.
+// unset, core falls back to #f80, which gives that text 2.39:1. #3A383D is the
+// dark sign-in button of the Lufox GitLab and Jira login pages (white text
+// 11.5:1). Core applies the same value to the logo accent and the card border,
+// and derives the button's focus ring from it — that ring is corrected in
+// Css/Backend/login.css.
 // A hex value, because core declares this setting as type=color.
-$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['backend']['loginHighlightColor'] = '#257880';
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['backend']['loginHighlightColor'] = '#3A383D';
+// Lufox login look: the crystal fox background (its placement and the animated
+// glow layer are in Css/Backend/login.css) and the Lufox logo on the card.
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['backend']['loginBackgroundImage'] = 'EXT:netresearch_demo_site/Resources/Public/Images/Backend/cosmic-bg.webp';
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['backend']['loginLogo'] = 'EXT:netresearch_demo_site/Resources/Public/Images/Backend/lufox-logo.svg';
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['backend']['loginLogoAlt'] = 'Lufox';
 $GLOBALS['TYPO3_CONF_VARS']['BE']['stylesheets']['netresearch_demo_site'] = 'EXT:netresearch_demo_site/Resources/Public/Css/Backend/login.css';
 
 // Route ERROR-level (and above) log records to the database log (sys_log) in
