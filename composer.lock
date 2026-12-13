@@ -4750,16 +4750,16 @@
         },
         {
             "name": "netresearch/t3-cowriter",
-            "version": "v3.28.11",
+            "version": "v3.28.12",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-cowriter.git",
-                "reference": "54a4c4cd0d2d3d578f81a2151fef2cb5b4f3f504"
+                "url": "https://github.com/lufox-digital/t3x-cowriter.git",
+                "reference": "513bb2ac8afe37435332839ce8ddd4d3839855a9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-cowriter/zipball/54a4c4cd0d2d3d578f81a2151fef2cb5b4f3f504",
-                "reference": "54a4c4cd0d2d3d578f81a2151fef2cb5b4f3f504",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-cowriter/zipball/513bb2ac8afe37435332839ce8ddd4d3839855a9",
+                "reference": "513bb2ac8afe37435332839ce8ddd4d3839855a9",
                 "shasum": ""
             },
             "require": {
@@ -4774,7 +4774,7 @@
                 "bk2k/bootstrap-package": "^16.0.1",
                 "netresearch/contexts": "^5.0.4",
                 "netresearch/rte-ckeditor-image": "^13.10.3",
-                "netresearch/typo3-ci-workflows": "^2.0.3",
+                "netresearch/typo3-ci-workflows": "^2.3.1",
                 "typo3/cms-seo": "^13.4 || ^14.3",
                 "typo3/cms-workspaces": "^13.4 || ^14.3"
             },
@@ -4802,36 +4802,36 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch",
-                    "email": "andre.lademann@netresearch.de",
-                    "homepage": "https://www.netresearch.de",
+                    "name": "Lufox",
+                    "email": "andre.lademann@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 },
                 {
-                    "name": "Netresearch",
-                    "email": "thomas.schoene@netresearch.de",
-                    "homepage": "https://www.netresearch.de",
+                    "name": "Lufox",
+                    "email": "thomas.schoene@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 },
                 {
-                    "name": "Netresearch",
-                    "email": "sebastian.koschel@netresearch.de",
-                    "homepage": "https://www.netresearch.de",
+                    "name": "Lufox",
+                    "email": "sebastian.koschel@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 },
                 {
-                    "name": "Netresearch",
-                    "email": "martin.wunderlich@netresearch.de",
-                    "homepage": "https://www.netresearch.de",
+                    "name": "Lufox",
+                    "email": "martin.wunderlich@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 },
                 {
-                    "name": "Netresearch DTT GmbH",
-                    "homepage": "https://www.netresearch.de"
+                    "name": "Lufox Digital GmbH",
+                    "homepage": "https://www.lufox.de/"
                 }
             ],
             "description": "AI Cowriter - AI assistant in CKEditor that helps editors write page content.",
-            "homepage": "https://github.com/netresearch/t3x-cowriter",
+            "homepage": "https://github.com/lufox-digital/t3x-cowriter",
             "keywords": [
                 "ai",
                 "backend",
@@ -4840,12 +4840,12 @@
                 "typo3"
             ],
             "support": {
-                "docs": "https://github.com/netresearch/t3x-cowriter",
-                "issues": "https://github.com/netresearch/t3x-cowriter/issues",
-                "source": "https://github.com/netresearch/t3x-cowriter"
+                "docs": "https://github.com/lufox-digital/t3x-cowriter",
+                "issues": "https://github.com/lufox-digital/t3x-cowriter/issues",
+                "source": "https://github.com/lufox-digital/t3x-cowriter"
             },
-            "time": "2026-11-25T08:28:38+00:00",
-            "published-time": "2026-11-25T08:42:18+00:00"
+            "time": "2026-12-10T08:00:08+00:00",
+            "published-time": "2026-12-10T10:03:00+00:00"
         },
         {
             "name": "netresearch/typo3-demo-site",
