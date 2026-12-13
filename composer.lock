@@ -3179,16 +3179,16 @@
         },
         {
             "name": "netresearch/contexts",
-            "version": "v5.1.1",
+            "version": "v5.2.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-contexts.git",
-                "reference": "8709a1037d0b5b7ae101ea255662906ad7a0a379"
+                "url": "https://github.com/lufox-digital/t3x-contexts.git",
+                "reference": "75ac13d87788554a1563c935d90d92c09174d79c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-contexts/zipball/8709a1037d0b5b7ae101ea255662906ad7a0a379",
-                "reference": "8709a1037d0b5b7ae101ea255662906ad7a0a379",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-contexts/zipball/75ac13d87788554a1563c935d90d92c09174d79c",
+                "reference": "75ac13d87788554a1563c935d90d92c09174d79c",
                 "shasum": ""
             },
             "require": {
@@ -3199,7 +3199,7 @@
                 "typo3/cms-frontend": "^13.4 || ^14.3"
             },
             "require-dev": {
-                "netresearch/typo3-ci-workflows": "^2.0.3",
+                "netresearch/typo3-ci-workflows": "^2.3.1",
                 "phpunit/phpunit": "^10.5 || ^11.0 || ^12.0 || ^13.0",
                 "squizlabs/php_codesniffer": "^4.0"
             },
@@ -3209,7 +3209,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "5.1.1",
+                    "version": "5.2.0",
                     "extension-key": "contexts"
                 },
                 "captainhook": {
@@ -3230,24 +3230,24 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch DTT GmbH",
-                    "homepage": "https://www.netresearch.de",
+                    "name": "Lufox Digital GmbH",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "Multi-channel Contexts - Show, hide or change pages and content in the frontend depending on configurable conditions (contexts).",
-            "homepage": "https://github.com/netresearch/t3x-contexts/",
+            "homepage": "https://github.com/lufox-digital/t3x-contexts/",
             "keywords": [
                 "contexts",
                 "extension",
                 "typo3"
             ],
             "support": {
-                "issues": "https://github.com/netresearch/t3x-contexts/issues",
-                "source": "https://github.com/netresearch/t3x-contexts"
+                "issues": "https://github.com/lufox-digital/t3x-contexts/issues",
+                "source": "https://github.com/lufox-digital/t3x-contexts"
             },
-            "time": "2026-11-09T07:29:34+00:00",
-            "published-time": "2026-11-09T07:35:34+00:00"
+            "time": "2026-12-10T12:23:09+00:00",
+            "published-time": "2026-12-10T15:18:59+00:00"
         },
         {
             "name": "netresearch/falkenquell-site",
