@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "709551e5dc585714f3eb7b64eb24c3e1",
+    "content-hash": "0dd49deebe459753f6bb4b258d7a4d1a",
     "packages": [
         {
             "name": "b13/ai-bots-love-markdown",
@@ -4110,16 +4110,16 @@
         },
         {
             "name": "netresearch/nr-repurpose",
-            "version": "v0.17.1",
+            "version": "v0.18.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-repurpose.git",
-                "reference": "d1a2f8b6529e5afcb1c3b6f4412088dc498686dc"
+                "reference": "e01147f6acf457d09029defbb6d49e95008b1c13"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-repurpose/zipball/d1a2f8b6529e5afcb1c3b6f4412088dc498686dc",
-                "reference": "d1a2f8b6529e5afcb1c3b6f4412088dc498686dc",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-repurpose/zipball/e01147f6acf457d09029defbb6d49e95008b1c13",
+                "reference": "e01147f6acf457d09029defbb6d49e95008b1c13",
                 "shasum": ""
             },
             "require": {
@@ -4159,7 +4159,7 @@
                             "smalot/pdfparser": ""
                         }
                     },
-                    "version": "0.17.1",
+                    "version": "0.18.0",
                     "web-dir": ".Build/Web",
                     "extension-key": "nr_repurpose"
                 },
@@ -4178,20 +4178,20 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch DTT GmbH",
-                    "email": "typo3@netresearch.de",
-                    "homepage": "https://www.netresearch.de/",
+                    "name": "Lufox Digital GmbH",
+                    "email": "typo3@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "Content Repurpose - Turn a webpage or PDF into a podcast, a diagram, an Instagram story, documents and ready-to-use texts.",
-            "homepage": "https://github.com/netresearch/t3x-nr-repurpose",
+            "homepage": "https://github.com/lufox-digital/t3x-nr-repurpose",
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-repurpose/issues",
-                "source": "https://github.com/netresearch/t3x-nr-repurpose"
+                "issues": "https://github.com/lufox-digital/t3x-nr-repurpose/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-repurpose"
             },
-            "time": "2026-12-01T10:36:20+00:00",
-            "published-time": "2026-12-01T11:12:43+00:00"
+            "time": "2026-12-10T03:44:39+00:00",
+            "published-time": "2026-12-10T06:12:10+00:00"
         },
         {
             "name": "netresearch/nr-scheduler",
@@ -6794,16 +6794,16 @@
         },
         {
             "name": "smalot/pdfparser",
-            "version": "v2.14.0",
+            "version": "v2.15.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/smalot/pdfparser.git",
-                "reference": "7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38"
+                "reference": "5554d3d8e075332e591b6f16923ebc8bc0823e07"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/smalot/pdfparser/zipball/7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38",
-                "reference": "7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38",
+                "url": "https://api.github.com/repos/smalot/pdfparser/zipball/5554d3d8e075332e591b6f16923ebc8bc0823e07",
+                "reference": "5554d3d8e075332e591b6f16923ebc8bc0823e07",
                 "shasum": ""
             },
             "require": {
@@ -6839,10 +6839,10 @@
             ],
             "support": {
                 "issues": "https://github.com/smalot/pdfparser/issues",
-                "source": "https://github.com/smalot/pdfparser/tree/v2.14.0"
+                "source": "https://github.com/smalot/pdfparser/tree/v2.15.0"
             },
-            "time": "2026-11-27T17:51:35+00:00",
-            "published-time": "2026-11-27T17:57:40+00:00"
+            "time": "2026-12-07T11:19:25+00:00",
+            "published-time": "2026-12-07T11:25:04+00:00"
         },
         {
             "name": "spomky-labs/aes-key-wrap",

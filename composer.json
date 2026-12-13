@@ -30,7 +30,7 @@
         "netresearch/nr-mcp-agent": "^0.40.0",
         "netresearch/nr-passkeys-be": "^1.1.0",
         "netresearch/nr-passkeys-fe": "^2.0.1",
-        "netresearch/nr-repurpose": "^0.17.0",
+        "netresearch/nr-repurpose": "^0.18.0",
         "netresearch/nr-scheduler": "^2.0.1",
         "netresearch/nr-temporal-cache": "^1.0.4",
         "netresearch/nr-textdb": "^4.2.0",
