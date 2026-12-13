@@ -4269,16 +4269,16 @@
         },
         {
             "name": "netresearch/nr-temporal-cache",
-            "version": "v1.0.4",
+            "version": "v1.1.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-nr-temporal-cache.git",
-                "reference": "2888a9831aed3d77d85402785791e0a2ee182824"
+                "url": "https://github.com/lufox-digital/t3x-nr-temporal-cache.git",
+                "reference": "a6893f2db45da062858e539e643db088f8204d9c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-nr-temporal-cache/zipball/2888a9831aed3d77d85402785791e0a2ee182824",
-                "reference": "2888a9831aed3d77d85402785791e0a2ee182824",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-temporal-cache/zipball/a6893f2db45da062858e539e643db088f8204d9c",
+                "reference": "a6893f2db45da062858e539e643db088f8204d9c",
                 "shasum": ""
             },
             "require": {
@@ -4289,7 +4289,7 @@
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^3.40",
-                "netresearch/typo3-ci-workflows": "^2.0.3",
+                "netresearch/typo3-ci-workflows": "^2.3.1",
                 "phpstan/extension-installer": "^1.3",
                 "phpstan/phpstan": "^1.10 || ^2.0",
                 "phpunit/phpcov": "^9.0 || ^11.0 || ^12.0 || ^13.0",
@@ -4303,7 +4303,7 @@
                 "typo3/cms": {
                     "extension-key": "nr_temporal_cache",
                     "web-dir": ".Build/public",
-                    "version": "1.0.4",
+                    "version": "1.1.0",
                     "Package": {
                         "providesPackages": {
                             "netresearch/nr-temporal-cache": "nr_temporal_cache"
@@ -4329,6 +4329,7 @@
                     "rector process --config Build/rector.php"
                 ],
                 "ci:test:php:cgl": [
+                    "@ci:test:changelog",
                     "php-cs-fixer fix --config=Build/.php-cs-fixer.php --dry-run --diff"
                 ],
                 "ci:test:php:phpstan": [
@@ -4360,6 +4361,12 @@
                 ],
                 "docs:clean": [
                     "rm -rf Documentation-GENERATED-temp/"
+                ],
+                "changelog:collect": [
+                    "changelog-fragments collect"
+                ],
+                "ci:test:changelog": [
+                    "changelog-fragments check @no_additional_args"
                 ]
             },
             "license": [
@@ -4367,13 +4374,13 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch",
+                    "name": "Lufox",
                     "role": "Developer",
-                    "homepage": "https://www.netresearch.de"
+                    "homepage": "https://www.lufox.de/"
                 }
             ],
             "description": "Temporal Cache Management - Automatic cache invalidation for time-based content (starttime/endtime). The default global scoping expires all page caches on every transition; read the Performance chapter before deployment.",
-            "homepage": "https://github.com/netresearch/t3x-nr-temporal-cache",
+            "homepage": "https://github.com/lufox-digital/t3x-nr-temporal-cache",
             "keywords": [
                 "TYPO3",
                 "cache",
@@ -4386,10 +4393,10 @@
                 "temporal"
             ],
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-temporal-cache/issues",
-                "source": "https://github.com/netresearch/t3x-nr-temporal-cache"
+                "issues": "https://github.com/lufox-digital/t3x-nr-temporal-cache/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-temporal-cache"
             },
-            "time": "2026-11-01T02:28:03+00:00"
+            "time": "2026-12-09T23:47:12+00:00"
         },
         {
             "name": "netresearch/nr-textdb",
