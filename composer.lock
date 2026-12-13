@@ -3542,16 +3542,16 @@
         },
         {
             "name": "netresearch/nr-image-sitemap",
-            "version": "14.0.3",
+            "version": "14.0.4",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-nr-image-sitemap.git",
-                "reference": "c4a58322ba251e67f93eab559d633c53e53e53a1"
+                "url": "https://github.com/lufox-digital/t3x-nr-image-sitemap.git",
+                "reference": "81fde99aec754e66a3b89b46e1624cddd4504c4e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-nr-image-sitemap/zipball/c4a58322ba251e67f93eab559d633c53e53e53a1",
-                "reference": "c4a58322ba251e67f93eab559d633c53e53e53a1",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-image-sitemap/zipball/81fde99aec754e66a3b89b46e1624cddd4504c4e",
+                "reference": "81fde99aec754e66a3b89b46e1624cddd4504c4e",
                 "shasum": ""
             },
             "require": {
@@ -3561,7 +3561,7 @@
                 "typo3/cms-seo": "^13.4 || ^14.3"
             },
             "require-dev": {
-                "netresearch/typo3-ci-workflows": "^2.0.3"
+                "netresearch/typo3-ci-workflows": "^2.3.2"
             },
             "type": "typo3-cms-extension",
             "extra": {
@@ -3569,7 +3569,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "14.0.3",
+                    "version": "14.0.4",
                     "web-dir": ".Build/public",
                     "extension-key": "nr_image_sitemap"
                 },
@@ -3589,24 +3589,24 @@
             "authors": [
                 {
                     "name": "Rico Sonntag",
-                    "email": "rico.sonntag@netresearch.de",
-                    "homepage": "https://www.netresearch.de/",
+                    "email": "rico.sonntag@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 },
                 {
                     "name": "Philipp Altmann",
-                    "email": "philipp.altmann@netresearch.de",
-                    "homepage": "https://www.netresearch.de/",
+                    "email": "philipp.altmann@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "Image Sitemap - Data provider for the typo3/cms-seo extension that creates an image sitemap.",
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-image-sitemap/issues",
-                "source": "https://github.com/netresearch/t3x-nr-image-sitemap/tree/14.0.3"
+                "issues": "https://github.com/lufox-digital/t3x-nr-image-sitemap/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-image-sitemap/tree/14.0.4"
             },
-            "time": "2026-10-31T13:48:02+00:00",
-            "published-time": "2026-10-31T14:20:38+00:00"
+            "time": "2026-12-10T00:04:37+00:00",
+            "published-time": "2026-12-10T02:15:35+00:00"
         },
         {
             "name": "netresearch/nr-landingpage",
