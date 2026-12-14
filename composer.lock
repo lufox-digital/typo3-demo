@@ -3779,16 +3779,16 @@
         },
         {
             "name": "netresearch/nr-llm-compat",
-            "version": "v0.5.12",
+            "version": "v0.5.13",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-nr-llm-compat.git",
-                "reference": "4c8799ba42643bad1ee825a5613f4f422a502130"
+                "url": "https://github.com/lufox-digital/t3x-nr-llm-compat.git",
+                "reference": "aadbb3e1c78533474673184eb23a100867785a9d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-nr-llm-compat/zipball/4c8799ba42643bad1ee825a5613f4f422a502130",
-                "reference": "4c8799ba42643bad1ee825a5613f4f422a502130",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-llm-compat/zipball/aadbb3e1c78533474673184eb23a100867785a9d",
+                "reference": "aadbb3e1c78533474673184eb23a100867785a9d",
                 "shasum": ""
             },
             "require": {
@@ -3825,7 +3825,7 @@
             "type": "typo3-cms-extension",
             "extra": {
                 "typo3/cms": {
-                    "version": "0.5.12",
+                    "version": "0.5.13",
                     "web-dir": ".Build/Web",
                     "extension-key": "nr_llm_compat"
                 }
@@ -3841,13 +3841,13 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch DTT GmbH",
-                    "homepage": "https://www.netresearch.de/",
+                    "name": "Lufox Digital GmbH",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "LLM Compatibility Layer - Routes the LLM provider calls of third-party AI extensions through nr-llm at runtime, so its provider management, budgets and telemetry apply without modifying them.",
-            "homepage": "https://github.com/netresearch/t3x-nr-llm-compat",
+            "homepage": "https://github.com/lufox-digital/t3x-nr-llm-compat",
             "keywords": [
                 "ai",
                 "compatibility",
@@ -3858,11 +3858,11 @@
                 "typo3"
             ],
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-llm-compat/issues",
-                "source": "https://github.com/netresearch/t3x-nr-llm-compat"
+                "issues": "https://github.com/lufox-digital/t3x-nr-llm-compat/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-llm-compat"
             },
-            "time": "2026-11-28T01:16:39+00:00",
-            "published-time": "2026-11-28T01:45:51+00:00"
+            "time": "2026-12-11T03:19:25+00:00",
+            "published-time": "2026-12-11T05:05:50+00:00"
         },
         {
             "name": "netresearch/nr-mcp-agent",
