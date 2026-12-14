@@ -4496,16 +4496,16 @@
         },
         {
             "name": "netresearch/nr-vault",
-            "version": "v1.13.0",
+            "version": "v1.13.1",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-nr-vault.git",
-                "reference": "d815085a16a9e0506c1e9d6659cb11c63a033a27"
+                "url": "https://github.com/lufox-digital/t3x-nr-vault.git",
+                "reference": "eb4ab043b8adbe3132e585e0b07e5cca2ee5aa92"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-nr-vault/zipball/d815085a16a9e0506c1e9d6659cb11c63a033a27",
-                "reference": "d815085a16a9e0506c1e9d6659cb11c63a033a27",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-vault/zipball/eb4ab043b8adbe3132e585e0b07e5cca2ee5aa92",
+                "reference": "eb4ab043b8adbe3132e585e0b07e5cca2ee5aa92",
                 "shasum": ""
             },
             "require": {
@@ -4542,7 +4542,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "1.13.0",
+                    "version": "1.13.1",
                     "web-dir": ".Build/web",
                     "extension-key": "nr_vault"
                 },
@@ -4561,14 +4561,14 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch DTT GmbH",
-                    "email": "info@netresearch.de",
-                    "homepage": "https://www.netresearch.de",
+                    "name": "Lufox Digital GmbH",
+                    "email": "info@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "Secrets Vault - Central, secure storage for API keys, credentials and other secrets with envelope encryption, access control, audit logging and a secure HTTP client.",
-            "homepage": "https://github.com/netresearch/t3x-nr-vault",
+            "homepage": "https://github.com/lufox-digital/t3x-nr-vault",
             "keywords": [
                 "api-keys",
                 "audit-log",
@@ -4585,11 +4585,11 @@
                 "vault"
             ],
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-vault/issues",
-                "source": "https://github.com/netresearch/t3x-nr-vault"
+                "issues": "https://github.com/lufox-digital/t3x-nr-vault/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-vault"
             },
-            "time": "2026-11-30T15:47:12+00:00",
-            "published-time": "2026-11-30T17:01:38+00:00"
+            "time": "2026-12-11T18:12:53+00:00",
+            "published-time": "2026-12-11T20:42:01+00:00"
         },
         {
             "name": "netresearch/rte-ckeditor-image",
