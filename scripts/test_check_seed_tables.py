@@ -10,6 +10,7 @@ import io
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("check_seed_tables", SCRIPTS / "check-seed-tables.py")
@@ -45,7 +46,7 @@ class CheckDumpTest(unittest.TestCase):
         self.assertIn("table sys_log has rows", self.findings(sql)[0])
 
     def test_empty_listed_tables_and_content_pass(self) -> None:
-        content = table("pages", "(1)") + table("tx_nrmcpagent_mcp_server", "(1)") + table("sys_registry", "(1)")
+        content = table("pages", "(1)") + table("be_groups", "(1)") + table("sys_registry", "(1)")
         self.assertEqual([], self.findings(content + table("tx_nrmcpagent_conversation") + table("cache_pages") + END))
 
     def test_rows_of_an_unlisted_table_named_like_credentials_are_reported(self) -> None:
@@ -56,27 +57,37 @@ class CheckDumpTest(unittest.TestCase):
                 self.assertIn(f"table tx_new_{word}_item has rows and a name like credentials", findings[0])
 
     def test_an_allowed_or_empty_table_named_like_credentials_passes(self) -> None:
-        allowed = "".join(table(name, "(1)") for name in check.ALLOWED_TABLES)
-        self.assertEqual([], self.findings(allowed + table("tx_new_token") + END))
+        with mock.patch.dict(check.ALLOWED_TABLES, {"tx_allowed_token": "a reason"}):
+            self.assertEqual([], self.findings(table("tx_allowed_token", "(1)") + table("tx_new_token") + END))
         self.assertTrue(all(check.ALLOWED_TABLES.values()), "an allowed table has no reason")
 
     def test_a_value_in_a_cleared_column_is_reported_without_the_value(self) -> None:
         for name in sorted(check.CLEARED_COLUMNS):
             owner, column = name.split(".")
             with self.subTest(name):
-                # The other cleared column of the table stays empty.
-                other = next(n for n in check.CLEARED_COLUMNS if n != name and n.startswith(f"{owner}.")).split(".")[1]
-                rows = r"(1,'a\'),(\n,','hidden',NULL),(2,NULL,'',''),(3,'',NULL,NULL),(4,'','hidden','')"
-                findings = self.findings(table(owner, rows, f"uid note {column} {other}") + END)
+                # The other columns that the check reads in this table stay empty.
+                others = [n.split(".")[1] for n in sorted(check.READ_COLUMNS) if n != name and n.startswith(f"{owner}.")]
+                empty, null = ",''" * len(others), ",NULL" * len(others)
+                rows = (
+                    rf"(1,'a\'),(\n,','hidden'{null}),(2,NULL,''{empty}),"
+                    rf"(3,'',NULL{null}),(4,'','hidden'{empty}),(5,'','!hidden'{empty})"
+                )
+                findings = self.findings(table(owner, rows, " ".join(["uid note", column, *others])) + END)
                 self.assertEqual(1, len(findings))
-                self.assertIn(f"column {name} has a value, but must be empty in the seed (2x)", findings[0])
+                self.assertIn(f"column {name} has a value, but must be empty in the seed (3x)", findings[0])
                 self.assertNotIn("hidden", findings[0])
 
     def test_an_empty_cleared_column_passes(self) -> None:
         for value in ("''", "NULL"):
             with self.subTest(value):
-                rows = f"(1,'hash',{value},{value}),\n(2,'x\\'),(y',{value},{value})"
-                self.assertEqual([], self.findings(table("be_users", rows, "uid password mfa password_reset_token") + END))
+                rows = f"(1,'a',{value},{value},{value}),\n(2,'x\\'),(y',{value},{value},{value})"
+                self.assertEqual([], self.findings(table("be_users", rows, "uid note password mfa password_reset_token") + END))
+
+    def test_the_frontend_account_of_the_extension_seed_is_reported(self) -> None:
+        rows = "(1,'admin','','',''),\n(2,'demo','','',''),\n(3,'demo2','','','')"
+        findings = self.findings(table("fe_users", rows, "uid username password mfa felogin_forgotHash") + END)
+        self.assertEqual(1, len(findings))
+        self.assertIn("table fe_users has the account demo, which data/seed-extensions.sql must create (1x)", findings[0])
 
     def test_a_chat_upload_is_reported(self) -> None:
         rows = "(1,1,'/user_upload/a.png'),\n(2,1,'/ai-chat/4/hidden.png')"
@@ -144,8 +155,15 @@ class CheckExportScriptTest(unittest.TestCase):
         for entry, message in (
             ("'be_users.password_reset_token',", "be_users.password_reset_token is missing from CLEARED_COLUMNS"),
             ("'fe_users.felogin_forgotHash'", "fe_users.felogin_forgotHash is missing from CLEARED_COLUMNS"),
+            ("'be_users.password',", "be_users.password is missing from CLEARED_COLUMNS"),
+            ("'fe_users.password',", "fe_users.password is missing from CLEARED_COLUMNS"),
+            ("'tx_nrllm_a2a_client.token_hash',", "tx_nrllm_a2a_client.token_hash is missing from CLEARED_COLUMNS"),
+            ("'tx_nrllm_a2a_client.token_issued',", "tx_nrllm_a2a_client.token_issued is missing from CLEARED_COLUMNS"),
+            ("'tx_nrllm_a2a_client.token_prefix',", "tx_nrllm_a2a_client.token_prefix is missing from CLEARED_COLUMNS"),
+            ("'tx_nrmcpagent_mcp_server.auth_token'", "tx_nrmcpagent_mcp_server.auth_token is missing from CLEARED_COLUMNS"),
             ("'be_users.mfa', ", "be_users.mfa is missing from CLEARED_COLUMNS"),
             ("'fe_users.mfa'", "fe_users.mfa is missing from CLEARED_COLUMNS"),
+            ('SEEDED_FRONTEND_USER="demo"', "SEEDED_FRONTEND_USER is not demo"),
             ('CHAT_FOLDER="/ai-chat/"', "CHAT_FOLDER is not /ai-chat/"),
             ('INBOX_STORAGE="A2A inbox"', "INBOX_STORAGE is not A2A inbox"),
         ):

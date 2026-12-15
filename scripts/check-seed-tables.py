@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Fail if the database seed carries data that must not be published.
 
-The seed is public, so chats, uploads from chats and A2A clients, visitor input,
-logs, sessions, caches, vault secrets, access tokens, recovery codes, second
-factors, password reset tokens and webhooks never belong in it.
+The seed is public, so login credentials, chats, uploads from chats and A2A
+clients, visitor input, logs, sessions, caches, vault secrets, access tokens and
+webhooks never belong in it. Accounts are seed content, but without password,
+second factor and passkey.
 scripts/export-seed-sanitized.sh removes them; `make export-seed` and a dump
 taken by hand do not. This check reads the dump that is committed, and it keeps
 its own copy of the lists: an entry dropped from the export script is reported
@@ -11,8 +12,6 @@ instead of passing unnoticed.
 
 A table that the lists do not name fails the check too if it has rows and its
 name sounds like credentials, until ALLOWED_TABLES gives a reason for it.
-Accounts with their password hashes and A2A client records are seed content and
-not checked.
 
 Usage: check-seed-tables.py [dump.sql.gz]   (default: data/db.sql.gz)
 
@@ -89,8 +88,10 @@ EMPTY_TABLES = frozenset(
         "tx_nrmcpagent_open_point",
         "tx_nrmcpagent_run_state",
         "tx_nrpasskeysbe_consumed_token",
+        "tx_nrpasskeysbe_credential",
         "tx_nrpasskeysbe_rate_limit",
         "tx_nrpasskeysfe_consumed_token",
+        "tx_nrpasskeysfe_credential",
         "tx_nrpasskeysfe_recovery_capacity",
         "tx_nrpasskeysfe_recovery_code",
         "tx_nrrepurpose_domain_model_artifact",
@@ -106,20 +107,39 @@ EMPTY_TABLES = frozenset(
 )
 
 # Columns that must be empty or NULL in tables that are published.
-CLEARED_COLUMNS = frozenset({"be_users.mfa", "be_users.password_reset_token", "fe_users.felogin_forgotHash", "fe_users.mfa"})
+CLEARED_COLUMNS = frozenset(
+    {
+        "be_users.mfa",
+        "be_users.password",
+        "be_users.password_reset_token",
+        "fe_users.felogin_forgotHash",
+        "fe_users.mfa",
+        "fe_users.password",
+        "tx_nrllm_a2a_client.token_hash",
+        "tx_nrllm_a2a_client.token_issued",
+        "tx_nrllm_a2a_client.token_prefix",
+        "tx_nrmcpagent_mcp_server.auth_token",
+    }
+)
+# data/seed-extensions.sql creates this frontend account with the password that
+# the login page shows, but only if the dump does not bring the row.
+SEEDED_FRONTEND_USER = "demo"
 # No sys_file record below this folder or in the storage of this name: they hold
 # the attachments of AI Chat messages and the files that A2A clients sent.
 CHAT_FOLDER = "/ai-chat/"
 INBOX_STORAGE = "A2A inbox"
-READ_COLUMNS = CLEARED_COLUMNS | {"sys_file.identifier", "sys_file.storage", "sys_file_storage.name", "sys_file_storage.uid"}
+READ_COLUMNS = CLEARED_COLUMNS | {
+    "fe_users.username",
+    "sys_file.identifier",
+    "sys_file.storage",
+    "sys_file_storage.name",
+    "sys_file_storage.uid",
+}
 
 # Any other table with one of these words in its name may have rows only if it
 # is listed here with the reason.
 CREDENTIAL_NAME = re.compile(r"credential|oauth|recovery|secret|session|token", re.IGNORECASE)
-ALLOWED_TABLES = {
-    "tx_nrpasskeysbe_credential": "public keys only, exported on purpose to keep passkey login after a re-seed",
-    "tx_nrpasskeysfe_credential": "public keys only, exported on purpose to keep passkey login after a re-seed",
-}
+ALLOWED_TABLES: dict[str, str] = {}
 
 INSERT = re.compile(rb"^(?:INSERT|REPLACE)\b[^`]*\bINTO `([^`]+)`")
 PLAIN_INSERT = re.compile(rb"[A-Z ]+ `[^`]+` VALUES")
@@ -165,6 +185,10 @@ def value_findings(rows: dict[str, list[dict[str, bytes]]]) -> list[str]:
         table, column = name.split(".")
         set_rows = [row for row in rows.get(table, []) if row[column] not in (b"''", b"NULL")]
         found[f"column {name} has a value, but must be empty in the seed"] += len(set_rows)
+    for row in rows.get("fe_users", []):
+        found[f"table fe_users has the account {SEEDED_FRONTEND_USER}, which data/seed-extensions.sql must create"] += (
+            row["username"] == f"'{SEEDED_FRONTEND_USER}'".encode()
+        )
     inbox = {row["uid"] for row in rows.get("sys_file_storage", []) if row["name"] == f"'{INBOX_STORAGE}'".encode()}
     for row in rows.get("sys_file", []):
         found[f"table sys_file has a file below {CHAT_FOLDER}"] += row["identifier"].startswith(f"'{CHAT_FOLDER}".encode())
@@ -228,7 +252,11 @@ def check_export_script(text: str) -> list[str]:
     cleared = re.search(r'^CLEARED_COLUMNS="(.*?)"$', text, re.DOTALL | re.MULTILINE)
     columns = set(re.findall(r"'(\w+\.\w+)'", cleared.group(1) if cleared else ""))
     findings += [f"export script: {name} is missing from CLEARED_COLUMNS" for name in sorted(CLEARED_COLUMNS - columns)]
-    for variable, value in (("CHAT_FOLDER", CHAT_FOLDER), ("INBOX_STORAGE", INBOX_STORAGE)):
+    for variable, value in (
+        ("SEEDED_FRONTEND_USER", SEEDED_FRONTEND_USER),
+        ("CHAT_FOLDER", CHAT_FOLDER),
+        ("INBOX_STORAGE", INBOX_STORAGE),
+    ):
         if f'\n{variable}="{value}"\n' not in text:
             findings.append(f"export script: {variable} is not {value}")
     unknown = (script - own) | (columns - CLEARED_COLUMNS)

@@ -106,7 +106,7 @@ jobs:
           persist-credentials: false
       - name: Test the seed table check
         run: python3 scripts/test_check_seed_tables.py
-      - name: Verify the seed holds no chats, logs, sessions or login secrets
+      - name: Verify the seed holds no chats, logs, sessions or login credentials
         run: python3 scripts/check-seed-tables.py
 
   # Runs on main *and* on pull requests, but gets its image from a different
@@ -190,6 +190,13 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           cp .env.example .env
+          # The seed has no passwords, so a fresh install gets the one of
+          # nr_admin from this variable. The login steps below read it back
+          # from BE_ADMIN_PASSWORD.
+          password="Ci1-$(openssl rand -hex 16)"
+          echo "::add-mask::$password"
+          echo "BE_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
+          echo "TYPO3_BE_ADMIN_PASSWORD='$password'" >> .env
           # Only on main is there something to pull. On a pull request the image
           # under test is already in the local store and `pull` would replace it
           # with main's — `compose up` still fetches db, valkey and caddy, which
@@ -961,6 +968,31 @@ jobs:
           exit($bad === [] ? 0 : 1);
           '
 
+      # The seed brings the accounts without a password. nr_admin gets one from
+      # TYPO3_BE_ADMIN_PASSWORD on the first boot, and data/seed-extensions.sql
+      # creates the frontend user whose password the login page shows. An account
+      # without a password must refuse every login, an empty password included.
+      - name: Verify a fresh install has a working administrator
+        run: |
+          failed=0
+          login() { # login <password> <path> <user> accepted|refused
+            LOGIN_PASSWORD="$1" python3 scripts/check-login.py https://localhost "$2" "$3" "$4" "$RUNNER_TEMP/caddy-root.crt" || failed=1
+          }
+          login "" /typo3/login nr_admin refused
+          login "x$BE_ADMIN_PASSWORD" /typo3/login nr_admin refused
+          login "$BE_ADMIN_PASSWORD" /typo3/login nr_admin accepted
+          login "" /typo3/login admin refused
+          login "$BE_ADMIN_PASSWORD" /typo3/login admin refused
+          login "" /login admin refused
+          login "$BE_ADMIN_PASSWORD" /login admin refused
+          login demo /login demo accepted
+          logs=$(docker compose logs web 2>&1)
+          if grep -qF -- "$BE_ADMIN_PASSWORD" <<<"$logs"; then
+            echo "::error::the log of the web container contains the password of nr_admin"
+            failed=1
+          fi
+          exit $failed
+
       # Core renders the login button as white text on the login highlight
       # colour, #f80 unless configured (2.39:1). The site package sets the dark
       # Lufox button colour, a focus ring that stays visible on the dark login
@@ -1301,6 +1333,29 @@ jobs:
               fi
             done
           done
+
+      # The counterpart of "Verify a fresh install has a working administrator":
+      # another value must not replace a password that is set, and without a value
+      # the account stays locked. Last, because it replaces the web container and
+      # takes the password away.
+      - name: Verify TYPO3_BE_ADMIN_PASSWORD sets only a missing password
+        run: |
+          TYPO3_BE_ADMIN_PASSWORD="x$BE_ADMIN_PASSWORD" docker compose up -d --wait --timeout 300 web
+          LOGIN_PASSWORD="$BE_ADMIN_PASSWORD" python3 scripts/check-login.py https://localhost /typo3/login nr_admin accepted "$RUNNER_TEMP/caddy-root.crt"
+          docker compose exec -T db sh -c \
+            'MYSQL_PWD="$MARIADB_PASSWORD" mariadb -u "$MARIADB_USER" "$MARIADB_DATABASE" -e "UPDATE be_users SET password = \"\" WHERE username = \"nr_admin\";"'
+          # Set but empty, so that it overrides the value in .env.
+          TYPO3_BE_ADMIN_PASSWORD="" docker compose up -d --wait --timeout 300 web
+          failed=0
+          logs=$(docker compose logs web 2>&1)
+          if ! grep -qF 'the backend user nr_admin has no password and cannot log in. Set TYPO3_BE_ADMIN_PASSWORD' <<<"$logs"; then
+            echo "::error::the web entrypoint does not say that nr_admin has no password"
+            failed=1
+          fi
+          for password in "" "$BE_ADMIN_PASSWORD"; do
+            LOGIN_PASSWORD="$password" python3 scripts/check-login.py https://localhost /typo3/login nr_admin refused "$RUNNER_TEMP/caddy-root.crt" || failed=1
+          done
+          exit $failed
 
       - name: Cleanup
         if: always()

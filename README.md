@@ -43,6 +43,7 @@ Requires Docker with the Compose plugin, plus one login: the database runs the
 
 ```bash
 docker login dhi.io           # Docker Hub account with DHI entitlement
+cp .env.example .env          # set TYPO3_BE_ADMIN_PASSWORD in it, see below
 make up                       # pulls prebuilt images from GHCR, starts the stack, seeds on first boot
 ```
 
@@ -52,8 +53,16 @@ database and user and importing `data/db.sql.gz` is therefore done by the
 one-shot `db-init` service (`docker/db/init.sh`) instead of by the image.
 
 Then open the URL printed by `make up` (defaults to `localhost`). The backend is
-at `/typo3/`. Backend user is **`nr_admin`**; the demo password lives in the
-team password manager (it is not stored in this repo). To see the backend as an
+at `/typo3/`. Backend user is **`nr_admin`**. The database seed holds no
+password, so the first start sets the one from `TYPO3_BE_ADMIN_PASSWORD` in
+`.env`. It must meet the password policy of TYPO3: at least 8 characters with an
+upper and a lower case letter, a digit and a special character. Without the
+variable, or with a password that the policy refuses, the site starts, nobody
+can log in to the backend, and `make logs` shows why; set the variable and run
+`docker compose up -d web`. The variable never changes a password that is set.
+The password of the deployed demo is in the team password manager.
+
+To see the backend as an
 editor, log in as **`redakteur_ki`**: a non-admin with the AI Tasks module and a
 small AI budget, whose own usage the module and the Cowriter dialog show. On the
 deployed demo its password is in the team password manager too; after a fresh
@@ -127,9 +136,8 @@ boot, and one of them sets `lockSSL`, so append them again after a restart:
   plain HTTP.
 - Set `$GLOBALS['TYPO3_CONF_VARS']['BE']['lockSSL'] = false;`. The entrypoint
   locks the backend to HTTPS, and this container answers only plain HTTP.
-- Give a disposable admin a password hash
-  (`php -r 'echo password_hash($argv[1], PASSWORD_ARGON2ID);' <pw>` into
-  `be_users.password`).
+- Give `nr_admin` a password: add `-e TYPO3_BE_ADMIN_PASSWORD='<pw>'` to the
+  `docker run` of `t3web` above.
 
 Screenshots taken this way must not publish the container's own state: vault
 secrets and audit entries are created at deploy time, not by the seed, so
@@ -914,9 +922,11 @@ seed only inserts missing records. They are part of a fresh install only after
 they went back into the repository:
 
 1. Run the **Export DB Seed** workflow. It dumps the whole instance, both
-   sites, without API keys, vault secrets, recovery codes, second factors,
-   password reset tokens, webhooks, AI chats, uploads from chats and A2A
-   clients, visitor input, logs, sessions and caches.
+   sites, without login credentials, API keys, vault secrets, access tokens,
+   webhooks, AI chats, uploads from chats and A2A clients, visitor input, logs,
+   sessions and caches. The accounts stay, but have no password, second factor
+   or passkey. The frontend user `demo` is left out, because
+   `data/seed-extensions.sql` creates it with the password on the login page.
 2. Download the artifact within three days and decrypt it with
    `DIAG_PASSPHRASE` (command at the top of
    `.github/workflows/export-seed.yml`).
@@ -980,6 +990,10 @@ instance back to the state in the repository, and it is not a routine step:
 - Everything changed on live since the committed `data/db.sql.gz` is lost.
   Export first if any of it should stay.
 - The site is down while the instance is rebuilt.
+- All passwords and passkeys are gone. `nr_admin` gets the password in the
+  repository secret `TYPO3_BE_ADMIN_PASSWORD`; without the secret nobody can log
+  in to the backend until **Reset BE Admin Password** has run. Other
+  backend users need a new password, and passkeys have to be registered again.
 - Its last runs, on 2026-03-12, failed. Agree on a run with the maintainer of
   the instance.
 
@@ -1063,11 +1077,11 @@ Run these from the repo's **Actions** tab:
 
 | Workflow | Purpose |
 |----------|---------|
-| `Deploy (Fresh Install)` | Full reset + reinstall (wipes data — requires typing `yes`) |
+| `Deploy (Fresh Install)` | Full reset + reinstall (wipes data — requires typing `yes`); sets the password of `nr_admin` to the `TYPO3_BE_ADMIN_PASSWORD` secret |
 | `Reset BE Admin Password` | Reset a backend user's password to the `TYPO3_BE_ADMIN_PASSWORD` secret |
 | `Set AI Tasks Editor Password` | Set the password of the non-admin demo editor `redakteur_ki` to the `TYPO3_BE_EDITOR_KI_PASSWORD` secret (run once after a fresh install or reset) |
 | `Remote Diagnostics` | Read-only host/DB snapshot, output encrypted with `DIAG_PASSPHRASE`; counts, identifiers and versions print in plain text, among them the checks after an update (nr-repurpose job columns, `extension:setup failed` in the web container log, nr-repurpose timeout-rule warnings, installed netresearch package versions) |
-| `Export DB Seed` | Produce a **sanitized** DB dump (API keys/secrets/chats/visitor input/logs stripped) as an encrypted artifact for review before committing |
+| `Export DB Seed` | Produce a **sanitized** DB dump (login credentials/API keys/secrets/chats/visitor input/logs stripped) as an encrypted artifact for review before committing |
 | `Host Maintenance` | Deeper disk reclaim (all unused images + build cache; never volumes) with `df` before/after |
 
 ## Layout

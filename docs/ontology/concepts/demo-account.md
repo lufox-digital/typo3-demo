@@ -8,7 +8,7 @@ timestamp: 2026-11-28
 
 # Definition
 
-The demo accounts are backend users in the database. The admin `nr_admin` comes from the seed data, the editors from the extension seed. `nr_admin` is the administrator. `redakteur_ki` is a non-admin editor with the AI Tasks module and a small AI budget; the module and the Cowriter dialog show its own usage. The other demo editors have no password and are entered through "Switch to user".
+The demo accounts are backend users in the database. The admin `nr_admin` comes from the seed data, the editors from the extension seed. The seed data has no passwords; the container entrypoint sets the one of `nr_admin` from `TYPO3_BE_ADMIN_PASSWORD` while the account has none. `nr_admin` is the administrator. `redakteur_ki` is a non-admin editor with the AI Tasks module and a small AI budget; the module and the Cowriter dialog show its own usage. The other demo editors have no password and are entered through "Switch to user".
 
 # Neighbours
 

@@ -1,6 +1,12 @@
 #!/bin/sh
 set -eu
 
+# Read once and taken out of the environment: only the step that sets the
+# password of nr_admin gets the value, not every command below and not the
+# services that this script starts at its end.
+BE_ADMIN_PASSWORD="${TYPO3_BE_ADMIN_PASSWORD:-}"
+unset TYPO3_BE_ADMIN_PASSWORD
+
 echo "Waiting for database (host=${MARIADB_HOST:-db}, db=${MARIADB_DATABASE:-typo3})..."
 n=0
 until MYSQL_PWD="${MARIADB_PASSWORD:-typo3}" mariadb -h"${MARIADB_HOST:-db}" -u"${MARIADB_USER:-typo3}" "${MARIADB_DATABASE:-typo3}" -e 'SELECT 1' >/dev/null 2>&1; do
@@ -992,6 +998,58 @@ if [ -f var/.seed-extensions-pending ] && [ -f /var/www/data/seed-extensions.sql
         echo "WARNING: seed-extensions.sql reported SEED-PROBLEM lines (above); make seed-extensions fails on them" >&2
     fi
 fi
+
+# The seed ships its accounts without a password. TYPO3 refuses their login, so
+# a fresh install gets the password of the administrator from the variable
+# TYPO3_BE_ADMIN_PASSWORD. Only an empty password is set: once the account has
+# one, the variable has no effect, also not with another value.
+# The value reaches PHP through the environment, not as an argument, and an
+# error prints its class and code only, because a message or a stack trace could
+# repeat the value. Like the login form, this ignores spaces around the password.
+TYPO3_BE_ADMIN_PASSWORD="$BE_ADMIN_PASSWORD" php -r '
+    try {
+        foreach (["TYPO3_PATH_APP" => "/var/www", "TYPO3_PATH_ROOT" => "/var/www/public"] as $name => $path) {
+            putenv("$name=$path");
+            $_ENV[$name] = $_SERVER[$name] = $path;
+        }
+        $loader = require "/var/www/vendor/autoload.php";
+        \TYPO3\CMS\Core\Core\SystemEnvironmentBuilder::run(1, \TYPO3\CMS\Core\Core\SystemEnvironmentBuilder::REQUESTTYPE_CLI);
+        $container = \TYPO3\CMS\Core\Core\Bootstrap::init($loader, false);
+        $users = $container->get(\TYPO3\CMS\Core\Database\ConnectionPool::class)->getConnectionForTable("be_users");
+        $admin = $users->select(["uid", "password"], "be_users", ["username" => "nr_admin", "deleted" => 0])->fetchAssociative();
+        if ($admin === false) {
+            fwrite(STDERR, "WARNING: there is no backend user nr_admin, no password was set" . PHP_EOL);
+            exit(0);
+        }
+        if ($admin["password"] !== "") {
+            exit(0);
+        }
+        $password = trim((string) getenv("TYPO3_BE_ADMIN_PASSWORD"));
+        if ($password === "") {
+            fwrite(STDERR, "WARNING: the backend user nr_admin has no password and cannot log in. Set TYPO3_BE_ADMIN_PASSWORD and create the web container again." . PHP_EOL);
+            exit(0);
+        }
+        $GLOBALS["LANG"] = $container->get(\TYPO3\CMS\Core\Localization\LanguageServiceFactory::class)->create("en");
+        $policy = new \TYPO3\CMS\Core\PasswordPolicy\PasswordPolicyValidator(
+            \TYPO3\CMS\Core\PasswordPolicy\PasswordPolicyAction::NEW_USER_PASSWORD,
+            (string) ($GLOBALS["TYPO3_CONF_VARS"]["BE"]["passwordPolicy"] ?? "default"),
+        );
+        if (!$policy->isValidPassword($password, new \TYPO3\CMS\Core\PasswordPolicy\Validator\Dto\ContextData(newUsername: "nr_admin"))) {
+            fwrite(STDERR, "WARNING: TYPO3_BE_ADMIN_PASSWORD does not meet the password policy of TYPO3, nr_admin still has no password: " . implode(" ", $policy->getValidationErrors()) . PHP_EOL);
+            exit(0);
+        }
+        $hash = (new \TYPO3\CMS\Core\Crypto\PasswordHashing\PasswordHashFactory())->getDefaultHashInstance("BE")->getHashedPassword($password);
+        if (!is_string($hash) || $hash === "") {
+            throw new \RuntimeException("no hash", 1);
+        }
+        $users->update("be_users", ["password" => $hash, "tstamp" => time()], ["uid" => $admin["uid"], "password" => ""]);
+        echo "Password of the backend user nr_admin set from TYPO3_BE_ADMIN_PASSWORD." . PHP_EOL;
+    } catch (\Throwable $error) {
+        fwrite(STDERR, "The password step failed with " . $error::class . " (code " . $error->getCode() . ")" . PHP_EOL);
+        exit(1);
+    }
+' || echo "WARNING: setting the password of the backend user nr_admin failed" >&2
+unset BE_ADMIN_PASSWORD
 
 # Before 0.14, nr_mcp_agent wrote an English "needs an approval" sentence into
 # the error_message of a conversation that waits for an approval, and the chat

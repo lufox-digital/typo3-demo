@@ -2,12 +2,13 @@
 # Sanitized DB seed export for the PUBLIC repository.
 #
 # Copies the live database into a scratch schema, strips everything that
-# must not be published (API keys, vault secrets, recovery codes, second factors,
-# password reset tokens, webhooks, chats, uploads from chats and A2A clients,
-# visitor input, logs, sessions, caches, telemetry), and writes the gzipped dump
-# to /tmp/typo3-demo-seed.sql.gz.
-# Passkey credentials (public-key material only) are intentionally kept so
-# a re-seeded instance retains passkey login.
+# must not be published (login credentials, API keys, vault secrets, access
+# tokens, webhooks, chats, uploads from chats and A2A clients, visitor input,
+# logs, sessions, caches, telemetry), and writes the gzipped dump to
+# /tmp/typo3-demo-seed.sql.gz.
+# The accounts stay, but nobody can log in with them: they have no password, no
+# second factor and no passkey. A fresh install sets the password of nr_admin
+# from TYPO3_BE_ADMIN_PASSWORD (docker/web/entrypoint.sh).
 #
 # Run on the demo host from the repo root: bash scripts/export-seed-sanitized.sh
 set -euo pipefail
@@ -74,9 +75,10 @@ EXCLUDED_TABLES="SELECT table_name FROM information_schema.tables
             'tx_nrlandingpage_workspace_comment',
             'tx_nrlandingpage_workspace_audit',
             'tx_nrrepurpose_domain_model_job', 'tx_nrrepurpose_domain_model_artifact',
-            'tx_nrpasskeysbe_consumed_token', 'tx_nrpasskeysbe_rate_limit',
-            'tx_nrpasskeysfe_consumed_token', 'tx_nrpasskeysfe_recovery_code',
-            'tx_nrpasskeysfe_recovery_capacity',
+            'tx_nrpasskeysbe_credential', 'tx_nrpasskeysbe_consumed_token',
+            'tx_nrpasskeysbe_rate_limit',
+            'tx_nrpasskeysfe_credential', 'tx_nrpasskeysfe_consumed_token',
+            'tx_nrpasskeysfe_recovery_code', 'tx_nrpasskeysfe_recovery_capacity',
             'tx_sfeventmgt_domain_model_registration',
             'tx_sfeventmgt_domain_model_registration_fieldvalue',
             'tx_sfeventmgt_domain_model_customnotificationlog',
@@ -86,19 +88,42 @@ EXCLUDED_TABLES="SELECT table_name FROM information_schema.tables
             'tx_netresearchdemosite_social_webhook_receipt'
           ));"
 TABLES=$(echo "$EXCLUDED_TABLES" | sql -N "$SCRATCH")
-for t in $TABLES; do echo "TRUNCATE TABLE \`$t\`;"; done | sql "$SCRATCH"
+for t in $TABLES; do
+    echo "TRUNCATE TABLE \`$t\`; DELETE FROM sys_refindex WHERE tablename = '$t';"
+done | sql "$SCRATCH"
 
-# Secrets in single columns of tables that are published: the hash of an open
-# password reset link, and the second factors of an account with the TOTP secret.
+# The frontend account whose password the login page shows to everybody.
+# data/seed-extensions.sql creates it with that password, but only if the row is
+# missing: a row without a password would stay as it is.
+SEEDED_FRONTEND_USER="demo"
+echo "DELETE FROM sys_refindex WHERE tablename = 'fe_users'
+          AND recuid IN (SELECT uid FROM fe_users WHERE username = '$SEEDED_FRONTEND_USER');
+      DELETE FROM fe_users WHERE username = '$SEEDED_FRONTEND_USER';" | sql "$SCRATCH"
+
+# Secrets in single columns of tables that are published: the password hash, the
+# second factors and the hash of an open password reset link of an account, the
+# token of an A2A client, and the plain-text token of an MCP server in a table
+# that older versions of nr_mcp_agent left behind. The "!..." value of a
+# technical account goes too: it is no hash, but a hash can follow the mark, and
+# TYPO3 refuses the login without a password just the same.
 # A column that an installation lacks is skipped. A set value is replaced by the
-# default of the column, which is NULL for the blob mfa.
+# default of the column, which is NULL for mfa and token_issued.
 CLEARED_COLUMNS="SELECT CONCAT(table_name, '.', column_name) FROM information_schema.columns
       WHERE table_schema='$SCRATCH'
         AND CONCAT(table_name, '.', column_name) IN (
-            'be_users.mfa', 'be_users.password_reset_token',
-            'fe_users.felogin_forgotHash', 'fe_users.mfa');"
+            'be_users.mfa', 'be_users.password', 'be_users.password_reset_token',
+            'fe_users.felogin_forgotHash', 'fe_users.mfa', 'fe_users.password',
+            'tx_nrllm_a2a_client.token_hash', 'tx_nrllm_a2a_client.token_issued',
+            'tx_nrllm_a2a_client.token_prefix',
+            'tx_nrmcpagent_mcp_server.auth_token');"
 CLEARED=$(echo "$CLEARED_COLUMNS" | sql -N "$SCRATCH")
-for c in $CLEARED; do echo "UPDATE ${c%.*} SET ${c#*.} = DEFAULT WHERE ${c#*.} <> '';"; done | sql "$SCRATCH"
+# The verification below reads the same list, so an empty one would pass it.
+for c in be_users.password fe_users.password; do
+    grep -qxF "$c" <<<"$CLEARED" || { echo "ERROR: column $c not found, nothing was cleared" >&2; exit 1; }
+done
+# CONCAT, because MariaDB refuses to compare a number column such as
+# token_issued with an empty string in an UPDATE.
+for c in $CLEARED; do echo "UPDATE ${c%.*} SET ${c#*.} = DEFAULT WHERE CONCAT(${c#*.}) <> '';"; done | sql "$SCRATCH"
 
 # Files that came in through an upload: attachments of AI Chat messages
 # (attachmentFolder of nr_mcp_agent, by default ai-chat) and files that A2A
@@ -163,13 +188,14 @@ KEYS=$(echo "SELECT COALESCE(MAX(LENGTH(api_key)), 0) FROM tx_nrllm_provider;" |
 SECRETS=$(echo "SELECT COUNT(*) FROM tx_nrvault_secret;" | sql -N "$SCRATCH")
 LOGS=$(echo "SELECT COUNT(*) FROM sys_log;" | sql -N "$SCRATCH")
 UPLOADS=$(echo "SELECT COUNT(*) FROM sys_file WHERE $UPLOADED;" | sql -N "$SCRATCH")
+SEEDED=$(echo "SELECT COUNT(*) FROM fe_users WHERE username = '$SEEDED_FRONTEND_USER';" | sql -N "$SCRATCH")
 COLUMN_VALUES=0
 for c in $CLEARED; do
-    n=$(echo "SELECT COUNT(*) FROM ${c%.*} WHERE ${c#*.} <> '';" | sql -N "$SCRATCH")
+    n=$(echo "SELECT COUNT(*) FROM ${c%.*} WHERE CONCAT(${c#*.}) <> '';" | sql -N "$SCRATCH")
     COLUMN_VALUES=$((COLUMN_VALUES + n))
 done
-if [ "$KEYS" != "0" ] || [ "$SECRETS" != "0" ] || [ "$LOGS" != "0" ] || [ "$UPLOADS" != "0" ] || [ "$COLUMN_VALUES" != "0" ]; then
-    echo "ERROR: sanitization failed (api_key_len=$KEYS vault_rows=$SECRETS sys_log_rows=$LOGS uploads=$UPLOADS secret_columns=$COLUMN_VALUES)" >&2
+if [ "$KEYS" != "0" ] || [ "$SECRETS" != "0" ] || [ "$LOGS" != "0" ] || [ "$UPLOADS" != "0" ] || [ "$SEEDED" != "0" ] || [ "$COLUMN_VALUES" != "0" ]; then
+    echo "ERROR: sanitization failed (api_key_len=$KEYS vault_rows=$SECRETS sys_log_rows=$LOGS uploads=$UPLOADS seeded_accounts=$SEEDED secret_columns=$COLUMN_VALUES)" >&2
     exit 1
 fi
 
@@ -223,5 +249,4 @@ for t in $TABLES; do
         exit 1
     fi
 done
-PASSKEYS=$(zcat "$OUT" | grep -c 'INSERT INTO .tx_nrpasskeysbe_credential.' || true)
-echo "Done: $(du -h "$OUT" | cut -f1), BE passkey insert statements: $PASSKEYS"
+echo "Done: $(du -h "$OUT" | cut -f1)"

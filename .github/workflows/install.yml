@@ -26,7 +26,7 @@ jobs:
           host: ${{ secrets.HETZNER_SSH_HOST }}
           username: ${{ vars.HETZNER_SSH_USER }}
           key: ${{ secrets.HETZNER_SSH_KEY }}
-          envs: TYPO3_DOMAIN,MARIADB_ROOT_PASSWORD,MARIADB_PASSWORD,TYPO3_ENCRYPTION_KEY,DHI_USERNAME,DHI_TOKEN,OPENAI_API_KEY,DEEPL_API_KEY,FALKENQUELL_BASIC_AUTH_USER,FALKENQUELL_BASIC_AUTH_HASH
+          envs: TYPO3_DOMAIN,MARIADB_ROOT_PASSWORD,MARIADB_PASSWORD,TYPO3_ENCRYPTION_KEY,DHI_USERNAME,DHI_TOKEN,OPENAI_API_KEY,DEEPL_API_KEY,FALKENQUELL_BASIC_AUTH_USER,FALKENQUELL_BASIC_AUTH_HASH,TYPO3_BE_ADMIN_PASSWORD
           script: |
             # Without this a failed step is ignored and only the exit status of
             # the last command (`make update`) reaches the job. No pipefail:
@@ -54,6 +54,9 @@ jobs:
               > .env
             # dhi.io (hardened db image) serves no anonymous pulls.
             echo "${DHI_TOKEN}" | docker login dhi.io -u "${DHI_USERNAME}" --password-stdin
+            # The seed has no passwords. compose reads TYPO3_BE_ADMIN_PASSWORD
+            # from this session and the entrypoint gives it to nr_admin. It is
+            # not written to .env: the database keeps the hash from then on.
             make reset
             make up
             # `make reset` purges the volumes, and the dump that replaces them is
@@ -71,6 +74,9 @@ jobs:
           # without any value compose.yml keeps the site closed.
           FALKENQUELL_BASIC_AUTH_USER: ${{ secrets.FALKENQUELL_BASIC_AUTH_USER }}
           FALKENQUELL_BASIC_AUTH_HASH: ${{ secrets.FALKENQUELL_BASIC_AUTH_HASH }}
+          # Optional, shared with "Reset BE Admin Password". Absent, nobody can log
+          # in to the backend until that workflow has run with the secret set.
+          TYPO3_BE_ADMIN_PASSWORD: ${{ secrets.TYPO3_BE_ADMIN_PASSWORD }}
           TYPO3_DOMAIN: ${{ secrets.TYPO3_DOMAIN }}
           MARIADB_ROOT_PASSWORD: ${{ secrets.MARIADB_ROOT_PASSWORD }}
           MARIADB_PASSWORD: ${{ secrets.MARIADB_PASSWORD }}
