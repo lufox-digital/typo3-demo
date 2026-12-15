@@ -42,11 +42,16 @@ describeSites('pages', (site) => {
         });
       }
 
-      test('cookie-notice', async ({ page, context }) => {
+      test(site.cookieNotice ? 'cookie-notice' : 'no cookie-notice', async ({ page, context }) => {
         await context.clearCookies();
-        await page.goto('/');
+        const foreign = watchForeignHosts(page, site);
+        await openPage(page, '/');
+        expect.soft([...foreign].sort(), 'requests to foreign hosts on a first visit').toEqual([]);
         const notice = page.locator('.cc-window');
-        test.skip(!(await page.locator('#cookieconsent').count()), 'this site shows no cookie notice');
+        if (!site.cookieNotice) {
+          await expect(notice).toHaveCount(0);
+          return;
+        }
         await expect(notice).toBeVisible();
         await expect(notice).toHaveCSS('opacity', '1');
         await checkAccessibility(page, `${site.name}/cookie-notice@${viewport}`, '.cc-window');

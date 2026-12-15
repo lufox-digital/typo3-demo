@@ -238,11 +238,12 @@ Never SSH in to edit files by hand; change the repo and let the pipeline deploy.
 
 `tests/browser/` holds a Playwright suite with axe-core. The `validate` job in
 `build.yml` runs it against the stack it has started, for both sites. It never
-signs in and never submits a form.
+signs in and never submits a form. On `main` a failing test also holds back the
+deployment, because Deploy (Update) runs only after a successful Build.
 
 | Spec | What it checks |
 |---|---|
-| `pages.spec.ts` | each page in `lib/sites.ts`, one news article and the cookie notice, at mobile (390 px) and desktop (1280 px) width: status 200, header and footer, no script error, no request to a foreign host, no new accessibility violation (WCAG 2.2 A and AA) |
+| `pages.spec.ts` | each page in `lib/sites.ts`, one news article and the cookie notice, at mobile (390 px) and desktop (1280 px) width: status 200, header and footer, no script error, no request to a foreign host, no new accessibility violation (WCAG 2.2 A and AA). The foreign hosts are also checked on a first visit, without the cookie of the notice |
 | `keyboard.spec.ts` | skip links first and visible on focus, menu order, submenu with Enter and Escape |
 | `content.spec.ts` | news list to article, names of form fields, footer links, frontend and backend login page |
 | `crawl.spec.ts` | every page of every sitemap answers 200 and does not contain "Oops, an error occurred" |

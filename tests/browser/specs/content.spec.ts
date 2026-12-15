@@ -25,6 +25,8 @@ describeSites('content', (site) => {
   });
 
   test('the footer links answer 200', async ({ page, request }) => {
+    // Right after the start of the stack no page is cached: up to 45 s in CI.
+    test.setTimeout(300_000);
     await page.goto('/');
     const links = await page.locator('footer a[href]').evaluateAll((anchors) => {
       // Under an alias domain the links name the canonical host.

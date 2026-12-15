@@ -15,6 +15,8 @@ export interface Site {
   sitemaps: string[];
   newsList: string;
   form: string;
+  /** Stated here, so that a notice that disappears fails instead of skipping its test. */
+  cookieNotice: boolean;
 }
 
 export const viewports = {
@@ -53,6 +55,7 @@ export const demo: Site = {
   sitemaps: ['/sitemap.xml', '/de/sitemap.xml'],
   newsList: '/blog',
   form: '/content-examples/default-title',
+  cookieNotice: true,
 };
 
 export const falkenquell: Site = {
@@ -77,6 +80,7 @@ export const falkenquell: Site = {
   sitemaps: ['/sitemap.xml', '/en/sitemap.xml'],
   newsList: '/aktuelles/news',
   form: '/mitmachen/maengelmelder',
+  cookieNotice: false,
 };
 
 export const sites = [demo, falkenquell];
