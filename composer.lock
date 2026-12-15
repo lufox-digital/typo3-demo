@@ -4594,16 +4594,16 @@
         },
         {
             "name": "netresearch/rte-ckeditor-image",
-            "version": "v13.11.1",
+            "version": "v13.12.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-rte_ckeditor_image.git",
-                "reference": "fb4e7e7589677e229356ec4c3f50d1116be31315"
+                "reference": "034a480d3a44d2d77fee8ccc20868a01133550f1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-rte_ckeditor_image/zipball/fb4e7e7589677e229356ec4c3f50d1116be31315",
-                "reference": "fb4e7e7589677e229356ec4c3f50d1116be31315",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-rte_ckeditor_image/zipball/034a480d3a44d2d77fee8ccc20868a01133550f1",
+                "reference": "034a480d3a44d2d77fee8ccc20868a01133550f1",
                 "shasum": ""
             },
             "require": {
@@ -4751,10 +4751,10 @@
             "description": "CKEditor Image Support - Adds FAL image support to CKEditor in the rich text editor.",
             "homepage": "https://github.com/lufox-digital/t3x-rte_ckeditor_image",
             "support": {
-                "source": "https://github.com/lufox-digital/t3x-rte_ckeditor_image/tree/v13.11.1",
+                "source": "https://github.com/lufox-digital/t3x-rte_ckeditor_image/tree/v13.12.0",
                 "issues": "https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues"
             },
-            "time": "2026-12-12T03:56:58+00:00"
+            "time": "2026-12-12T11:06:33+00:00"
         },
         {
             "name": "netresearch/t3-cowriter",
