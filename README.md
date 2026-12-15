@@ -174,8 +174,8 @@ Every `composer update`, a partial one included, needs two tokens. Composer
 reads each `vcs` repository in `composer.json` in full before it resolves
 anything, whichever package is named:
 
-- `https://git.netresearch.de/support/nr-ai-search.git` is private and needs a
-  GitLab token for `git.netresearch.de` that can read that project.
+- `https://git.lufox.de/support/nr-ai-search.git` is private and needs a
+  GitLab token for `git.lufox.de` that can read that project.
 - `t3x-nr-temporal-cache`, `t3x-nr-bug-reporter` and `t3x-rte_ckeditor_image`
   on `github.com` are public, but Composer reads them through the GitHub API,
   with requests for every tag. That is more than the 60 requests an hour
@@ -188,7 +188,7 @@ that neither lands in the shell history:
 ```bash
 read -rsp 'GitLab token: ' GITLAB_TOKEN; echo
 read -rsp 'GitHub token: ' GITHUB_TOKEN; echo
-COMPOSER_AUTH="{\"gitlab-token\": {\"git.netresearch.de\": \"$GITLAB_TOKEN\"}, \"github-oauth\": {\"github.com\": \"$GITHUB_TOKEN\"}}" \
+COMPOSER_AUTH="{\"gitlab-token\": {\"git.lufox.de\": \"$GITLAB_TOKEN\"}, \"github-oauth\": {\"github.com\": \"$GITHUB_TOKEN\"}}" \
   composer update <package> --no-install --no-scripts
 ```
 

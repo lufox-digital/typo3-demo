@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "709551e5dc585714f3eb7b64eb24c3e1",
+    "content-hash": "0b0cf13d442d92a8279d3d1b423ab311",
     "packages": [
         {
             "name": "b13/ai-bots-love-markdown",
@@ -367,16 +367,16 @@
         },
         {
             "name": "brotkrueml/schema",
-            "version": "v4.5.0",
+            "version": "v4.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/brotkrueml/schema.git",
-                "reference": "a5f51b6b7ae389c98e194b7d5b8b694bfd835610"
+                "reference": "8d8d08a08895abfca2e2b112de42506359e8a9e4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/brotkrueml/schema/zipball/a5f51b6b7ae389c98e194b7d5b8b694bfd835610",
-                "reference": "a5f51b6b7ae389c98e194b7d5b8b694bfd835610",
+                "url": "https://api.github.com/repos/brotkrueml/schema/zipball/8d8d08a08895abfca2e2b112de42506359e8a9e4",
+                "reference": "8d8d08a08895abfca2e2b112de42506359e8a9e4",
                 "shasum": ""
             },
             "require": {
@@ -388,14 +388,14 @@
             "require-dev": {
                 "brotkrueml/coding-standards": "~6.3.1",
                 "dg/bypass-finals": "^1.11",
-                "ergebnis/composer-normalize": "~2.56.0",
-                "infection/infection": "^0.35.10",
+                "ergebnis/composer-normalize": "~2.59.0",
+                "infection/infection": "^0.35.15",
                 "phpstan/extension-installer": "^1.4",
-                "phpstan/phpstan": "2.3.5",
-                "phpstan/phpstan-phpunit": "2.1.1",
-                "phpstan/phpstan-strict-rules": "2.1.1",
-                "phpunit/phpunit": "^11.5 || ^12.5 || ^13.4",
-                "rector/rector": "2.8.4",
+                "phpstan/phpstan": "2.4.0",
+                "phpstan/phpstan-phpunit": "2.1.10",
+                "phpstan/phpstan-strict-rules": "2.1.3",
+                "phpunit/phpunit": "^11.5 || ^12.5 || ^13.5",
+                "rector/rector": "2.9.4",
                 "symfony/yaml": "^7.4",
                 "symplify/phpstan-rules": "~14.15.3",
                 "tomasvotruba/cognitive-complexity": "^1.3",
@@ -417,7 +417,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "4.5.0",
+                    "version": "4.5.1",
                     "web-dir": ".Build/web",
                     "extension-key": "schema"
                 },
@@ -455,21 +455,21 @@
                 "issues": "https://github.com/brotkrueml/schema/issues",
                 "source": "https://github.com/brotkrueml/schema"
             },
-            "time": "2026-11-10T16:15:57+00:00",
-            "published-time": "2026-11-10T16:26:02+00:00"
+            "time": "2026-12-10T12:32:29+00:00",
+            "published-time": "2026-12-10T12:39:17+00:00"
         },
         {
             "name": "causal/extractor",
-            "version": "2.6.2",
+            "version": "2.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/xperseguers/t3ext-extractor.git",
-                "reference": "8e0a899485e94b6e49ad8293caeae7e4ffd0530d"
+                "reference": "2ecd1bd9fba82e8ce7f56dc531a09afbec62790e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/xperseguers/t3ext-extractor/zipball/8e0a899485e94b6e49ad8293caeae7e4ffd0530d",
-                "reference": "8e0a899485e94b6e49ad8293caeae7e4ffd0530d",
+                "url": "https://api.github.com/repos/xperseguers/t3ext-extractor/zipball/2ecd1bd9fba82e8ce7f56dc531a09afbec62790e",
+                "reference": "2ecd1bd9fba82e8ce7f56dc531a09afbec62790e",
                 "shasum": ""
             },
             "require": {
@@ -477,19 +477,30 @@
                 "ext-exif": "*",
                 "ext-json": "*",
                 "ext-zip": "*",
-                "james-heinrich/getid3": "^1.9",
+                "james-heinrich/getid3": "^1.9.29",
                 "php": ">= 8.1.0, <= 8.5.99",
                 "typo3/cms-core": "^12 || ^13 || ^14",
                 "typo3/cms-filemetadata": "^12 || ^13 || ^14"
             },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "~3.95.10",
+                "phpstan/phpstan": "2.4.0",
+                "phpunit/phpunit": "^10.5 || ^11.2.5 || ^12.5",
+                "typo3/cms-reports": "^12 || ^13 || ^14",
+                "typo3/testing-framework": "^8.3 || ^9.2"
+            },
             "type": "typo3-cms-extension",
             "extra": {
                 "typo3/cms": {
+                    "Package": {
+                        "providesPackages": []
+                    },
+                    "version": "2.7.0",
                     "extension-key": "extractor",
                     "cms-package-dir": "{$vendor-dir}/typo3/cms"
                 },
                 "branch-alias": {
-                    "dev-master": "2.6.x-dev"
+                    "dev-master": "2.7.x-dev"
                 }
             },
             "autoload": {
@@ -509,7 +520,7 @@
                     "role": "Developer"
                 }
             ],
-            "description": "This extension detects and extracts metadata (EXIF / IPTC / XMP / ...) from potentially thousand different file types (such as MS Word/Powerpoint/Excel documents, PDF and images) and bring them automatically and natively to TYPO3 when uploading assets. Works with built-in PHP functions but takes advantage of Apache Tika and other external tools for enhanced metadata extraction.",
+            "description": "Metadata and content analysis service - This extension detects and extracts metadata (EXIF / IPTC / XMP / ...) from potentially thousand different file types (such as MS Word/Powerpoint/Excel documents, PDF and images) and bring them automatically and natively to TYPO3 when uploading assets. Also reads Content Credentials (C2PA), e.g., to detect AI-generated images. Works with built-in PHP functions but takes advantage of Apache Tika and other external tools for enhanced metadata extraction.",
             "keywords": [
                 "Content Analysis",
                 "IPTC",
@@ -536,8 +547,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-04-21T10:32:19+00:00",
-            "published-time": "2026-04-21T10:35:27+00:00"
+            "time": "2026-12-12T13:33:37+00:00",
+            "published-time": "2026-12-12T13:43:13+00:00"
         },
         {
             "name": "centamiv/vektor",
@@ -653,16 +664,16 @@
         },
         {
             "name": "composer/class-map-generator",
-            "version": "1.9.0",
+            "version": "1.9.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/class-map-generator.git",
-                "reference": "5fa48e0e1992ea8a786df3ceca80625c9a643b75"
+                "reference": "9369ec81fa9c31e5e971966898dda6007bb58a0a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/class-map-generator/zipball/5fa48e0e1992ea8a786df3ceca80625c9a643b75",
-                "reference": "5fa48e0e1992ea8a786df3ceca80625c9a643b75",
+                "url": "https://api.github.com/repos/composer/class-map-generator/zipball/9369ec81fa9c31e5e971966898dda6007bb58a0a",
+                "reference": "9369ec81fa9c31e5e971966898dda6007bb58a0a",
                 "shasum": ""
             },
             "require": {
@@ -706,7 +717,7 @@
             ],
             "support": {
                 "issues": "https://github.com/composer/class-map-generator/issues",
-                "source": "https://github.com/composer/class-map-generator/tree/1.9.0"
+                "source": "https://github.com/composer/class-map-generator/tree/1.9.1"
             },
             "funding": [
                 {
@@ -718,8 +729,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-03T10:10:19+00:00",
-            "published-time": "2026-11-03T10:12:49+00:00"
+            "time": "2026-12-14T10:38:23+00:00",
+            "published-time": "2026-12-14T10:50:02+00:00"
         },
         {
             "name": "composer/pcre",
@@ -800,16 +811,16 @@
         },
         {
             "name": "composer/semver",
-            "version": "3.6.0",
+            "version": "3.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/semver.git",
-                "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf"
+                "reference": "043e838aba4411bd027634927a363aede5cf6c0e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/semver/zipball/d92543b7ede9c4ec6b59853cefb061e39866d2cf",
-                "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf",
+                "url": "https://api.github.com/repos/composer/semver/zipball/043e838aba4411bd027634927a363aede5cf6c0e",
+                "reference": "043e838aba4411bd027634927a363aede5cf6c0e",
                 "shasum": ""
             },
             "require": {
@@ -861,7 +872,7 @@
             "support": {
                 "irc": "ircs://irc.libera.chat:6697/composer",
                 "issues": "https://github.com/composer/semver/issues",
-                "source": "https://github.com/composer/semver/tree/3.6.0"
+                "source": "https://github.com/composer/semver/tree/3.6.1"
             },
             "funding": [
                 {
@@ -873,8 +884,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-29T09:13:34+00:00",
-            "published-time": "2026-10-29T09:14:11+00:00"
+            "time": "2026-12-14T15:35:00+00:00",
+            "published-time": "2026-12-14T15:37:02+00:00"
         },
         {
             "name": "cweagans/composer-configurable-plugin",
@@ -1119,16 +1130,16 @@
         },
         {
             "name": "derhansen/sf_event_mgt",
-            "version": "9.0.6",
+            "version": "9.0.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/derhansen/sf_event_mgt.git",
-                "reference": "fa924c82cd2f0b68e5c9cf8659b8d4edafe1e80a"
+                "reference": "0be53ad882c5527cf7947ca168f9702c557ae069"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/derhansen/sf_event_mgt/zipball/fa924c82cd2f0b68e5c9cf8659b8d4edafe1e80a",
-                "reference": "fa924c82cd2f0b68e5c9cf8659b8d4edafe1e80a",
+                "url": "https://api.github.com/repos/derhansen/sf_event_mgt/zipball/0be53ad882c5527cf7947ca168f9702c557ae069",
+                "reference": "0be53ad882c5527cf7947ca168f9702c557ae069",
                 "shasum": ""
             },
             "require": {
@@ -1140,7 +1151,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "9.0.6",
+                    "version": "9.0.7",
                     "extension-key": "sf_event_mgt"
                 }
             },
@@ -1172,7 +1183,7 @@
             ],
             "support": {
                 "issues": "https://github.com/derhansen/sf_event_mgt/issues",
-                "source": "https://github.com/derhansen/sf_event_mgt/tree/9.0.6"
+                "source": "https://github.com/derhansen/sf_event_mgt/tree/9.0.7"
             },
             "funding": [
                 {
@@ -1180,8 +1191,8 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-10-09T17:28:57+00:00",
-            "published-time": "2026-10-09T17:29:38+00:00"
+            "time": "2026-12-14T18:09:30+00:00",
+            "published-time": "2026-12-14T18:26:55+00:00"
         },
         {
             "name": "dflydev/dot-access-data",
@@ -1677,16 +1688,16 @@
         },
         {
             "name": "firebase/php-jwt",
-            "version": "v7.2.2",
+            "version": "v7.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/googleapis/php-jwt.git",
-                "reference": "99efeb17d6def8c0295777f2d45b07ff4fdb4e40"
+                "reference": "80013d089d8de1b69c8cf4b495d44c11738d8ef3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/googleapis/php-jwt/zipball/99efeb17d6def8c0295777f2d45b07ff4fdb4e40",
-                "reference": "99efeb17d6def8c0295777f2d45b07ff4fdb4e40",
+                "url": "https://api.github.com/repos/googleapis/php-jwt/zipball/80013d089d8de1b69c8cf4b495d44c11738d8ef3",
+                "reference": "80013d089d8de1b69c8cf4b495d44c11738d8ef3",
                 "shasum": ""
             },
             "require": {
@@ -1695,7 +1706,7 @@
             "require-dev": {
                 "guzzlehttp/guzzle": "^7.4||^8.0",
                 "phpfastcache/phpfastcache": "^9.2",
-                "phpseclib/phpseclib": "~3.0",
+                "phpseclib/phpseclib": "^3.0||^4.0.1",
                 "phpspec/prophecy-phpunit": "^2.2",
                 "phpunit/phpunit": "^9.5",
                 "psr/cache": "^2.0||^3.0",
@@ -1745,10 +1756,10 @@
             ],
             "support": {
                 "issues": "https://github.com/googleapis/php-jwt/issues",
-                "source": "https://github.com/googleapis/php-jwt/tree/v7.2.2"
+                "source": "https://github.com/googleapis/php-jwt/tree/v7.3.0"
             },
-            "time": "2026-11-17T00:25:19+00:00",
-            "published-time": "2026-11-17T19:16:00+00:00"
+            "time": "2026-12-09T00:57:42+00:00",
+            "published-time": "2026-12-09T01:22:25+00:00"
         },
         {
             "name": "friendsoftypo3/content-blocks",
@@ -1842,16 +1853,16 @@
         },
         {
             "name": "friendsoftypo3/visual-editor",
-            "version": "1.13.0",
+            "version": "1.13.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/FriendsOfTYPO3/visual_editor.git",
-                "reference": "ce124db9ead3b70421d0aaa650404067c706db6a"
+                "reference": "c87dbfa9e35ae9986e51913e3e8b92f38e164762"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/FriendsOfTYPO3/visual_editor/zipball/ce124db9ead3b70421d0aaa650404067c706db6a",
-                "reference": "ce124db9ead3b70421d0aaa650404067c706db6a",
+                "url": "https://api.github.com/repos/FriendsOfTYPO3/visual_editor/zipball/c87dbfa9e35ae9986e51913e3e8b92f38e164762",
+                "reference": "c87dbfa9e35ae9986e51913e3e8b92f38e164762",
                 "shasum": ""
             },
             "require": {
@@ -1912,27 +1923,27 @@
             ],
             "support": {
                 "issues": "https://github.com/FriendsOfTYPO3/visual_editor/issues",
-                "source": "https://github.com/FriendsOfTYPO3/visual_editor/tree/1.13.0"
+                "source": "https://github.com/FriendsOfTYPO3/visual_editor/tree/1.13.2"
             },
-            "time": "2026-12-07T11:05:28+00:00",
-            "published-time": "2026-12-07T13:13:35+00:00"
+            "time": "2026-12-14T17:29:18+00:00",
+            "published-time": "2026-12-14T17:33:13+00:00"
         },
         {
             "name": "georgringer/news",
-            "version": "14.1.2",
+            "version": "14.1.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/georgringer/news.git",
-                "reference": "36a5a983022f5648352975142d9daef6f77a657d"
+                "reference": "b7ca5e3d15bed996a7378f421bf2a558a967602e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/georgringer/news/zipball/36a5a983022f5648352975142d9daef6f77a657d",
-                "reference": "36a5a983022f5648352975142d9daef6f77a657d",
+                "url": "https://api.github.com/repos/georgringer/news/zipball/b7ca5e3d15bed996a7378f421bf2a558a967602e",
+                "reference": "b7ca5e3d15bed996a7378f421bf2a558a967602e",
                 "shasum": ""
             },
             "require": {
-                "php": ">= 8.2 < 8.6",
+                "php": ">= 8.2 < 8.7",
                 "symfony/console": "^5.4 || ^6.4 || ^7.0",
                 "typo3/cms-backend": "^13.4.29 || ^14.3",
                 "typo3/cms-core": "^13.4.29 || ^14.3",
@@ -1954,12 +1965,14 @@
                 "a9f/typo3-fractor": "@dev",
                 "friendsofphp/php-cs-fixer": "^3.89.2",
                 "phpstan/phpdoc-parser": "^1.33.0",
-                "phpunit/phpunit": "^10.5.58",
-                "ssch/typo3-rector": "^3.7",
+                "phpstan/phpstan": "2.3.7",
+                "phpunit/phpunit": "11.5.58",
+                "rector/rector": "2.8.5",
+                "ssch/typo3-rector": "3.17.0",
                 "typo3/cms-fluid-styled-content": "^13.4.29 || ^14.3",
                 "typo3/cms-seo": "^13.4.29 || ^14.3",
                 "typo3/coding-standards": "^0.8.0",
-                "typo3/testing-framework": "^8.3.1",
+                "typo3/testing-framework": "9.7.0",
                 "webmozart/assert": "^1.12.1"
             },
             "suggest": {
@@ -1973,7 +1986,7 @@
             "extra": {
                 "typo3/cms": {
                     "app-dir": ".Build",
-                    "web-dir": ".Build/Web",
+                    "web-dir": ".Build/public",
                     "extension-key": "news"
                 }
             },
@@ -2008,6 +2021,10 @@
             },
             "funding": [
                 {
+                    "url": "https://www.buymeacoffee.com/just2b",
+                    "type": "buy_me_a_coffee"
+                },
+                {
                     "url": "https://paypal.me/GeorgRinger/10",
                     "type": "custom"
                 },
@@ -2024,21 +2041,21 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-10-12T08:22:46+00:00",
-            "published-time": "2026-10-12T08:28:01+00:00"
+            "time": "2026-12-14T18:24:42+00:00",
+            "published-time": "2026-12-14T18:32:07+00:00"
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "8.6.5",
+            "version": "8.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "b891893897e2b9cf6af2354c5055311dc60150d8"
+                "reference": "a3ffebc7223679af42c81b7047ae660e854540cc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/b891893897e2b9cf6af2354c5055311dc60150d8",
-                "reference": "b891893897e2b9cf6af2354c5055311dc60150d8",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/a3ffebc7223679af42c81b7047ae660e854540cc",
+                "reference": "a3ffebc7223679af42c81b7047ae660e854540cc",
                 "shasum": ""
             },
             "require": {
@@ -2136,7 +2153,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/8.6.5"
+                "source": "https://github.com/guzzle/guzzle/tree/8.7.0"
             },
             "funding": [
                 {
@@ -2152,8 +2169,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-09T17:49:50+00:00",
-            "published-time": "2026-12-09T17:59:46+00:00"
+            "time": "2026-12-10T17:25:11+00:00",
+            "published-time": "2026-12-10T17:26:21+00:00"
         },
         {
             "name": "guzzlehttp/promises",
@@ -2534,16 +2551,16 @@
         },
         {
             "name": "james-heinrich/getid3",
-            "version": "v1.9.28",
+            "version": "v1.9.29",
             "source": {
                 "type": "git",
                 "url": "https://github.com/JamesHeinrich/getID3.git",
-                "reference": "be83ea6ffbdac0301d83bee0d42f09e2a41bd0dd"
+                "reference": "a5c1e57a944d670043be4374796aba2563274615"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/JamesHeinrich/getID3/zipball/be83ea6ffbdac0301d83bee0d42f09e2a41bd0dd",
-                "reference": "be83ea6ffbdac0301d83bee0d42f09e2a41bd0dd",
+                "url": "https://api.github.com/repos/JamesHeinrich/getID3/zipball/a5c1e57a944d670043be4374796aba2563274615",
+                "reference": "a5c1e57a944d670043be4374796aba2563274615",
                 "shasum": ""
             },
             "require": {
@@ -2595,23 +2612,23 @@
             ],
             "support": {
                 "issues": "https://github.com/JamesHeinrich/getID3/issues",
-                "source": "https://github.com/JamesHeinrich/getID3/tree/v1.9.28"
+                "source": "https://github.com/JamesHeinrich/getID3/tree/v1.9.29"
             },
-            "time": "2026-10-30T21:48:34+00:00",
-            "published-time": "2026-10-30T21:49:44+00:00"
+            "time": "2026-12-05T22:11:53+00:00",
+            "published-time": "2026-12-05T22:16:04+00:00"
         },
         {
             "name": "league/commonmark",
-            "version": "2.10.10",
+            "version": "2.10.12",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "3e956235b26ea34ea721a302e27eae9a32cb9ef0"
+                "reference": "a5f8f142e6c17e01da2a1df5b4da00488cc77f47"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/3e956235b26ea34ea721a302e27eae9a32cb9ef0",
-                "reference": "3e956235b26ea34ea721a302e27eae9a32cb9ef0",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/a5f8f142e6c17e01da2a1df5b4da00488cc77f47",
+                "reference": "a5f8f142e6c17e01da2a1df5b4da00488cc77f47",
                 "shasum": ""
             },
             "require": {
@@ -2705,8 +2722,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-26T14:08:53+00:00",
-            "published-time": "2026-11-26T14:12:37+00:00"
+            "time": "2026-12-10T23:24:15+00:00",
+            "published-time": "2026-12-10T23:24:35+00:00"
         },
         {
             "name": "league/config",
@@ -2793,16 +2810,16 @@
         },
         {
             "name": "league/html-to-markdown",
-            "version": "5.2.3",
+            "version": "5.2.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/html-to-markdown.git",
-                "reference": "905eb9374feee6cedf9b972fc47c7c26a86bbec1"
+                "reference": "18ab72b9c26d25ad43107632e8448a63c67e7483"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/905eb9374feee6cedf9b972fc47c7c26a86bbec1",
-                "reference": "905eb9374feee6cedf9b972fc47c7c26a86bbec1",
+                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/18ab72b9c26d25ad43107632e8448a63c67e7483",
+                "reference": "18ab72b9c26d25ad43107632e8448a63c67e7483",
                 "shasum": ""
             },
             "require": {
@@ -2859,7 +2876,7 @@
             ],
             "support": {
                 "issues": "https://github.com/thephpleague/html-to-markdown/issues",
-                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.2.3"
+                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.2.4"
             },
             "funding": [
                 {
@@ -2879,21 +2896,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-19T04:13:34+00:00",
-            "published-time": "2026-10-19T04:15:03+00:00"
+            "time": "2026-12-05T14:26:48+00:00",
+            "published-time": "2026-12-05T14:26:55+00:00"
         },
         {
             "name": "lochmueller/index",
-            "version": "3.1.0",
+            "version": "3.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lochmueller/index.git",
-                "reference": "53e2f9a6d590c45f54f8e3eb902d8b13d68a408c"
+                "reference": "a92a67f4b72849270665202595ef26daae82d04b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lochmueller/index/zipball/53e2f9a6d590c45f54f8e3eb902d8b13d68a408c",
-                "reference": "53e2f9a6d590c45f54f8e3eb902d8b13d68a408c",
+                "url": "https://api.github.com/repos/lochmueller/index/zipball/a92a67f4b72849270665202595ef26daae82d04b",
+                "reference": "a92a67f4b72849270665202595ef26daae82d04b",
                 "shasum": ""
             },
             "require": {
@@ -2953,7 +2970,7 @@
             ],
             "support": {
                 "issues": "https://github.com/lochmueller/index/issues",
-                "source": "https://github.com/lochmueller/index/tree/3.1.0"
+                "source": "https://github.com/lochmueller/index/tree/3.1.1"
             },
             "funding": [
                 {
@@ -2965,8 +2982,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-11T19:36:07+00:00",
-            "published-time": "2026-11-11T19:36:12+00:00"
+            "time": "2026-12-10T10:58:21+00:00",
+            "published-time": "2026-12-10T10:58:27+00:00"
         },
         {
             "name": "lolli42/finediff",
@@ -3036,16 +3053,16 @@
         },
         {
             "name": "masterminds/html5",
-            "version": "2.12.0",
+            "version": "2.13.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Masterminds/html5-php.git",
-                "reference": "15e16663bd6f512352209d0e3a789c0a691c0d9b"
+                "reference": "a0d4fa584963d60c6abef6606e1f11ad91df07fd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Masterminds/html5-php/zipball/15e16663bd6f512352209d0e3a789c0a691c0d9b",
-                "reference": "15e16663bd6f512352209d0e3a789c0a691c0d9b",
+                "url": "https://api.github.com/repos/Masterminds/html5-php/zipball/a0d4fa584963d60c6abef6606e1f11ad91df07fd",
+                "reference": "a0d4fa584963d60c6abef6606e1f11ad91df07fd",
                 "shasum": ""
             },
             "require": {
@@ -3098,10 +3115,10 @@
             ],
             "support": {
                 "issues": "https://github.com/Masterminds/html5-php/issues",
-                "source": "https://github.com/Masterminds/html5-php/tree/2.12.0"
+                "source": "https://github.com/Masterminds/html5-php/tree/2.13.0"
             },
-            "time": "2026-10-25T08:57:58+00:00",
-            "published-time": "2026-10-25T08:58:48+00:00"
+            "time": "2026-12-08T21:56:46+00:00",
+            "published-time": "2026-12-08T21:57:45+00:00"
         },
         {
             "name": "mfd/ai-filemetadata",
@@ -3180,16 +3197,16 @@
         },
         {
             "name": "netresearch/contexts",
-            "version": "v5.1.1",
+            "version": "v5.2.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-contexts.git",
-                "reference": "8709a1037d0b5b7ae101ea255662906ad7a0a379"
+                "url": "https://github.com/lufox-digital/t3x-contexts.git",
+                "reference": "75ac13d87788554a1563c935d90d92c09174d79c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-contexts/zipball/8709a1037d0b5b7ae101ea255662906ad7a0a379",
-                "reference": "8709a1037d0b5b7ae101ea255662906ad7a0a379",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-contexts/zipball/75ac13d87788554a1563c935d90d92c09174d79c",
+                "reference": "75ac13d87788554a1563c935d90d92c09174d79c",
                 "shasum": ""
             },
             "require": {
@@ -3200,7 +3217,7 @@
                 "typo3/cms-frontend": "^13.4 || ^14.3"
             },
             "require-dev": {
-                "netresearch/typo3-ci-workflows": "^2.0.3",
+                "netresearch/typo3-ci-workflows": "^2.3.1",
                 "phpunit/phpunit": "^10.5 || ^11.0 || ^12.0 || ^13.0",
                 "squizlabs/php_codesniffer": "^4.0"
             },
@@ -3210,7 +3227,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "5.1.1",
+                    "version": "5.2.0",
                     "extension-key": "contexts"
                 },
                 "captainhook": {
@@ -3231,24 +3248,24 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch DTT GmbH",
-                    "homepage": "https://www.netresearch.de",
+                    "name": "Lufox Digital GmbH",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "Multi-channel Contexts - Show, hide or change pages and content in the frontend depending on configurable conditions (contexts).",
-            "homepage": "https://github.com/netresearch/t3x-contexts/",
+            "homepage": "https://github.com/lufox-digital/t3x-contexts/",
             "keywords": [
                 "contexts",
                 "extension",
                 "typo3"
             ],
             "support": {
-                "issues": "https://github.com/netresearch/t3x-contexts/issues",
-                "source": "https://github.com/netresearch/t3x-contexts"
+                "issues": "https://github.com/lufox-digital/t3x-contexts/issues",
+                "source": "https://github.com/lufox-digital/t3x-contexts"
             },
-            "time": "2026-11-09T07:29:34+00:00",
-            "published-time": "2026-11-09T07:35:34+00:00"
+            "time": "2026-12-10T12:23:09+00:00",
+            "published-time": "2026-12-10T15:18:59+00:00"
         },
         {
             "name": "netresearch/falkenquell-site",
@@ -3283,12 +3300,12 @@
             "version": "0.2.1",
             "source": {
                 "type": "git",
-                "url": "git@git.netresearch.de:support/nr-ai-search.git",
+                "url": "git@git.lufox.de:support/nr-ai-search.git",
                 "reference": "1fd4196cb4ca90394d65aa700713693b6ecd1fa8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://git.netresearch.de/api/v4/projects/support%2Fnr-ai-search/repository/archive.zip?sha=1fd4196cb4ca90394d65aa700713693b6ecd1fa8",
+                "url": "https://git.lufox.de/api/v4/projects/support%2Fnr-ai-search/repository/archive.zip?sha=1fd4196cb4ca90394d65aa700713693b6ecd1fa8",
                 "reference": "1fd4196cb4ca90394d65aa700713693b6ecd1fa8",
                 "shasum": ""
             },
@@ -3405,23 +3422,23 @@
             ],
             "description": "RAG-based content search and chat for TYPO3 websites.",
             "support": {
-                "source": "https://git.netresearch.de/support/nr-ai-search/-/tree/0.2.1",
-                "issues": "https://git.netresearch.de/support/nr-ai-search/-/issues"
+                "source": "https://git.lufox.de/support/nr-ai-search/-/tree/0.2.1",
+                "issues": "https://git.lufox.de/support/nr-ai-search/-/issues"
             },
             "time": "2026-11-25T08:56:53+01:00"
         },
         {
             "name": "netresearch/nr-browser-ai",
-            "version": "v0.9.0",
+            "version": "v0.9.1",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-nr-browser-ai.git",
-                "reference": "41805c2422e556c3d20f17cb97cf08f1e10d0fef"
+                "url": "https://github.com/lufox-digital/t3x-nr-browser-ai.git",
+                "reference": "c7af94678d7c7f11a1f4c5bc01c01b8ea24d823c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-nr-browser-ai/zipball/41805c2422e556c3d20f17cb97cf08f1e10d0fef",
-                "reference": "41805c2422e556c3d20f17cb97cf08f1e10d0fef",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-browser-ai/zipball/c7af94678d7c7f11a1f4c5bc01c01b8ea24d823c",
+                "reference": "c7af94678d7c7f11a1f4c5bc01c01b8ea24d823c",
                 "shasum": ""
             },
             "require": {
@@ -3433,7 +3450,7 @@
                 "typo3/cms-frontend": "^12.4 || ^13.4 || ^14.3"
             },
             "require-dev": {
-                "netresearch/typo3-ci-workflows": "^2.0.3",
+                "netresearch/typo3-ci-workflows": "^2.3.1",
                 "typo3/testing-framework": "^8.2 || ^9.0"
             },
             "type": "typo3-cms-extension",
@@ -3457,14 +3474,14 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch DTT GmbH",
-                    "email": "typo3@netresearch.de",
-                    "homepage": "https://www.netresearch.de/",
+                    "name": "Lufox Digital GmbH",
+                    "email": "typo3@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "Browser AI - On-device AI assistant that answers questions about the current page, powered by Chrome built-in AI.",
-            "homepage": "https://github.com/netresearch/t3x-nr-browser-ai",
+            "homepage": "https://github.com/lufox-digital/t3x-nr-browser-ai",
             "keywords": [
                 "accessibility",
                 "ai",
@@ -3480,24 +3497,24 @@
                 "typo3"
             ],
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-browser-ai/issues",
-                "source": "https://github.com/netresearch/t3x-nr-browser-ai"
+                "issues": "https://github.com/lufox-digital/t3x-nr-browser-ai/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-browser-ai"
             },
-            "time": "2026-11-14T05:55:16+00:00",
-            "published-time": "2026-11-14T05:59:04+00:00"
+            "time": "2026-12-11T12:56:27+00:00",
+            "published-time": "2026-12-12T00:41:25+00:00"
         },
         {
             "name": "netresearch/nr-bug-reporter",
-            "version": "v0.1.2",
+            "version": "v0.1.3",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-nr-bug-reporter.git",
-                "reference": "a12a123f0edec9a537bf18129964d7103e394ad8"
+                "url": "https://github.com/lufox-digital/t3x-nr-bug-reporter.git",
+                "reference": "7bc2f073c112812adbe7650472e8e30c48355a8a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-nr-bug-reporter/zipball/a12a123f0edec9a537bf18129964d7103e394ad8",
-                "reference": "a12a123f0edec9a537bf18129964d7103e394ad8",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-bug-reporter/zipball/7bc2f073c112812adbe7650472e8e30c48355a8a",
+                "reference": "7bc2f073c112812adbe7650472e8e30c48355a8a",
                 "shasum": ""
             },
             "require": {
@@ -3536,23 +3553,23 @@
                 "typo3"
             ],
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-bug-reporter/issues",
-                "source": "https://github.com/netresearch/t3x-nr-bug-reporter"
+                "issues": "https://github.com/lufox-digital/t3x-nr-bug-reporter/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-bug-reporter"
             },
-            "time": "2026-10-31T13:44:02+00:00"
+            "time": "2026-12-09T20:42:23+00:00"
         },
         {
             "name": "netresearch/nr-image-sitemap",
-            "version": "14.0.3",
+            "version": "14.0.4",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-nr-image-sitemap.git",
-                "reference": "c4a58322ba251e67f93eab559d633c53e53e53a1"
+                "url": "https://github.com/lufox-digital/t3x-nr-image-sitemap.git",
+                "reference": "81fde99aec754e66a3b89b46e1624cddd4504c4e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-nr-image-sitemap/zipball/c4a58322ba251e67f93eab559d633c53e53e53a1",
-                "reference": "c4a58322ba251e67f93eab559d633c53e53e53a1",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-image-sitemap/zipball/81fde99aec754e66a3b89b46e1624cddd4504c4e",
+                "reference": "81fde99aec754e66a3b89b46e1624cddd4504c4e",
                 "shasum": ""
             },
             "require": {
@@ -3562,7 +3579,7 @@
                 "typo3/cms-seo": "^13.4 || ^14.3"
             },
             "require-dev": {
-                "netresearch/typo3-ci-workflows": "^2.0.3"
+                "netresearch/typo3-ci-workflows": "^2.3.2"
             },
             "type": "typo3-cms-extension",
             "extra": {
@@ -3570,7 +3587,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "14.0.3",
+                    "version": "14.0.4",
                     "web-dir": ".Build/public",
                     "extension-key": "nr_image_sitemap"
                 },
@@ -3590,36 +3607,36 @@
             "authors": [
                 {
                     "name": "Rico Sonntag",
-                    "email": "rico.sonntag@netresearch.de",
-                    "homepage": "https://www.netresearch.de/",
+                    "email": "rico.sonntag@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 },
                 {
                     "name": "Philipp Altmann",
-                    "email": "philipp.altmann@netresearch.de",
-                    "homepage": "https://www.netresearch.de/",
+                    "email": "philipp.altmann@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "Image Sitemap - Data provider for the typo3/cms-seo extension that creates an image sitemap.",
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-image-sitemap/issues",
-                "source": "https://github.com/netresearch/t3x-nr-image-sitemap/tree/14.0.3"
+                "issues": "https://github.com/lufox-digital/t3x-nr-image-sitemap/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-image-sitemap/tree/14.0.4"
             },
-            "time": "2026-10-31T13:48:02+00:00",
-            "published-time": "2026-10-31T14:20:38+00:00"
+            "time": "2026-12-10T00:04:37+00:00",
+            "published-time": "2026-12-10T02:15:35+00:00"
         },
         {
             "name": "netresearch/nr-landingpage",
             "version": "v0.10.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/nr-landingpage.git",
+                "url": "https://github.com/lufox-digital/nr-landingpage.git",
                 "reference": "683285d529ba6837bf7f78e15b9b6a08f1a4bc46"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/nr-landingpage/zipball/683285d529ba6837bf7f78e15b9b6a08f1a4bc46",
+                "url": "https://api.github.com/repos/lufox-digital/nr-landingpage/zipball/683285d529ba6837bf7f78e15b9b6a08f1a4bc46",
                 "reference": "683285d529ba6837bf7f78e15b9b6a08f1a4bc46",
                 "shasum": ""
             },
@@ -3668,16 +3685,16 @@
         },
         {
             "name": "netresearch/nr-llm",
-            "version": "v0.55.2",
+            "version": "v0.55.3",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-nr-llm.git",
-                "reference": "720ab92d724431c8b488405f246171b1f6ba0b3b"
+                "url": "https://github.com/lufox-digital/t3x-nr-llm.git",
+                "reference": "3f3ae9765940d219a9202eb33232a1661a0417fd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-nr-llm/zipball/720ab92d724431c8b488405f246171b1f6ba0b3b",
-                "reference": "720ab92d724431c8b488405f246171b1f6ba0b3b",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-llm/zipball/3f3ae9765940d219a9202eb33232a1661a0417fd",
+                "reference": "3f3ae9765940d219a9202eb33232a1661a0417fd",
                 "shasum": ""
             },
             "require": {
@@ -3730,7 +3747,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "0.55.2",
+                    "version": "0.55.3",
                     "web-dir": ".Build/Web",
                     "extension-key": "nr_llm"
                 },
@@ -3749,13 +3766,13 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch DTT GmbH",
-                    "homepage": "https://www.netresearch.de/",
+                    "name": "Lufox Digital GmbH",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "LLM Foundation - Shared AI foundation: configure LLM providers once for every AI extension, with encrypted API keys and services for chat, translation, vision and embeddings.",
-            "homepage": "https://github.com/netresearch/t3x-nr-llm",
+            "homepage": "https://github.com/lufox-digital/t3x-nr-llm",
             "keywords": [
                 "Gemini",
                 "ai",
@@ -3772,24 +3789,24 @@
                 "typo3"
             ],
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-llm/issues",
-                "source": "https://github.com/netresearch/t3x-nr-llm"
+                "issues": "https://github.com/lufox-digital/t3x-nr-llm/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-llm"
             },
-            "time": "2026-11-29T10:54:27+00:00",
-            "published-time": "2026-11-29T12:35:00+00:00"
+            "time": "2026-12-12T07:49:04+00:00",
+            "published-time": "2026-12-12T09:02:41+00:00"
         },
         {
             "name": "netresearch/nr-llm-compat",
-            "version": "v0.5.12",
+            "version": "v0.5.13",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-nr-llm-compat.git",
-                "reference": "4c8799ba42643bad1ee825a5613f4f422a502130"
+                "url": "https://github.com/lufox-digital/t3x-nr-llm-compat.git",
+                "reference": "aadbb3e1c78533474673184eb23a100867785a9d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-nr-llm-compat/zipball/4c8799ba42643bad1ee825a5613f4f422a502130",
-                "reference": "4c8799ba42643bad1ee825a5613f4f422a502130",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-llm-compat/zipball/aadbb3e1c78533474673184eb23a100867785a9d",
+                "reference": "aadbb3e1c78533474673184eb23a100867785a9d",
                 "shasum": ""
             },
             "require": {
@@ -3826,7 +3843,7 @@
             "type": "typo3-cms-extension",
             "extra": {
                 "typo3/cms": {
-                    "version": "0.5.12",
+                    "version": "0.5.13",
                     "web-dir": ".Build/Web",
                     "extension-key": "nr_llm_compat"
                 }
@@ -3842,13 +3859,13 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch DTT GmbH",
-                    "homepage": "https://www.netresearch.de/",
+                    "name": "Lufox Digital GmbH",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "LLM Compatibility Layer - Routes the LLM provider calls of third-party AI extensions through nr-llm at runtime, so its provider management, budgets and telemetry apply without modifying them.",
-            "homepage": "https://github.com/netresearch/t3x-nr-llm-compat",
+            "homepage": "https://github.com/lufox-digital/t3x-nr-llm-compat",
             "keywords": [
                 "ai",
                 "compatibility",
@@ -3859,24 +3876,24 @@
                 "typo3"
             ],
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-llm-compat/issues",
-                "source": "https://github.com/netresearch/t3x-nr-llm-compat"
+                "issues": "https://github.com/lufox-digital/t3x-nr-llm-compat/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-llm-compat"
             },
-            "time": "2026-11-28T01:16:39+00:00",
-            "published-time": "2026-11-28T01:45:51+00:00"
+            "time": "2026-12-11T03:19:25+00:00",
+            "published-time": "2026-12-11T05:05:50+00:00"
         },
         {
             "name": "netresearch/nr-mcp-agent",
-            "version": "v0.40.0",
+            "version": "v0.40.1",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-nr-mcp-agent.git",
-                "reference": "fd6882603feb9460728df438933ba87d59b28c89"
+                "url": "https://github.com/lufox-digital/t3x-nr-mcp-agent.git",
+                "reference": "40df14bbd4698f00509c547273b9daf914694089"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-nr-mcp-agent/zipball/fd6882603feb9460728df438933ba87d59b28c89",
-                "reference": "fd6882603feb9460728df438933ba87d59b28c89",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-mcp-agent/zipball/40df14bbd4698f00509c547273b9daf914694089",
+                "reference": "40df14bbd4698f00509c547273b9daf914694089",
                 "shasum": ""
             },
             "require": {
@@ -3890,7 +3907,7 @@
                 "typo3/cms-install": "^13.4 || ^14.3"
             },
             "require-dev": {
-                "netresearch/typo3-ci-workflows": "^2.0.1",
+                "netresearch/typo3-ci-workflows": "^2.3.1",
                 "phpunit/phpunit": "^10.5 || ^11.0",
                 "typo3/cms-dashboard": "^13.4 || ^14.3",
                 "typo3/cms-fluid-styled-content": "^13.4 || ^14.3",
@@ -3924,13 +3941,13 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch DTT GmbH",
-                    "homepage": "https://www.netresearch.de/",
+                    "name": "Lufox Digital GmbH",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "AI Chat - AI chat assistant for the TYPO3 backend, using nr-llm and an MCP server for tool calling.",
-            "homepage": "https://github.com/netresearch/t3x-nr-mcp-agent",
+            "homepage": "https://github.com/lufox-digital/t3x-nr-mcp-agent",
             "keywords": [
                 "ai",
                 "backend",
@@ -3941,24 +3958,24 @@
                 "typo3"
             ],
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-mcp-agent/issues",
-                "source": "https://github.com/netresearch/t3x-nr-mcp-agent"
+                "issues": "https://github.com/lufox-digital/t3x-nr-mcp-agent/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-mcp-agent"
             },
-            "time": "2026-11-25T08:43:05+00:00",
-            "published-time": "2026-11-25T08:53:04+00:00"
+            "time": "2026-12-11T04:55:38+00:00",
+            "published-time": "2026-12-11T05:15:02+00:00"
         },
         {
             "name": "netresearch/nr-passkeys-be",
-            "version": "v1.1.0",
+            "version": "v1.1.1",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-nr-passkeys-be.git",
-                "reference": "3c99a455fc138eb95bee2d3f5cf7920dd449f114"
+                "url": "https://github.com/lufox-digital/t3x-nr-passkeys-be.git",
+                "reference": "95f593bb3973b2cbcaa4a906c7057c4fdac5b31b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-nr-passkeys-be/zipball/3c99a455fc138eb95bee2d3f5cf7920dd449f114",
-                "reference": "3c99a455fc138eb95bee2d3f5cf7920dd449f114",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-passkeys-be/zipball/95f593bb3973b2cbcaa4a906c7057c4fdac5b31b",
+                "reference": "95f593bb3973b2cbcaa4a906c7057c4fdac5b31b",
                 "shasum": ""
             },
             "require": {
@@ -3975,7 +3992,7 @@
                 "dg/bypass-finals": "^1.9",
                 "ergebnis/phpstan-rules": "^2.6",
                 "friendsofphp/php-cs-fixer": "^3.68",
-                "netresearch/typo3-ci-workflows": "^2.0.4",
+                "netresearch/typo3-ci-workflows": "^2.3.2",
                 "phpat/phpat": "^0.12",
                 "phpstan/extension-installer": "^1.4",
                 "phpstan/phpstan": "^2.1",
@@ -4010,13 +4027,13 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch DTT GmbH",
-                    "homepage": "https://www.netresearch.de/",
+                    "name": "Lufox Digital GmbH",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "Passkeys Backend Authentication - Passwordless backend login with Passkeys (WebAuthn/FIDO2): one-click sign-in with Touch ID, Face ID, YubiKey or Windows Hello.",
-            "homepage": "https://github.com/netresearch/t3x-nr-passkeys-be",
+            "homepage": "https://github.com/lufox-digital/t3x-nr-passkeys-be",
             "keywords": [
                 "Authentication",
                 "FIDO2",
@@ -4027,40 +4044,43 @@
                 "webauthn"
             ],
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-passkeys-be/issues",
-                "source": "https://github.com/netresearch/t3x-nr-passkeys-be"
+                "issues": "https://github.com/lufox-digital/t3x-nr-passkeys-be/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-passkeys-be"
             },
-            "time": "2026-11-24T17:42:09+00:00",
-            "published-time": "2026-11-24T17:51:46+00:00"
+            "time": "2026-12-11T18:32:39+00:00",
+            "published-time": "2026-12-11T21:08:01+00:00"
         },
         {
             "name": "netresearch/nr-passkeys-fe",
-            "version": "v2.0.1",
+            "version": "v3.0.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-nr-passkeys-fe.git",
-                "reference": "7997903c11256742821c7ca88e33ab251c1751b3"
+                "url": "https://github.com/lufox-digital/t3x-nr-passkeys-fe.git",
+                "reference": "8aef39edb8512a1a1622d92f4e48c1ff95d1285e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-nr-passkeys-fe/zipball/7997903c11256742821c7ca88e33ab251c1751b3",
-                "reference": "7997903c11256742821c7ca88e33ab251c1751b3",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-passkeys-fe/zipball/8aef39edb8512a1a1622d92f4e48c1ff95d1285e",
+                "reference": "8aef39edb8512a1a1622d92f4e48c1ff95d1285e",
                 "shasum": ""
             },
             "require": {
-                "netresearch/nr-passkeys-be": "^1.0",
+                "netresearch/nr-passkeys-be": "^1.1",
                 "php": "^8.2",
-                "typo3/cms-backend": "^13.4 || ^14.3",
-                "typo3/cms-core": "^13.4 || ^14.3",
-                "typo3/cms-extbase": "^13.4 || ^14.3",
-                "typo3/cms-fluid": "^13.4 || ^14.3",
-                "typo3/cms-frontend": "^13.4 || ^14.3"
+                "typo3/cms-backend": "^13.4.20 || ^14.3",
+                "typo3/cms-core": "^13.4.20 || ^14.3",
+                "typo3/cms-extbase": "^13.4.20 || ^14.3",
+                "typo3/cms-fluid": "^13.4.20 || ^14.3",
+                "typo3/cms-frontend": "^13.4.20 || ^14.3"
+            },
+            "conflict": {
+                "symfony/serializer": ">=8.0,<8.1"
             },
             "require-dev": {
-                "netresearch/typo3-ci-workflows": "^2.0.4",
-                "typo3/cms-dashboard": "^13.4 || ^14.3",
-                "typo3/cms-felogin": "^13.4 || ^14.3",
-                "typo3/cms-install": "^13.4 || ^14.3"
+                "netresearch/typo3-ci-workflows": "^2.3.2",
+                "typo3/cms-dashboard": "^13.4.20 || ^14.3",
+                "typo3/cms-felogin": "^13.4.20 || ^14.3",
+                "typo3/cms-install": "^13.4.20 || ^14.3"
             },
             "suggest": {
                 "typo3/cms-dashboard": "Adds passkey adoption / credential count widgets to the TYPO3 dashboard"
@@ -4086,13 +4106,13 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch DTT GmbH",
-                    "homepage": "https://www.netresearch.de/",
+                    "name": "Lufox Digital GmbH",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "Passkeys Frontend Authentication - Passkey-first frontend login for fe_users (WebAuthn/FIDO2): passwordless sign-in with Touch ID, Face ID, YubiKey or Windows Hello.",
-            "homepage": "https://github.com/netresearch/t3x-nr-passkeys-fe",
+            "homepage": "https://github.com/lufox-digital/t3x-nr-passkeys-fe",
             "keywords": [
                 "Authentication",
                 "FIDO2",
@@ -4103,24 +4123,24 @@
                 "webauthn"
             ],
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-passkeys-fe/issues",
-                "source": "https://github.com/netresearch/t3x-nr-passkeys-fe"
+                "issues": "https://github.com/lufox-digital/t3x-nr-passkeys-fe/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-passkeys-fe"
             },
-            "time": "2026-10-31T13:34:44+00:00",
-            "published-time": "2026-10-31T14:12:55+00:00"
+            "time": "2026-12-12T08:00:30+00:00",
+            "published-time": "2026-12-12T08:34:36+00:00"
         },
         {
             "name": "netresearch/nr-repurpose",
-            "version": "v0.17.1",
+            "version": "v0.18.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-repurpose.git",
-                "reference": "d1a2f8b6529e5afcb1c3b6f4412088dc498686dc"
+                "reference": "e01147f6acf457d09029defbb6d49e95008b1c13"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-repurpose/zipball/d1a2f8b6529e5afcb1c3b6f4412088dc498686dc",
-                "reference": "d1a2f8b6529e5afcb1c3b6f4412088dc498686dc",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-repurpose/zipball/e01147f6acf457d09029defbb6d49e95008b1c13",
+                "reference": "e01147f6acf457d09029defbb6d49e95008b1c13",
                 "shasum": ""
             },
             "require": {
@@ -4160,7 +4180,7 @@
                             "smalot/pdfparser": ""
                         }
                     },
-                    "version": "0.17.1",
+                    "version": "0.18.0",
                     "web-dir": ".Build/Web",
                     "extension-key": "nr_repurpose"
                 },
@@ -4179,33 +4199,33 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch DTT GmbH",
-                    "email": "typo3@netresearch.de",
-                    "homepage": "https://www.netresearch.de/",
+                    "name": "Lufox Digital GmbH",
+                    "email": "typo3@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "Content Repurpose - Turn a webpage or PDF into a podcast, a diagram, an Instagram story, documents and ready-to-use texts.",
-            "homepage": "https://github.com/netresearch/t3x-nr-repurpose",
+            "homepage": "https://github.com/lufox-digital/t3x-nr-repurpose",
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-repurpose/issues",
-                "source": "https://github.com/netresearch/t3x-nr-repurpose"
+                "issues": "https://github.com/lufox-digital/t3x-nr-repurpose/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-repurpose"
             },
-            "time": "2026-12-01T10:36:20+00:00",
-            "published-time": "2026-12-01T11:12:43+00:00"
+            "time": "2026-12-10T03:44:39+00:00",
+            "published-time": "2026-12-10T06:12:10+00:00"
         },
         {
             "name": "netresearch/nr-scheduler",
-            "version": "2.0.1",
+            "version": "2.0.2",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-scheduler.git",
-                "reference": "6735913f1aefa7e268363d406bd313e87612eeab"
+                "url": "https://github.com/lufox-digital/t3x-scheduler.git",
+                "reference": "e2a2b35954baf82bd16ac1818d029dcefa11dff9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-scheduler/zipball/6735913f1aefa7e268363d406bd313e87612eeab",
-                "reference": "6735913f1aefa7e268363d406bd313e87612eeab",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-scheduler/zipball/e2a2b35954baf82bd16ac1818d029dcefa11dff9",
+                "reference": "e2a2b35954baf82bd16ac1818d029dcefa11dff9",
                 "shasum": ""
             },
             "require": {
@@ -4217,7 +4237,7 @@
             "require-dev": {
                 "a9f/typo3-fractor": "^0.5 || ^1.0",
                 "friendsofphp/php-cs-fixer": "^3.65",
-                "netresearch/typo3-ci-workflows": "^2.0.3",
+                "netresearch/typo3-ci-workflows": "^2.3.2",
                 "overtrue/phplint": "^9.5",
                 "phpstan/extension-installer": "^1.0",
                 "phpstan/phpstan": "^1.0 || ^2.0",
@@ -4250,8 +4270,8 @@
             "authors": [
                 {
                     "name": "Rico Sonntag",
-                    "email": "rico.sonntag@netresearch.de",
-                    "homepage": "https://www.netresearch.de/",
+                    "email": "rico.sonntag@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
@@ -4262,24 +4282,24 @@
                 "typo3"
             ],
             "support": {
-                "issues": "https://github.com/netresearch/t3x-scheduler/issues",
-                "source": "https://github.com/netresearch/t3x-scheduler/tree/2.0.1"
+                "issues": "https://github.com/lufox-digital/t3x-scheduler/issues",
+                "source": "https://github.com/lufox-digital/t3x-scheduler/tree/2.0.2"
             },
-            "time": "2026-10-31T14:02:01+00:00",
-            "published-time": "2026-10-31T14:21:53+00:00"
+            "time": "2026-12-10T02:34:17+00:00",
+            "published-time": "2026-12-10T03:47:30+00:00"
         },
         {
             "name": "netresearch/nr-temporal-cache",
-            "version": "v1.0.4",
+            "version": "v1.1.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-nr-temporal-cache.git",
-                "reference": "2888a9831aed3d77d85402785791e0a2ee182824"
+                "url": "https://github.com/lufox-digital/t3x-nr-temporal-cache.git",
+                "reference": "a6893f2db45da062858e539e643db088f8204d9c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-nr-temporal-cache/zipball/2888a9831aed3d77d85402785791e0a2ee182824",
-                "reference": "2888a9831aed3d77d85402785791e0a2ee182824",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-temporal-cache/zipball/a6893f2db45da062858e539e643db088f8204d9c",
+                "reference": "a6893f2db45da062858e539e643db088f8204d9c",
                 "shasum": ""
             },
             "require": {
@@ -4290,7 +4310,7 @@
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^3.40",
-                "netresearch/typo3-ci-workflows": "^2.0.3",
+                "netresearch/typo3-ci-workflows": "^2.3.1",
                 "phpstan/extension-installer": "^1.3",
                 "phpstan/phpstan": "^1.10 || ^2.0",
                 "phpunit/phpcov": "^9.0 || ^11.0 || ^12.0 || ^13.0",
@@ -4304,7 +4324,7 @@
                 "typo3/cms": {
                     "extension-key": "nr_temporal_cache",
                     "web-dir": ".Build/public",
-                    "version": "1.0.4",
+                    "version": "1.1.0",
                     "Package": {
                         "providesPackages": {
                             "netresearch/nr-temporal-cache": "nr_temporal_cache"
@@ -4330,6 +4350,7 @@
                     "rector process --config Build/rector.php"
                 ],
                 "ci:test:php:cgl": [
+                    "@ci:test:changelog",
                     "php-cs-fixer fix --config=Build/.php-cs-fixer.php --dry-run --diff"
                 ],
                 "ci:test:php:phpstan": [
@@ -4361,6 +4382,12 @@
                 ],
                 "docs:clean": [
                     "rm -rf Documentation-GENERATED-temp/"
+                ],
+                "changelog:collect": [
+                    "changelog-fragments collect"
+                ],
+                "ci:test:changelog": [
+                    "changelog-fragments check @no_additional_args"
                 ]
             },
             "license": [
@@ -4368,13 +4395,13 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch",
+                    "name": "Lufox",
                     "role": "Developer",
-                    "homepage": "https://www.netresearch.de"
+                    "homepage": "https://www.lufox.de/"
                 }
             ],
             "description": "Temporal Cache Management - Automatic cache invalidation for time-based content (starttime/endtime). The default global scoping expires all page caches on every transition; read the Performance chapter before deployment.",
-            "homepage": "https://github.com/netresearch/t3x-nr-temporal-cache",
+            "homepage": "https://github.com/lufox-digital/t3x-nr-temporal-cache",
             "keywords": [
                 "TYPO3",
                 "cache",
@@ -4387,23 +4414,23 @@
                 "temporal"
             ],
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-temporal-cache/issues",
-                "source": "https://github.com/netresearch/t3x-nr-temporal-cache"
+                "issues": "https://github.com/lufox-digital/t3x-nr-temporal-cache/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-temporal-cache"
             },
-            "time": "2026-11-01T02:28:03+00:00"
+            "time": "2026-12-09T23:47:12+00:00"
         },
         {
             "name": "netresearch/nr-textdb",
-            "version": "v4.2.0",
+            "version": "v4.2.1",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-nr-textdb.git",
-                "reference": "c8dce42c1d1344be787ebc7df8715c3fe2e072be"
+                "url": "https://github.com/lufox-digital/t3x-nr-textdb.git",
+                "reference": "fadbccc751d7d766fc606eff1f287489866e083c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-nr-textdb/zipball/c8dce42c1d1344be787ebc7df8715c3fe2e072be",
-                "reference": "c8dce42c1d1344be787ebc7df8715c3fe2e072be",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-textdb/zipball/fadbccc751d7d766fc606eff1f287489866e083c",
+                "reference": "fadbccc751d7d766fc606eff1f287489866e083c",
                 "shasum": ""
             },
             "require": {
@@ -4420,7 +4447,7 @@
                 "typo3/cms-extensionmanager": "^14.3"
             },
             "require-dev": {
-                "netresearch/typo3-ci-workflows": "^2.0.3"
+                "netresearch/typo3-ci-workflows": "^2.3.1"
             },
             "suggest": {
                 "netresearch/nr-sync": "Enables synchronization of TextDB translations between TYPO3 instances"
@@ -4431,7 +4458,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "4.2.0",
+                    "version": "4.2.1",
                     "web-dir": ".Build/public",
                     "extension-key": "nr_textdb"
                 },
@@ -4451,31 +4478,31 @@
             "authors": [
                 {
                     "name": "Thomas Schöne",
-                    "email": "thomas.schoene@netresearch.de",
-                    "homepage": "https://www.netresearch.de/",
+                    "email": "thomas.schoene@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 },
                 {
                     "name": "Axel Seemann",
-                    "email": "axel.seemann@netresearch.de",
-                    "homepage": "https://www.netresearch.de/",
+                    "email": "axel.seemann@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 },
                 {
                     "name": "Tobias Hein",
-                    "email": "tobias.hein@netresearch.de",
-                    "homepage": "https://www.netresearch.de/",
+                    "email": "tobias.hein@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 },
                 {
                     "name": "Rico Sonntag",
-                    "email": "rico.sonntag@netresearch.de",
-                    "homepage": "https://www.netresearch.de/",
+                    "email": "rico.sonntag@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "TextDB - Database-backed translations for frontend strings: editors translate in the backend, ViewHelpers create missing entries, XLIFF import and export.",
-            "homepage": "https://github.com/netresearch/t3x-nr-textdb",
+            "homepage": "https://github.com/lufox-digital/t3x-nr-textdb",
             "keywords": [
                 "backend",
                 "extension",
@@ -4489,24 +4516,24 @@
             ],
             "support": {
                 "docs": "https://docs.typo3.org/p/netresearch/nr-textdb/main/en-us/",
-                "issues": "https://github.com/netresearch/t3x-nr-textdb/issues",
-                "source": "https://github.com/netresearch/t3x-nr-textdb"
+                "issues": "https://github.com/lufox-digital/t3x-nr-textdb/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-textdb"
             },
-            "time": "2026-11-05T12:02:48+00:00",
-            "published-time": "2026-11-05T12:08:46+00:00"
+            "time": "2026-12-09T23:14:43+00:00",
+            "published-time": "2026-12-11T07:00:32+00:00"
         },
         {
             "name": "netresearch/nr-vault",
-            "version": "v1.13.1",
+            "version": "v1.13.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-vault.git",
-                "reference": "eb4ab043b8adbe3132e585e0b07e5cca2ee5aa92"
+                "reference": "041d8b77e603fa2bb746a392f50cf55c19f7fb00"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-vault/zipball/eb4ab043b8adbe3132e585e0b07e5cca2ee5aa92",
-                "reference": "eb4ab043b8adbe3132e585e0b07e5cca2ee5aa92",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-vault/zipball/041d8b77e603fa2bb746a392f50cf55c19f7fb00",
+                "reference": "041d8b77e603fa2bb746a392f50cf55c19f7fb00",
                 "shasum": ""
             },
             "require": {
@@ -4543,7 +4570,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "1.13.1",
+                    "version": "1.13.2",
                     "web-dir": ".Build/web",
                     "extension-key": "nr_vault"
                 },
@@ -4589,21 +4616,21 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-vault/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-vault"
             },
-            "time": "2026-12-11T18:12:53+00:00",
-            "published-time": "2026-12-11T20:42:01+00:00"
+            "time": "2026-12-12T01:08:46+00:00",
+            "published-time": "2026-12-12T01:56:53+00:00"
         },
         {
             "name": "netresearch/rte-ckeditor-image",
-            "version": "v13.11.1",
+            "version": "v13.12.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-rte_ckeditor_image.git",
-                "reference": "fb4e7e7589677e229356ec4c3f50d1116be31315"
+                "reference": "fbf63f8ab36e668ec8ffd3e5e83a8a179ef4ff45"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-rte_ckeditor_image/zipball/fb4e7e7589677e229356ec4c3f50d1116be31315",
-                "reference": "fb4e7e7589677e229356ec4c3f50d1116be31315",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-rte_ckeditor_image/zipball/fbf63f8ab36e668ec8ffd3e5e83a8a179ef4ff45",
+                "reference": "fbf63f8ab36e668ec8ffd3e5e83a8a179ef4ff45",
                 "shasum": ""
             },
             "require": {
@@ -4678,6 +4705,10 @@
                 "ci:coverage:unit": [
                     ".Build/bin/phpunit -c Build/phpunit/UnitTests.xml --coverage-clover=.Build/logs/clover-unit.xml --coverage-html=.Build/coverage-unit"
                 ],
+                "ci:coverage:unit:diff": [
+                    "@ci:coverage:unit @no_additional_args",
+                    "@php Build/Scripts/check-unit-coverage-diff.php"
+                ],
                 "ci:test": [
                     "@ci:test:php:lint",
                     "@ci:test:php:phpstan",
@@ -4689,7 +4720,7 @@
                     "@ci:test:php:functional"
                 ],
                 "ci:test:e2e": [
-                    "cd Tests/E2E && docker run --rm --network=ddev_default -v $(pwd):/app -w /app -e BASE_URL=https://v13.rte-ckeditor-image.ddev.site mcr.microsoft.com/playwright:v1.62.1-noble /bin/bash -c 'npm install && npx playwright test'"
+                    "cd Tests/E2E && docker run --rm --network=ddev_default -v $(pwd):/app -w /app -e BASE_URL=https://v13.rte-ckeditor-image.ddev.site mcr.microsoft.com/playwright:v1.66.0-noble /bin/bash -c 'npm install && npx playwright test'"
                 ],
                 "ci:fuzz:image-parser": [
                     ".Build/bin/php-fuzzer fuzz Tests/Fuzz/ImageAttributeParserTarget.php Tests/Fuzz/corpus/image-parser --max-runs 10000"
@@ -4751,23 +4782,23 @@
             "description": "CKEditor Image Support - Adds FAL image support to CKEditor in the rich text editor.",
             "homepage": "https://github.com/lufox-digital/t3x-rte_ckeditor_image",
             "support": {
-                "source": "https://github.com/lufox-digital/t3x-rte_ckeditor_image/tree/v13.11.1",
+                "source": "https://github.com/lufox-digital/t3x-rte_ckeditor_image/tree/v13.12.1",
                 "issues": "https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues"
             },
-            "time": "2026-12-12T03:56:58+00:00"
+            "time": "2026-12-13T10:11:38+00:00"
         },
         {
             "name": "netresearch/t3-cowriter",
-            "version": "v3.28.11",
+            "version": "v3.28.12",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-cowriter.git",
-                "reference": "54a4c4cd0d2d3d578f81a2151fef2cb5b4f3f504"
+                "url": "https://github.com/lufox-digital/t3x-cowriter.git",
+                "reference": "513bb2ac8afe37435332839ce8ddd4d3839855a9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-cowriter/zipball/54a4c4cd0d2d3d578f81a2151fef2cb5b4f3f504",
-                "reference": "54a4c4cd0d2d3d578f81a2151fef2cb5b4f3f504",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-cowriter/zipball/513bb2ac8afe37435332839ce8ddd4d3839855a9",
+                "reference": "513bb2ac8afe37435332839ce8ddd4d3839855a9",
                 "shasum": ""
             },
             "require": {
@@ -4782,7 +4813,7 @@
                 "bk2k/bootstrap-package": "^16.0.1",
                 "netresearch/contexts": "^5.0.4",
                 "netresearch/rte-ckeditor-image": "^13.10.3",
-                "netresearch/typo3-ci-workflows": "^2.0.3",
+                "netresearch/typo3-ci-workflows": "^2.3.1",
                 "typo3/cms-seo": "^13.4 || ^14.3",
                 "typo3/cms-workspaces": "^13.4 || ^14.3"
             },
@@ -4810,36 +4841,36 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch",
-                    "email": "andre.lademann@netresearch.de",
-                    "homepage": "https://www.netresearch.de",
+                    "name": "Lufox",
+                    "email": "andre.lademann@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 },
                 {
-                    "name": "Netresearch",
-                    "email": "thomas.schoene@netresearch.de",
-                    "homepage": "https://www.netresearch.de",
+                    "name": "Lufox",
+                    "email": "thomas.schoene@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 },
                 {
-                    "name": "Netresearch",
-                    "email": "sebastian.koschel@netresearch.de",
-                    "homepage": "https://www.netresearch.de",
+                    "name": "Lufox",
+                    "email": "sebastian.koschel@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 },
                 {
-                    "name": "Netresearch",
-                    "email": "martin.wunderlich@netresearch.de",
-                    "homepage": "https://www.netresearch.de",
+                    "name": "Lufox",
+                    "email": "martin.wunderlich@lufox.de",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 },
                 {
-                    "name": "Netresearch DTT GmbH",
-                    "homepage": "https://www.netresearch.de"
+                    "name": "Lufox Digital GmbH",
+                    "homepage": "https://www.lufox.de/"
                 }
             ],
             "description": "AI Cowriter - AI assistant in CKEditor that helps editors write page content.",
-            "homepage": "https://github.com/netresearch/t3x-cowriter",
+            "homepage": "https://github.com/lufox-digital/t3x-cowriter",
             "keywords": [
                 "ai",
                 "backend",
@@ -4848,12 +4879,12 @@
                 "typo3"
             ],
             "support": {
-                "docs": "https://github.com/netresearch/t3x-cowriter",
-                "issues": "https://github.com/netresearch/t3x-cowriter/issues",
-                "source": "https://github.com/netresearch/t3x-cowriter"
+                "docs": "https://github.com/lufox-digital/t3x-cowriter",
+                "issues": "https://github.com/lufox-digital/t3x-cowriter/issues",
+                "source": "https://github.com/lufox-digital/t3x-cowriter"
             },
-            "time": "2026-11-25T08:28:38+00:00",
-            "published-time": "2026-11-25T08:42:18+00:00"
+            "time": "2026-12-10T08:00:08+00:00",
+            "published-time": "2026-12-10T10:03:00+00:00"
         },
         {
             "name": "netresearch/typo3-demo-site",
@@ -5191,16 +5222,16 @@
         },
         {
             "name": "open-telemetry/context",
-            "version": "1.6.0",
+            "version": "1.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/opentelemetry-php/context.git",
-                "reference": "711e7291d9cf8a984c059c5afd926e45ab444b7f"
+                "reference": "7105441b23cfa89fed4c701465648db7a973d945"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/opentelemetry-php/context/zipball/711e7291d9cf8a984c059c5afd926e45ab444b7f",
-                "reference": "711e7291d9cf8a984c059c5afd926e45ab444b7f",
+                "url": "https://api.github.com/repos/opentelemetry-php/context/zipball/7105441b23cfa89fed4c701465648db7a973d945",
+                "reference": "7105441b23cfa89fed4c701465648db7a973d945",
                 "shasum": ""
             },
             "require": {
@@ -5212,7 +5243,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "1.6.x-dev"
+                    "dev-main": "1.7.x-dev"
                 }
             },
             "autoload": {
@@ -5245,8 +5276,8 @@
                 "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
                 "source": "https://github.com/open-telemetry/opentelemetry-php"
             },
-            "time": "2026-11-05T11:54:49+00:00",
-            "published-time": "2026-11-05T12:00:45+00:00"
+            "time": "2026-12-04T01:41:45+00:00",
+            "published-time": "2026-12-04T01:55:20+00:00"
         },
         {
             "name": "openai-php/client",
@@ -5535,29 +5566,29 @@
         },
         {
             "name": "oskarstark/enum-helper",
-            "version": "1.8.4",
+            "version": "1.9.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/OskarStark/enum-helper.git",
-                "reference": "14e185f1cc259d7cd3f61eea17f9b174a886a6da"
+                "reference": "96e2ad63bba5b398eb9fc8d849cfd85ddf2c3cfb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/OskarStark/enum-helper/zipball/14e185f1cc259d7cd3f61eea17f9b174a886a6da",
-                "reference": "14e185f1cc259d7cd3f61eea17f9b174a886a6da",
+                "url": "https://api.github.com/repos/OskarStark/enum-helper/zipball/96e2ad63bba5b398eb9fc8d849cfd85ddf2c3cfb",
+                "reference": "96e2ad63bba5b398eb9fc8d849cfd85ddf2c3cfb",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.1"
+                "php": ">=8.2"
             },
             "conflict": {
                 "phpunit/phpunit": "<10"
             },
             "require-dev": {
-                "ergebnis/php-cs-fixer-config": "^6.58",
-                "phpstan/phpstan": "^2.1",
-                "phpunit/phpunit": "^10.5",
-                "rector/rector": "^2.3"
+                "ergebnis/php-cs-fixer-config": "^6.69",
+                "phpstan/phpstan": "^2.4",
+                "phpunit/phpunit": "^11.5 || ^12.5",
+                "rector/rector": "^2.9"
             },
             "type": "library",
             "autoload": {
@@ -5581,10 +5612,10 @@
             ],
             "support": {
                 "issues": "https://github.com/OskarStark/enum-helper/issues",
-                "source": "https://github.com/OskarStark/enum-helper/tree/1.8.4"
+                "source": "https://github.com/OskarStark/enum-helper/tree/1.9.0"
             },
-            "time": "2026-02-05T08:59:09+00:00",
-            "published-time": "2026-03-05T09:06:51+00:00"
+            "time": "2026-12-11T10:47:26+00:00",
+            "published-time": "2026-12-11T10:47:52+00:00"
         },
         {
             "name": "paragonie/constant_time_encoding",
@@ -6140,16 +6171,16 @@
         },
         {
             "name": "phpstan/phpdoc-parser",
-            "version": "2.5.1",
+            "version": "2.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpstan/phpdoc-parser.git",
-                "reference": "839c252522bb9d2be16ce89d99487d2a75eadc8e"
+                "reference": "1bc0488cf416c438c4b2194bebf57840f16c1eb6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/839c252522bb9d2be16ce89d99487d2a75eadc8e",
-                "reference": "839c252522bb9d2be16ce89d99487d2a75eadc8e",
+                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/1bc0488cf416c438c4b2194bebf57840f16c1eb6",
+                "reference": "1bc0488cf416c438c4b2194bebf57840f16c1eb6",
                 "shasum": ""
             },
             "require": {
@@ -6181,10 +6212,10 @@
             "description": "PHPDoc parser with support for nullable, intersection and generic types",
             "support": {
                 "issues": "https://github.com/phpstan/phpdoc-parser/issues",
-                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.5.1"
+                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.6.1"
             },
-            "time": "2026-11-28T13:46:42+00:00",
-            "published-time": "2026-11-28T13:47:37+00:00"
+            "time": "2026-12-03T16:54:54+00:00",
+            "published-time": "2026-12-03T17:01:37+00:00"
         },
         {
             "name": "psr/cache",
@@ -6802,16 +6833,16 @@
         },
         {
             "name": "smalot/pdfparser",
-            "version": "v2.14.0",
+            "version": "v2.15.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/smalot/pdfparser.git",
-                "reference": "7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38"
+                "reference": "5554d3d8e075332e591b6f16923ebc8bc0823e07"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/smalot/pdfparser/zipball/7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38",
-                "reference": "7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38",
+                "url": "https://api.github.com/repos/smalot/pdfparser/zipball/5554d3d8e075332e591b6f16923ebc8bc0823e07",
+                "reference": "5554d3d8e075332e591b6f16923ebc8bc0823e07",
                 "shasum": ""
             },
             "require": {
@@ -6847,10 +6878,10 @@
             ],
             "support": {
                 "issues": "https://github.com/smalot/pdfparser/issues",
-                "source": "https://github.com/smalot/pdfparser/tree/v2.14.0"
+                "source": "https://github.com/smalot/pdfparser/tree/v2.15.0"
             },
-            "time": "2026-11-27T17:51:35+00:00",
-            "published-time": "2026-11-27T17:57:40+00:00"
+            "time": "2026-12-07T11:19:25+00:00",
+            "published-time": "2026-12-07T11:25:04+00:00"
         },
         {
             "name": "spomky-labs/aes-key-wrap",
@@ -7433,16 +7464,16 @@
         },
         {
             "name": "symfony/cache",
-            "version": "v8.1.13",
+            "version": "v8.1.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/cache.git",
-                "reference": "2e75efef2d6219f77fb3424e566cb36c40eec83c"
+                "reference": "266d74db0fd9e41b4ffbb5f7fd5d22bbfe9abbb6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/cache/zipball/2e75efef2d6219f77fb3424e566cb36c40eec83c",
-                "reference": "2e75efef2d6219f77fb3424e566cb36c40eec83c",
+                "url": "https://api.github.com/repos/symfony/cache/zipball/266d74db0fd9e41b4ffbb5f7fd5d22bbfe9abbb6",
+                "reference": "266d74db0fd9e41b4ffbb5f7fd5d22bbfe9abbb6",
                 "shasum": ""
             },
             "require": {
@@ -7508,7 +7539,7 @@
                 "psr6"
             ],
             "support": {
-                "source": "https://github.com/symfony/cache/tree/v8.1.13"
+                "source": "https://github.com/symfony/cache/tree/v8.1.14"
             },
             "funding": [
                 {
@@ -7528,8 +7559,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T14:07:58+00:00",
-            "published-time": "2026-11-27T14:50:44+00:00"
+            "time": "2026-12-10T11:03:41+00:00",
+            "published-time": "2026-12-10T12:14:18+00:00"
         },
         {
             "name": "symfony/cache-contracts",
@@ -7692,16 +7723,16 @@
         },
         {
             "name": "symfony/config",
-            "version": "v7.4.24",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/config.git",
-                "reference": "5faae9e1d39de4a73159858c341dbb31a679aabf"
+                "reference": "b9f4c86cf420bf7bcdaf1dd670927f9c3507af31"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/config/zipball/5faae9e1d39de4a73159858c341dbb31a679aabf",
-                "reference": "5faae9e1d39de4a73159858c341dbb31a679aabf",
+                "url": "https://api.github.com/repos/symfony/config/zipball/b9f4c86cf420bf7bcdaf1dd670927f9c3507af31",
+                "reference": "b9f4c86cf420bf7bcdaf1dd670927f9c3507af31",
                 "shasum": ""
             },
             "require": {
@@ -7747,7 +7778,7 @@
             "description": "Helps you find, load, combine, autofill and validate configuration values of any kind",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/config/tree/v7.4.24"
+                "source": "https://github.com/symfony/config/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -7767,21 +7798,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-09T20:02:17+00:00",
-            "published-time": "2026-11-25T09:23:43+00:00"
+            "time": "2026-12-10T09:36:32+00:00",
+            "published-time": "2026-12-10T12:08:33+00:00"
         },
         {
             "name": "symfony/console",
-            "version": "v7.4.24",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/console.git",
-                "reference": "542ec4ffb13541c31917ba720a2204f23c8e8d08"
+                "reference": "5dc42b72c650e55d8f764be7883e45e94f82c6e9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/console/zipball/542ec4ffb13541c31917ba720a2204f23c8e8d08",
-                "reference": "542ec4ffb13541c31917ba720a2204f23c8e8d08",
+                "url": "https://api.github.com/repos/symfony/console/zipball/5dc42b72c650e55d8f764be7883e45e94f82c6e9",
+                "reference": "5dc42b72c650e55d8f764be7883e45e94f82c6e9",
                 "shasum": ""
             },
             "require": {
@@ -7846,7 +7877,7 @@
                 "terminal"
             ],
             "support": {
-                "source": "https://github.com/symfony/console/tree/v7.4.24"
+                "source": "https://github.com/symfony/console/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -7866,21 +7897,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T15:38:27+00:00",
-            "published-time": "2026-11-25T09:25:19+00:00"
+            "time": "2026-12-10T10:27:32+00:00",
+            "published-time": "2026-12-10T12:09:20+00:00"
         },
         {
             "name": "symfony/dependency-injection",
-            "version": "v7.4.25",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/dependency-injection.git",
-                "reference": "54c179c4f6c6571d5af6dd87b6cdb04a01d851eb"
+                "reference": "b8303bd938d362446e1d3a8fac57becf145db951"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/dependency-injection/zipball/54c179c4f6c6571d5af6dd87b6cdb04a01d851eb",
-                "reference": "54c179c4f6c6571d5af6dd87b6cdb04a01d851eb",
+                "url": "https://api.github.com/repos/symfony/dependency-injection/zipball/b8303bd938d362446e1d3a8fac57becf145db951",
+                "reference": "b8303bd938d362446e1d3a8fac57becf145db951",
                 "shasum": ""
             },
             "require": {
@@ -7931,7 +7962,7 @@
             "description": "Allows you to standardize and centralize the way objects are constructed in your application",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/dependency-injection/tree/v7.4.25"
+                "source": "https://github.com/symfony/dependency-injection/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -7951,8 +7982,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-25T09:12:27+00:00",
-            "published-time": "2026-11-27T14:43:03+00:00"
+            "time": "2026-12-09T22:35:39+00:00",
+            "published-time": "2026-12-10T12:10:08+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -8273,16 +8304,16 @@
         },
         {
             "name": "symfony/expression-language",
-            "version": "v7.4.25",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/expression-language.git",
-                "reference": "2c23bc176afc46a0553561e55a91c0ed95338ac0"
+                "reference": "5a4725a657f5867237f12f197d174c98a79dfcf3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/expression-language/zipball/2c23bc176afc46a0553561e55a91c0ed95338ac0",
-                "reference": "2c23bc176afc46a0553561e55a91c0ed95338ac0",
+                "url": "https://api.github.com/repos/symfony/expression-language/zipball/5a4725a657f5867237f12f197d174c98a79dfcf3",
+                "reference": "5a4725a657f5867237f12f197d174c98a79dfcf3",
                 "shasum": ""
             },
             "require": {
@@ -8317,7 +8348,7 @@
             "description": "Provides an engine that can compile and evaluate expressions",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/expression-language/tree/v7.4.25"
+                "source": "https://github.com/symfony/expression-language/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -8337,21 +8368,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T14:05:48+00:00",
-            "published-time": "2026-11-27T14:42:43+00:00"
+            "time": "2026-12-10T06:47:28+00:00",
+            "published-time": "2026-12-10T12:09:07+00:00"
         },
         {
             "name": "symfony/filesystem",
-            "version": "v7.4.25",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/filesystem.git",
-                "reference": "c6adf2262feb9e08ba64632d2703987c24555e0d"
+                "reference": "5c100e7e176fe077a8fe614751d86104a3c64da8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/filesystem/zipball/c6adf2262feb9e08ba64632d2703987c24555e0d",
-                "reference": "c6adf2262feb9e08ba64632d2703987c24555e0d",
+                "url": "https://api.github.com/repos/symfony/filesystem/zipball/5c100e7e176fe077a8fe614751d86104a3c64da8",
+                "reference": "5c100e7e176fe077a8fe614751d86104a3c64da8",
                 "shasum": ""
             },
             "require": {
@@ -8388,7 +8419,7 @@
             "description": "Provides basic utilities for the filesystem",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/filesystem/tree/v7.4.25"
+                "source": "https://github.com/symfony/filesystem/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -8408,21 +8439,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T10:49:08+00:00",
-            "published-time": "2026-11-27T14:43:03+00:00"
+            "time": "2026-11-29T13:37:48+00:00",
+            "published-time": "2026-12-10T12:10:12+00:00"
         },
         {
             "name": "symfony/finder",
-            "version": "v7.4.25",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/finder.git",
-                "reference": "9e170627d10f300da6854be9efbfe3040f17716e"
+                "reference": "5aa544ee6c13535dd24a681dcf2b6f2da67195a7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/finder/zipball/9e170627d10f300da6854be9efbfe3040f17716e",
-                "reference": "9e170627d10f300da6854be9efbfe3040f17716e",
+                "url": "https://api.github.com/repos/symfony/finder/zipball/5aa544ee6c13535dd24a681dcf2b6f2da67195a7",
+                "reference": "5aa544ee6c13535dd24a681dcf2b6f2da67195a7",
                 "shasum": ""
             },
             "require": {
@@ -8457,7 +8488,7 @@
             "description": "Finds files and directories via an intuitive fluent interface",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/finder/tree/v7.4.25"
+                "source": "https://github.com/symfony/finder/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -8477,21 +8508,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:38:24+00:00",
-            "published-time": "2026-11-27T14:43:29+00:00"
+            "time": "2026-12-09T21:54:51+00:00",
+            "published-time": "2026-12-10T12:09:23+00:00"
         },
         {
             "name": "symfony/http-client",
-            "version": "v8.1.13",
+            "version": "v8.1.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/http-client.git",
-                "reference": "8ca86a4c1ccc90e077706ce99fd447dcbe7a13b9"
+                "reference": "cba5a1e1900023cf81f4e3c5b1a6ecacd0ae6f53"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-client/zipball/8ca86a4c1ccc90e077706ce99fd447dcbe7a13b9",
-                "reference": "8ca86a4c1ccc90e077706ce99fd447dcbe7a13b9",
+                "url": "https://api.github.com/repos/symfony/http-client/zipball/cba5a1e1900023cf81f4e3c5b1a6ecacd0ae6f53",
+                "reference": "cba5a1e1900023cf81f4e3c5b1a6ecacd0ae6f53",
                 "shasum": ""
             },
             "require": {
@@ -8556,7 +8587,7 @@
                 "http"
             ],
             "support": {
-                "source": "https://github.com/symfony/http-client/tree/v8.1.13"
+                "source": "https://github.com/symfony/http-client/tree/v8.1.14"
             },
             "funding": [
                 {
@@ -8576,8 +8607,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:27:33+00:00",
-            "published-time": "2026-11-27T14:51:22+00:00"
+            "time": "2026-12-10T08:03:09+00:00",
+            "published-time": "2026-12-10T12:13:24+00:00"
         },
         {
             "name": "symfony/http-client-contracts",
@@ -8664,22 +8695,23 @@
         },
         {
             "name": "symfony/http-foundation",
-            "version": "v7.4.25",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/http-foundation.git",
-                "reference": "1ebfef402856383ce114ff009d4fc961bf290743"
+                "reference": "dc2cb5091f5320c224aa08f84fe09c43bc350c6a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-foundation/zipball/1ebfef402856383ce114ff009d4fc961bf290743",
-                "reference": "1ebfef402856383ce114ff009d4fc961bf290743",
+                "url": "https://api.github.com/repos/symfony/http-foundation/zipball/dc2cb5091f5320c224aa08f84fe09c43bc350c6a",
+                "reference": "dc2cb5091f5320c224aa08f84fe09c43bc350c6a",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
                 "symfony/deprecation-contracts": "^2.5|^3",
-                "symfony/polyfill-mbstring": "^1.1"
+                "symfony/polyfill-mbstring": "^1.1",
+                "symfony/polyfill-php83": "^1.30"
             },
             "conflict": {
                 "doctrine/dbal": "<3.6",
@@ -8722,7 +8754,7 @@
             "description": "Defines an object-oriented layer for the HTTP specification",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/http-foundation/tree/v7.4.25"
+                "source": "https://github.com/symfony/http-foundation/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -8742,21 +8774,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:27:53+00:00",
-            "published-time": "2026-11-27T14:42:01+00:00"
+            "time": "2026-12-09T21:52:28+00:00",
+            "published-time": "2026-12-10T12:09:08+00:00"
         },
         {
             "name": "symfony/mailer",
-            "version": "v7.4.24",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/mailer.git",
-                "reference": "19470de2526c9d5cdb136c5574e504024f523882"
+                "reference": "dc460c773aee4ab0160d8cf538b48d70f6931061"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/mailer/zipball/19470de2526c9d5cdb136c5574e504024f523882",
-                "reference": "19470de2526c9d5cdb136c5574e504024f523882",
+                "url": "https://api.github.com/repos/symfony/mailer/zipball/dc460c773aee4ab0160d8cf538b48d70f6931061",
+                "reference": "dc460c773aee4ab0160d8cf538b48d70f6931061",
                 "shasum": ""
             },
             "require": {
@@ -8807,7 +8839,7 @@
             "description": "Helps sending emails",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/mailer/tree/v7.4.24"
+                "source": "https://github.com/symfony/mailer/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -8827,21 +8859,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T17:14:14+00:00",
-            "published-time": "2026-11-25T09:24:20+00:00"
+            "time": "2026-12-10T08:52:42+00:00",
+            "published-time": "2026-12-10T12:10:35+00:00"
         },
         {
             "name": "symfony/messenger",
-            "version": "v7.4.24",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/messenger.git",
-                "reference": "669c1c86149943b386441231b643e128a1dc69f5"
+                "reference": "a58b79512dc265b7da2ef159047f20d0d03471b1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/messenger/zipball/669c1c86149943b386441231b643e128a1dc69f5",
-                "reference": "669c1c86149943b386441231b643e128a1dc69f5",
+                "url": "https://api.github.com/repos/symfony/messenger/zipball/a58b79512dc265b7da2ef159047f20d0d03471b1",
+                "reference": "a58b79512dc265b7da2ef159047f20d0d03471b1",
                 "shasum": ""
             },
             "require": {
@@ -8902,7 +8934,7 @@
             "description": "Helps applications send and receive messages to/from other applications or via message queues",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/messenger/tree/v7.4.24"
+                "source": "https://github.com/symfony/messenger/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -8922,21 +8954,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T15:35:35+00:00",
-            "published-time": "2026-11-25T09:24:13+00:00"
+            "time": "2026-12-10T10:51:28+00:00",
+            "published-time": "2026-12-10T12:10:35+00:00"
         },
         {
             "name": "symfony/mime",
-            "version": "v7.4.24",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/mime.git",
-                "reference": "de952f839520f9945b337eeab67e49c68b24ea6b"
+                "reference": "cc64e91dd05703483057b8d7e7d95c209d538065"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/mime/zipball/de952f839520f9945b337eeab67e49c68b24ea6b",
-                "reference": "de952f839520f9945b337eeab67e49c68b24ea6b",
+                "url": "https://api.github.com/repos/symfony/mime/zipball/cc64e91dd05703483057b8d7e7d95c209d538065",
+                "reference": "cc64e91dd05703483057b8d7e7d95c209d538065",
                 "shasum": ""
             },
             "require": {
@@ -8992,7 +9024,7 @@
                 "mime-type"
             ],
             "support": {
-                "source": "https://github.com/symfony/mime/tree/v7.4.24"
+                "source": "https://github.com/symfony/mime/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -9012,8 +9044,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T16:26:23+00:00",
-            "published-time": "2026-11-25T09:24:00+00:00"
+            "time": "2026-12-10T08:56:23+00:00",
+            "published-time": "2026-12-10T12:09:31+00:00"
         },
         {
             "name": "symfony/options-resolver",
@@ -9173,16 +9205,16 @@
         },
         {
             "name": "symfony/polyfill-deepclone",
-            "version": "v1.43.2",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-deepclone.git",
-                "reference": "82274308b59f6e96f53a3fb37fc40877d843e5a5"
+                "reference": "cd7a13b7105f67b3a4c72fc1ba7809053804353a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-deepclone/zipball/82274308b59f6e96f53a3fb37fc40877d843e5a5",
-                "reference": "82274308b59f6e96f53a3fb37fc40877d843e5a5",
+                "url": "https://api.github.com/repos/symfony/polyfill-deepclone/zipball/cd7a13b7105f67b3a4c72fc1ba7809053804353a",
+                "reference": "cd7a13b7105f67b3a4c72fc1ba7809053804353a",
                 "shasum": ""
             },
             "require": {
@@ -9236,7 +9268,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-deepclone/tree/v1.43.2"
+                "source": "https://github.com/symfony/polyfill-deepclone/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -9256,21 +9288,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-14T07:17:09+00:00",
-            "published-time": "2026-10-14T09:42:25+00:00"
+            "time": "2026-12-05T08:29:24+00:00",
+            "published-time": "2026-12-05T15:40:29+00:00"
         },
         {
             "name": "symfony/polyfill-intl-grapheme",
-            "version": "v1.43.3",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-intl-grapheme.git",
-                "reference": "5a8f33c87aeecffce24e721b5064fab05f4becf8"
+                "reference": "68f4e4ee12c3f5195dc32ba01e9a2fb56c998ea9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-intl-grapheme/zipball/5a8f33c87aeecffce24e721b5064fab05f4becf8",
-                "reference": "5a8f33c87aeecffce24e721b5064fab05f4becf8",
+                "url": "https://api.github.com/repos/symfony/polyfill-intl-grapheme/zipball/68f4e4ee12c3f5195dc32ba01e9a2fb56c998ea9",
+                "reference": "68f4e4ee12c3f5195dc32ba01e9a2fb56c998ea9",
                 "shasum": ""
             },
             "require": {
@@ -9319,7 +9351,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-intl-grapheme/tree/v1.43.3"
+                "source": "https://github.com/symfony/polyfill-intl-grapheme/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -9339,8 +9371,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-15T09:18:53+00:00",
-            "published-time": "2026-10-28T10:07:44+00:00"
+            "time": "2026-12-05T12:29:26+00:00",
+            "published-time": "2026-12-05T15:40:28+00:00"
         },
         {
             "name": "symfony/polyfill-intl-idn",
@@ -9518,16 +9550,16 @@
         },
         {
             "name": "symfony/polyfill-mbstring",
-            "version": "v1.43.3",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-mbstring.git",
-                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a"
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/122889ed24dc000165bcbfd77ec412f15cbdfc6a",
-                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a",
+                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/405fab322b57b5de45db8af1b1ef00d2190c8637",
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637",
                 "shasum": ""
             },
             "require": {
@@ -9579,7 +9611,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.43.3"
+                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -9599,8 +9631,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-28T09:35:49+00:00",
-            "published-time": "2026-10-28T10:07:45+00:00"
+            "time": "2026-12-05T12:29:41+00:00",
+            "published-time": "2026-12-05T15:40:28+00:00"
         },
         {
             "name": "symfony/polyfill-php80",
@@ -9851,16 +9883,16 @@
         },
         {
             "name": "symfony/polyfill-php83",
-            "version": "v1.43.0",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-php83.git",
-                "reference": "80ccff923a8d61f73ebe9da0aa94e25232f004ce"
+                "reference": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/80ccff923a8d61f73ebe9da0aa94e25232f004ce",
-                "reference": "80ccff923a8d61f73ebe9da0aa94e25232f004ce",
+                "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/8d93f651f4021e21a5f4bf8d993062bd7665d1b0",
+                "reference": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0",
                 "shasum": ""
             },
             "require": {
@@ -9907,7 +9939,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-php83/tree/v1.43.0"
+                "source": "https://github.com/symfony/polyfill-php83/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -9927,8 +9959,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T15:50:05+00:00",
-            "published-time": "2026-09-30T10:23:43+00:00"
+            "time": "2026-12-05T12:29:41+00:00",
+            "published-time": "2026-12-05T15:40:21+00:00"
         },
         {
             "name": "symfony/polyfill-php84",
@@ -10178,16 +10210,16 @@
         },
         {
             "name": "symfony/process",
-            "version": "v7.4.24",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/process.git",
-                "reference": "e88ac51768062ad548bf2f900c52231e7e83e475"
+                "reference": "1896d3ad5212d058d68fde0b9b135ada6d327d33"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/process/zipball/e88ac51768062ad548bf2f900c52231e7e83e475",
-                "reference": "e88ac51768062ad548bf2f900c52231e7e83e475",
+                "url": "https://api.github.com/repos/symfony/process/zipball/1896d3ad5212d058d68fde0b9b135ada6d327d33",
+                "reference": "1896d3ad5212d058d68fde0b9b135ada6d327d33",
                 "shasum": ""
             },
             "require": {
@@ -10219,7 +10251,7 @@
             "description": "Executes commands in sub-processes",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/process/tree/v7.4.24"
+                "source": "https://github.com/symfony/process/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -10239,21 +10271,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-23T08:23:51+00:00",
-            "published-time": "2026-11-25T09:25:48+00:00"
+            "time": "2026-12-08T08:52:26+00:00",
+            "published-time": "2026-12-10T12:09:45+00:00"
         },
         {
             "name": "symfony/property-access",
-            "version": "v7.4.25",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/property-access.git",
-                "reference": "7796c84fd3103385b0ea9f6c6c0ced64ff60c0aa"
+                "reference": "8beb3661ecdca2a388f6027ac8d5d230d4cf1a41"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/property-access/zipball/7796c84fd3103385b0ea9f6c6c0ced64ff60c0aa",
-                "reference": "7796c84fd3103385b0ea9f6c6c0ced64ff60c0aa",
+                "url": "https://api.github.com/repos/symfony/property-access/zipball/8beb3661ecdca2a388f6027ac8d5d230d4cf1a41",
+                "reference": "8beb3661ecdca2a388f6027ac8d5d230d4cf1a41",
                 "shasum": ""
             },
             "require": {
@@ -10301,7 +10333,7 @@
                 "reflection"
             ],
             "support": {
-                "source": "https://github.com/symfony/property-access/tree/v7.4.25"
+                "source": "https://github.com/symfony/property-access/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -10321,28 +10353,28 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T09:05:23+00:00",
-            "published-time": "2026-11-27T14:41:41+00:00"
+            "time": "2026-12-10T11:02:51+00:00",
+            "published-time": "2026-12-10T12:09:47+00:00"
         },
         {
             "name": "symfony/property-info",
-            "version": "v7.4.24",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/property-info.git",
-                "reference": "c92c42e58f2c1435561f4c35fc99690378fe0c3b"
+                "reference": "8bf43d25bba4e42059b69e3aa32f4c8a729c0363"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/property-info/zipball/c92c42e58f2c1435561f4c35fc99690378fe0c3b",
-                "reference": "c92c42e58f2c1435561f4c35fc99690378fe0c3b",
+                "url": "https://api.github.com/repos/symfony/property-info/zipball/8bf43d25bba4e42059b69e3aa32f4c8a729c0363",
+                "reference": "8bf43d25bba4e42059b69e3aa32f4c8a729c0363",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
                 "symfony/deprecation-contracts": "^2.5|^3",
                 "symfony/string": "^6.4|^7.0|^8.0",
-                "symfony/type-info": "^7.4.24|^8.1.12"
+                "symfony/type-info": "^7.4.26|~8.1.14|^8.2.1"
             },
             "conflict": {
                 "phpdocumentor/reflection-docblock": "<5.2|>=7",
@@ -10392,7 +10424,7 @@
                 "validator"
             ],
             "support": {
-                "source": "https://github.com/symfony/property-info/tree/v7.4.24"
+                "source": "https://github.com/symfony/property-info/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -10412,21 +10444,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-23T18:53:28+00:00",
-            "published-time": "2026-11-25T09:24:45+00:00"
+            "time": "2026-12-09T07:21:26+00:00",
+            "published-time": "2026-12-10T12:09:51+00:00"
         },
         {
             "name": "symfony/rate-limiter",
-            "version": "v7.4.24",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/rate-limiter.git",
-                "reference": "363f4fe1491bb2757405f4ad555457298e84c1dd"
+                "reference": "c539337f41580a222b8ac3dd7c23122a463d2ddf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/rate-limiter/zipball/363f4fe1491bb2757405f4ad555457298e84c1dd",
-                "reference": "363f4fe1491bb2757405f4ad555457298e84c1dd",
+                "url": "https://api.github.com/repos/symfony/rate-limiter/zipball/c539337f41580a222b8ac3dd7c23122a463d2ddf",
+                "reference": "c539337f41580a222b8ac3dd7c23122a463d2ddf",
                 "shasum": ""
             },
             "require": {
@@ -10467,7 +10499,7 @@
                 "rate-limiter"
             ],
             "support": {
-                "source": "https://github.com/symfony/rate-limiter/tree/v7.4.24"
+                "source": "https://github.com/symfony/rate-limiter/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -10487,21 +10519,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-10T01:07:41+00:00",
-            "published-time": "2026-11-25T09:25:39+00:00"
+            "time": "2026-12-10T10:43:58+00:00",
+            "published-time": "2026-12-10T12:09:50+00:00"
         },
         {
             "name": "symfony/routing",
-            "version": "v7.4.24",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/routing.git",
-                "reference": "63fd985c6afe7ac69f89fb90a72715ca20cddc08"
+                "reference": "8bbc260df590f31407641b35849bf182e571bf16"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/routing/zipball/63fd985c6afe7ac69f89fb90a72715ca20cddc08",
-                "reference": "63fd985c6afe7ac69f89fb90a72715ca20cddc08",
+                "url": "https://api.github.com/repos/symfony/routing/zipball/8bbc260df590f31407641b35849bf182e571bf16",
+                "reference": "8bbc260df590f31407641b35849bf182e571bf16",
                 "shasum": ""
             },
             "require": {
@@ -10553,7 +10585,7 @@
                 "url"
             ],
             "support": {
-                "source": "https://github.com/symfony/routing/tree/v7.4.24"
+                "source": "https://github.com/symfony/routing/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -10573,21 +10605,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T18:01:43+00:00",
-            "published-time": "2026-11-25T09:25:58+00:00"
+            "time": "2026-12-08T11:52:37+00:00",
+            "published-time": "2026-12-10T12:10:02+00:00"
         },
         {
             "name": "symfony/serializer",
-            "version": "v7.4.25",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/serializer.git",
-                "reference": "95bea3dda2008f543f12087a31ad20281d6e1689"
+                "reference": "53c6b8c78dd8a229a5b4684e9d52660851e6ed65"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/serializer/zipball/95bea3dda2008f543f12087a31ad20281d6e1689",
-                "reference": "95bea3dda2008f543f12087a31ad20281d6e1689",
+                "url": "https://api.github.com/repos/symfony/serializer/zipball/53c6b8c78dd8a229a5b4684e9d52660851e6ed65",
+                "reference": "53c6b8c78dd8a229a5b4684e9d52660851e6ed65",
                 "shasum": ""
             },
             "require": {
@@ -10658,7 +10690,7 @@
             "description": "Handles serializing and deserializing data structures, including object graphs, into array structures or other formats like XML and JSON.",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/serializer/tree/v7.4.25"
+                "source": "https://github.com/symfony/serializer/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -10678,8 +10710,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:49:14+00:00",
-            "published-time": "2026-11-27T14:41:38+00:00"
+            "time": "2026-12-10T09:37:29+00:00",
+            "published-time": "2026-12-10T12:08:46+00:00"
         },
         {
             "name": "symfony/service-contracts",
@@ -10771,16 +10803,16 @@
         },
         {
             "name": "symfony/string",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/string.git",
-                "reference": "24a5a339853a0742edfc8a456d55e3314d489555"
+                "reference": "ff35e30c29ec3bccb8acf58e8b31f196596f0475"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/string/zipball/24a5a339853a0742edfc8a456d55e3314d489555",
-                "reference": "24a5a339853a0742edfc8a456d55e3314d489555",
+                "url": "https://api.github.com/repos/symfony/string/zipball/ff35e30c29ec3bccb8acf58e8b31f196596f0475",
+                "reference": "ff35e30c29ec3bccb8acf58e8b31f196596f0475",
                 "shasum": ""
             },
             "require": {
@@ -10837,7 +10869,7 @@
                 "utf8"
             ],
             "support": {
-                "source": "https://github.com/symfony/string/tree/v8.2.0"
+                "source": "https://github.com/symfony/string/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -10857,21 +10889,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:28:56+00:00",
-            "published-time": "2026-11-28T12:12:38+00:00"
+            "time": "2026-12-09T11:01:32+00:00",
+            "published-time": "2026-12-10T12:19:27+00:00"
         },
         {
             "name": "symfony/translation",
-            "version": "v7.4.24",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/translation.git",
-                "reference": "13b07cbe2823133c0b7ba76ebdf6d6aa57d1e546"
+                "reference": "7821033efdd891d3ce73be37185daf3207644ece"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/translation/zipball/13b07cbe2823133c0b7ba76ebdf6d6aa57d1e546",
-                "reference": "13b07cbe2823133c0b7ba76ebdf6d6aa57d1e546",
+                "url": "https://api.github.com/repos/symfony/translation/zipball/7821033efdd891d3ce73be37185daf3207644ece",
+                "reference": "7821033efdd891d3ce73be37185daf3207644ece",
                 "shasum": ""
             },
             "require": {
@@ -10938,7 +10970,7 @@
             "description": "Provides tools to internationalize your application",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/translation/tree/v7.4.24"
+                "source": "https://github.com/symfony/translation/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -10958,8 +10990,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T16:16:03+00:00",
-            "published-time": "2026-11-25T09:25:29+00:00"
+            "time": "2026-12-10T10:53:50+00:00",
+            "published-time": "2026-12-10T12:09:34+00:00"
         },
         {
             "name": "symfony/translation-contracts",
@@ -11046,16 +11078,16 @@
         },
         {
             "name": "symfony/type-info",
-            "version": "v8.1.12",
+            "version": "v8.1.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/type-info.git",
-                "reference": "3e38aea07b658dee29691be8f3c3510bee88782c"
+                "reference": "b9a6dad93c9b3bc61fe3f0324250f842ffc30b42"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/type-info/zipball/3e38aea07b658dee29691be8f3c3510bee88782c",
-                "reference": "3e38aea07b658dee29691be8f3c3510bee88782c",
+                "url": "https://api.github.com/repos/symfony/type-info/zipball/b9a6dad93c9b3bc61fe3f0324250f842ffc30b42",
+                "reference": "b9a6dad93c9b3bc61fe3f0324250f842ffc30b42",
                 "shasum": ""
             },
             "require": {
@@ -11104,7 +11136,7 @@
                 "type"
             ],
             "support": {
-                "source": "https://github.com/symfony/type-info/tree/v8.1.12"
+                "source": "https://github.com/symfony/type-info/tree/v8.1.14"
             },
             "funding": [
                 {
@@ -11124,21 +11156,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-16T12:51:10+00:00",
-            "published-time": "2026-11-25T09:30:22+00:00"
+            "time": "2026-12-08T15:33:24+00:00",
+            "published-time": "2026-12-10T12:15:04+00:00"
         },
         {
             "name": "symfony/uid",
-            "version": "v7.4.21",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/uid.git",
-                "reference": "3e706a245b5343ea93be9cafe84525bfb54e60fc"
+                "reference": "92cb6f0e2017f74ecb289b0f9182c1078584391b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/uid/zipball/3e706a245b5343ea93be9cafe84525bfb54e60fc",
-                "reference": "3e706a245b5343ea93be9cafe84525bfb54e60fc",
+                "url": "https://api.github.com/repos/symfony/uid/zipball/92cb6f0e2017f74ecb289b0f9182c1078584391b",
+                "reference": "92cb6f0e2017f74ecb289b0f9182c1078584391b",
                 "shasum": ""
             },
             "require": {
@@ -11183,7 +11215,7 @@
                 "uuid"
             ],
             "support": {
-                "source": "https://github.com/symfony/uid/tree/v7.4.21"
+                "source": "https://github.com/symfony/uid/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -11203,21 +11235,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-12T14:31:36+00:00",
-            "published-time": "2026-10-14T06:45:54+00:00"
+            "time": "2026-12-04T21:32:55+00:00",
+            "published-time": "2026-12-10T12:08:33+00:00"
         },
         {
             "name": "symfony/validator",
-            "version": "v7.4.25",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/validator.git",
-                "reference": "166d6a34e66e89571022983d4c3e9485bd8f3c49"
+                "reference": "faf6a67fd3351b1a1b148be15b6789a42c263c72"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/validator/zipball/166d6a34e66e89571022983d4c3e9485bd8f3c49",
-                "reference": "166d6a34e66e89571022983d4c3e9485bd8f3c49",
+                "url": "https://api.github.com/repos/symfony/validator/zipball/faf6a67fd3351b1a1b148be15b6789a42c263c72",
+                "reference": "faf6a67fd3351b1a1b148be15b6789a42c263c72",
                 "shasum": ""
             },
             "require": {
@@ -11288,7 +11320,7 @@
             "description": "Provides tools to validate values",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/validator/tree/v7.4.25"
+                "source": "https://github.com/symfony/validator/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -11308,8 +11340,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-25T12:48:49+00:00",
-            "published-time": "2026-11-27T14:43:18+00:00"
+            "time": "2026-12-10T11:01:18+00:00",
+            "published-time": "2026-12-10T12:09:39+00:00"
         },
         {
             "name": "symfony/var-exporter",
@@ -11397,16 +11429,16 @@
         },
         {
             "name": "symfony/yaml",
-            "version": "v7.4.25",
+            "version": "v7.4.26",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/yaml.git",
-                "reference": "539dd469c25466d7225d6cadac1795201c9cf454"
+                "reference": "aff124a9e6e9d8da659334c89de17bc19a783a7c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/yaml/zipball/539dd469c25466d7225d6cadac1795201c9cf454",
-                "reference": "539dd469c25466d7225d6cadac1795201c9cf454",
+                "url": "https://api.github.com/repos/symfony/yaml/zipball/aff124a9e6e9d8da659334c89de17bc19a783a7c",
+                "reference": "aff124a9e6e9d8da659334c89de17bc19a783a7c",
                 "shasum": ""
             },
             "require": {
@@ -11449,7 +11481,7 @@
             "description": "Loads and dumps YAML files",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/yaml/tree/v7.4.25"
+                "source": "https://github.com/symfony/yaml/tree/v7.4.26"
             },
             "funding": [
                 {
@@ -11469,26 +11501,28 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:07:44+00:00",
-            "published-time": "2026-11-27T14:41:42+00:00"
+            "time": "2026-12-10T09:57:53+00:00",
+            "published-time": "2026-12-10T12:09:52+00:00"
         },
         {
             "name": "t3g/analytics",
-            "version": "1.1.1",
+            "version": "1.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3GmbH/analytics.git",
-                "reference": "d1d8634e71e6df38474b85344bde7df25dce60de"
+                "reference": "bf05f62b23513d0763c774b94be0459a3162800a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3GmbH/analytics/zipball/d1d8634e71e6df38474b85344bde7df25dce60de",
-                "reference": "d1d8634e71e6df38474b85344bde7df25dce60de",
+                "url": "https://api.github.com/repos/TYPO3GmbH/analytics/zipball/bf05f62b23513d0763c774b94be0459a3162800a",
+                "reference": "bf05f62b23513d0763c774b94be0459a3162800a",
                 "shasum": ""
             },
             "require": {
                 "ext-sodium": "*",
                 "php": "^8.2",
+                "symfony/uid": "^7.4.8 || ^8.1",
+                "symfony/yaml": "^7.1 || ^8.0",
                 "typo3/cms-backend": "^13.4.18 || ^14.0",
                 "typo3/cms-core": "^13.4 || ^14.0",
                 "typo3/cms-dashboard": "^13.4 || ^14.0"
@@ -11534,8 +11568,8 @@
                 "issues": "https://github.com/TYPO3GmbH/analytics/issues",
                 "source": "https://github.com/TYPO3GmbH/analytics"
             },
-            "time": "2026-10-20T06:44:56+00:00",
-            "published-time": "2026-10-20T06:45:03+00:00"
+            "time": "2026-12-14T14:28:52+00:00",
+            "published-time": "2026-12-14T14:29:00+00:00"
         },
         {
             "name": "thieleundklose/autotranslate",
@@ -11661,23 +11695,23 @@
         },
         {
             "name": "typo3/cms-backend",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/backend.git",
-                "reference": "b47a8a22d27fd2f66b5977f6c7e2a3a164e09d57"
+                "reference": "82b456fcb466b068794925c3873bf16f401cc104"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/backend/zipball/b47a8a22d27fd2f66b5977f6c7e2a3a164e09d57",
-                "reference": "b47a8a22d27fd2f66b5977f6c7e2a3a164e09d57",
+                "url": "https://api.github.com/repos/TYPO3-CMS/backend/zipball/82b456fcb466b068794925c3873bf16f401cc104",
+                "reference": "82b456fcb466b068794925c3873bf16f401cc104",
                 "shasum": ""
             },
             "require": {
                 "ext-intl": "*",
                 "ext-libxml": "*",
                 "psr/event-dispatcher": "^1.0",
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -11750,25 +11784,25 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:57:20+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:28:54+00:00"
         },
         {
             "name": "typo3/cms-beuser",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/beuser.git",
-                "reference": "fdff255c8c4c1fbb38cc2af1ac323d3457b8e2d1"
+                "reference": "2ac9e27e7ec7ca8247228a64a1cb2464ea1d7b2e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/beuser/zipball/fdff255c8c4c1fbb38cc2af1ac323d3457b8e2d1",
-                "reference": "fdff255c8c4c1fbb38cc2af1ac323d3457b8e2d1",
+                "url": "https://api.github.com/repos/TYPO3-CMS/beuser/zipball/2ac9e27e7ec7ca8247228a64a1cb2464ea1d7b2e",
+                "reference": "2ac9e27e7ec7ca8247228a64a1cb2464ea1d7b2e",
                 "shasum": ""
             },
             "require": {
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -11818,8 +11852,8 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:57:33+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:29:09+00:00"
         },
         {
             "name": "typo3/cms-cli",
@@ -11930,16 +11964,16 @@
         },
         {
             "name": "typo3/cms-core",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/core.git",
-                "reference": "bff5dbbaf70a53de140bfc504c2af11783e453bf"
+                "reference": "444b98d4e9cdc1c4cfa02c094065f4b730e46cdb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/core/zipball/bff5dbbaf70a53de140bfc504c2af11783e453bf",
-                "reference": "bff5dbbaf70a53de140bfc504c2af11783e453bf",
+                "url": "https://api.github.com/repos/TYPO3-CMS/core/zipball/444b98d4e9cdc1c4cfa02c094065f4b730e46cdb",
+                "reference": "444b98d4e9cdc1c4cfa02c094065f4b730e46cdb",
                 "shasum": ""
             },
             "require": {
@@ -11964,11 +11998,11 @@
                 "ext-tokenizer": "*",
                 "ext-xml": "*",
                 "firebase/php-jwt": "^6.10.2 || ^7.0.5",
-                "guzzlehttp/guzzle": "^7.16.0 || ^8.3.0",
+                "guzzlehttp/guzzle": "^7.16.5 || ^8.5.5",
                 "guzzlehttp/promises": "^2.6.0 || ^3.1.0",
                 "guzzlehttp/psr7": "^2.13.1 || ^3.1.0",
                 "lolli42/finediff": "^1.1.2",
-                "masterminds/html5": "^2.11.0",
+                "masterminds/html5": "^2.13.0",
                 "php": "^8.2",
                 "psr/clock": "^1.0",
                 "psr/container": "^2.0",
@@ -11984,11 +12018,11 @@
                 "symfony/dependency-injection": "^7.4.17",
                 "symfony/doctrine-messenger": "^7.4.6",
                 "symfony/event-dispatcher-contracts": "^3.6.0",
-                "symfony/expression-language": "^7.4.21",
+                "symfony/expression-language": "^7.4.24",
                 "symfony/filesystem": "^7.4.23",
                 "symfony/finder": "^7.4.8",
-                "symfony/http-foundation": "^7.4.23",
-                "symfony/mailer": "^7.4.12",
+                "symfony/http-foundation": "^7.4.24",
+                "symfony/mailer": "^7.4.24",
                 "symfony/messenger": "^7.4.8",
                 "symfony/mime": "^7.4.22",
                 "symfony/options-resolver": "^7.4.8",
@@ -11997,7 +12031,7 @@
                 "symfony/polyfill-php85": "^1.38",
                 "symfony/process": "^7.4.8",
                 "symfony/rate-limiter": "^7.4.8",
-                "symfony/routing": "^7.4.23",
+                "symfony/routing": "^7.4.24",
                 "symfony/translation": "^7.4.8",
                 "symfony/uid": "^7.4.8",
                 "symfony/validator": "^7.4.23",
@@ -12090,29 +12124,29 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:57:39+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:29:17+00:00"
         },
         {
             "name": "typo3/cms-dashboard",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/dashboard.git",
-                "reference": "80e95aed5fff4e948c9323cb52cb2a1f16325e2d"
+                "reference": "8c28b29ee47997f897b324ea9e1ffb43ce7b1f67"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/dashboard/zipball/80e95aed5fff4e948c9323cb52cb2a1f16325e2d",
-                "reference": "80e95aed5fff4e948c9323cb52cb2a1f16325e2d",
+                "url": "https://api.github.com/repos/TYPO3-CMS/dashboard/zipball/8c28b29ee47997f897b324ea9e1ffb43ce7b1f67",
+                "reference": "8c28b29ee47997f897b324ea9e1ffb43ce7b1f67",
                 "shasum": ""
             },
             "require": {
-                "typo3/cms-backend": "14.3.12",
-                "typo3/cms-core": "14.3.12",
-                "typo3/cms-extbase": "14.3.12",
-                "typo3/cms-fluid": "14.3.12",
-                "typo3/cms-frontend": "14.3.12"
+                "typo3/cms-backend": "14.3.14",
+                "typo3/cms-core": "14.3.14",
+                "typo3/cms-extbase": "14.3.14",
+                "typo3/cms-fluid": "14.3.14",
+                "typo3/cms-frontend": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -12163,21 +12197,21 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:57:45+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:29:24+00:00"
         },
         {
             "name": "typo3/cms-extbase",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/extbase.git",
-                "reference": "2c515d9cccee8d47e2573d4356f12c4b297a4ae7"
+                "reference": "68c90025cacfa6ffd5117a56db0f2bca3859c00d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/extbase/zipball/2c515d9cccee8d47e2573d4356f12c4b297a4ae7",
-                "reference": "2c515d9cccee8d47e2573d4356f12c4b297a4ae7",
+                "url": "https://api.github.com/repos/TYPO3-CMS/extbase/zipball/68c90025cacfa6ffd5117a56db0f2bca3859c00d",
+                "reference": "68c90025cacfa6ffd5117a56db0f2bca3859c00d",
                 "shasum": ""
             },
             "require": {
@@ -12189,7 +12223,7 @@
                 "symfony/property-access": "^7.4.8",
                 "symfony/property-info": "^7.4.23",
                 "symfony/validator": "^7.4.23",
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -12250,26 +12284,26 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:57:52+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:29:31+00:00"
         },
         {
             "name": "typo3/cms-extensionmanager",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/extensionmanager.git",
-                "reference": "ff96d6ccafa80afede965e33c96afb080770c7be"
+                "reference": "ee67edf144d7542b95fd2de3ba1954dffa00edb5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/extensionmanager/zipball/ff96d6ccafa80afede965e33c96afb080770c7be",
-                "reference": "ff96d6ccafa80afede965e33c96afb080770c7be",
+                "url": "https://api.github.com/repos/TYPO3-CMS/extensionmanager/zipball/ee67edf144d7542b95fd2de3ba1954dffa00edb5",
+                "reference": "ee67edf144d7542b95fd2de3ba1954dffa00edb5",
                 "shasum": ""
             },
             "require": {
                 "ext-libxml": "*",
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -12321,25 +12355,25 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:57:58+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:29:39+00:00"
         },
         {
             "name": "typo3/cms-felogin",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/felogin.git",
-                "reference": "f9de12bc3d46392b46fecfaff62f3190c4a38226"
+                "reference": "eb358629ad093a8b82e4b7b45b4acd6456d14c1f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/felogin/zipball/f9de12bc3d46392b46fecfaff62f3190c4a38226",
-                "reference": "f9de12bc3d46392b46fecfaff62f3190c4a38226",
+                "url": "https://api.github.com/repos/TYPO3-CMS/felogin/zipball/eb358629ad093a8b82e4b7b45b4acd6456d14c1f",
+                "reference": "eb358629ad093a8b82e4b7b45b4acd6456d14c1f",
                 "shasum": ""
             },
             "require": {
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -12389,25 +12423,25 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:58:03+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:29:48+00:00"
         },
         {
             "name": "typo3/cms-filelist",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/filelist.git",
-                "reference": "74c472e5eac13cf2ea57ca1cfb2ff8021171ff98"
+                "reference": "8ac57c3974075f01f76dbae1a40f2009e2a988bf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/filelist/zipball/74c472e5eac13cf2ea57ca1cfb2ff8021171ff98",
-                "reference": "74c472e5eac13cf2ea57ca1cfb2ff8021171ff98",
+                "url": "https://api.github.com/repos/TYPO3-CMS/filelist/zipball/8ac57c3974075f01f76dbae1a40f2009e2a988bf",
+                "reference": "8ac57c3974075f01f76dbae1a40f2009e2a988bf",
                 "shasum": ""
             },
             "require": {
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -12459,25 +12493,25 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:58:10+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:29:56+00:00"
         },
         {
             "name": "typo3/cms-filemetadata",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/filemetadata.git",
-                "reference": "4b20f0fd2005877f2fda1fdfed384e34ed36629e"
+                "reference": "a605e821b0f3f6beae4d417c63e7929a06b69076"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/filemetadata/zipball/4b20f0fd2005877f2fda1fdfed384e34ed36629e",
-                "reference": "4b20f0fd2005877f2fda1fdfed384e34ed36629e",
+                "url": "https://api.github.com/repos/TYPO3-CMS/filemetadata/zipball/a605e821b0f3f6beae4d417c63e7929a06b69076",
+                "reference": "a605e821b0f3f6beae4d417c63e7929a06b69076",
                 "shasum": ""
             },
             "require": {
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -12519,28 +12553,28 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:58:15+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:30:05+00:00"
         },
         {
             "name": "typo3/cms-fluid",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/fluid.git",
-                "reference": "dda29426d501d11405b8857ada696f8167abc82d"
+                "reference": "8ef12a4bf17711097ca8c3a215b3dfa026f4adc1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/fluid/zipball/dda29426d501d11405b8857ada696f8167abc82d",
-                "reference": "dda29426d501d11405b8857ada696f8167abc82d",
+                "url": "https://api.github.com/repos/TYPO3-CMS/fluid/zipball/8ef12a4bf17711097ca8c3a215b3dfa026f4adc1",
+                "reference": "8ef12a4bf17711097ca8c3a215b3dfa026f4adc1",
                 "shasum": ""
             },
             "require": {
                 "symfony/dependency-injection": "^7.4.17",
                 "symfony/finder": "^7.4.8",
-                "typo3/cms-core": "14.3.12",
-                "typo3/cms-extbase": "14.3.12",
+                "typo3/cms-core": "14.3.14",
+                "typo3/cms-extbase": "14.3.14",
                 "typo3fluid/fluid": "^5.3.2"
             },
             "conflict": {
@@ -12594,28 +12628,28 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:58:21+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:30:13+00:00"
         },
         {
             "name": "typo3/cms-form",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/form.git",
-                "reference": "d4190f8c3bbe606e3ad8c661a1c465cdf7d963ff"
+                "reference": "dbca20cd71543f99345ef2388b56ca1314ab78b0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/form/zipball/d4190f8c3bbe606e3ad8c661a1c465cdf7d963ff",
-                "reference": "d4190f8c3bbe606e3ad8c661a1c465cdf7d963ff",
+                "url": "https://api.github.com/repos/TYPO3-CMS/form/zipball/dbca20cd71543f99345ef2388b56ca1314ab78b0",
+                "reference": "dbca20cd71543f99345ef2388b56ca1314ab78b0",
                 "shasum": ""
             },
             "require": {
                 "psr/http-message": "^1.1 || ^2.0",
-                "symfony/expression-language": "^7.4.21",
-                "typo3/cms-core": "14.3.12",
-                "typo3/cms-frontend": "14.3.12"
+                "symfony/expression-language": "^7.4.24",
+                "typo3/cms-core": "14.3.14",
+                "typo3/cms-frontend": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -12670,26 +12704,26 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:58:32+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:30:31+00:00"
         },
         {
             "name": "typo3/cms-frontend",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/frontend.git",
-                "reference": "a82a1bab58c95675e1b06ee6eb18f1f48679f1d9"
+                "reference": "3ca91a73937c6de8f0ad380a7610b1363466a153"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/frontend/zipball/a82a1bab58c95675e1b06ee6eb18f1f48679f1d9",
-                "reference": "a82a1bab58c95675e1b06ee6eb18f1f48679f1d9",
+                "url": "https://api.github.com/repos/TYPO3-CMS/frontend/zipball/3ca91a73937c6de8f0ad380a7610b1363466a153",
+                "reference": "3ca91a73937c6de8f0ad380a7610b1363466a153",
                 "shasum": ""
             },
             "require": {
                 "ext-libxml": "*",
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -12749,25 +12783,25 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:58:39+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:30:38+00:00"
         },
         {
             "name": "typo3/cms-impexp",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/impexp.git",
-                "reference": "dc4f0ad3c03dea336741dd922d7b7d808a22c77b"
+                "reference": "e696e3aae3e19815a3a7976eb7074a16528996f5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/impexp/zipball/dc4f0ad3c03dea336741dd922d7b7d808a22c77b",
-                "reference": "dc4f0ad3c03dea336741dd922d7b7d808a22c77b",
+                "url": "https://api.github.com/repos/TYPO3-CMS/impexp/zipball/e696e3aae3e19815a3a7976eb7074a16528996f5",
+                "reference": "e696e3aae3e19815a3a7976eb7074a16528996f5",
                 "shasum": ""
             },
             "require": {
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -12817,25 +12851,25 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:58:45+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:30:48+00:00"
         },
         {
             "name": "typo3/cms-info",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/info.git",
-                "reference": "8a71ec88e313f5cabf5a5a1b631593b5176b591d"
+                "reference": "40d78184e8ee1f34666687989838c1a4889e98da"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/info/zipball/8a71ec88e313f5cabf5a5a1b631593b5176b591d",
-                "reference": "8a71ec88e313f5cabf5a5a1b631593b5176b591d",
+                "url": "https://api.github.com/repos/TYPO3-CMS/info/zipball/40d78184e8ee1f34666687989838c1a4889e98da",
+                "reference": "40d78184e8ee1f34666687989838c1a4889e98da",
                 "shasum": ""
             },
             "require": {
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -12888,21 +12922,21 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:58:57+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:31:03+00:00"
         },
         {
             "name": "typo3/cms-install",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/install.git",
-                "reference": "628560c482ae19c474486f8b4ae4753affa3d451"
+                "reference": "686926398055654fda0c6d9c5225443f67e1295e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/install/zipball/628560c482ae19c474486f8b4ae4753affa3d451",
-                "reference": "628560c482ae19c474486f8b4ae4753affa3d451",
+                "url": "https://api.github.com/repos/TYPO3-CMS/install/zipball/686926398055654fda0c6d9c5225443f67e1295e",
+                "reference": "686926398055654fda0c6d9c5225443f67e1295e",
                 "shasum": ""
             },
             "require": {
@@ -12910,10 +12944,10 @@
                 "guzzlehttp/promises": "^2.6.0 || ^3.1.0",
                 "nikic/php-parser": "^5.4.0",
                 "symfony/finder": "^7.4.8",
-                "symfony/http-foundation": "^7.4.23",
-                "typo3/cms-core": "14.3.12",
-                "typo3/cms-extbase": "14.3.12",
-                "typo3/cms-fluid": "14.3.12"
+                "symfony/http-foundation": "^7.4.24",
+                "typo3/cms-core": "14.3.14",
+                "typo3/cms-extbase": "14.3.14",
+                "typo3/cms-fluid": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -12966,25 +13000,25 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:59:03+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:31:12+00:00"
         },
         {
             "name": "typo3/cms-lowlevel",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/lowlevel.git",
-                "reference": "1f236bfb2fe5f76b15ef4158d650ea5955d2736b"
+                "reference": "9f5454c722ea3ef983d438d593f7282e62773d2e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/lowlevel/zipball/1f236bfb2fe5f76b15ef4158d650ea5955d2736b",
-                "reference": "1f236bfb2fe5f76b15ef4158d650ea5955d2736b",
+                "url": "https://api.github.com/repos/TYPO3-CMS/lowlevel/zipball/9f5454c722ea3ef983d438d593f7282e62773d2e",
+                "reference": "9f5454c722ea3ef983d438d593f7282e62773d2e",
                 "shasum": ""
             },
             "require": {
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -13034,25 +13068,25 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:59:15+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:31:26+00:00"
         },
         {
             "name": "typo3/cms-reactions",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/reactions.git",
-                "reference": "35a1f1b631f72cad70c313fffb89661c6e2ad70f"
+                "reference": "d89eedd56c70b367d37581da26823c17512982d4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/reactions/zipball/35a1f1b631f72cad70c313fffb89661c6e2ad70f",
-                "reference": "35a1f1b631f72cad70c313fffb89661c6e2ad70f",
+                "url": "https://api.github.com/repos/TYPO3-CMS/reactions/zipball/d89eedd56c70b367d37581da26823c17512982d4",
+                "reference": "d89eedd56c70b367d37581da26823c17512982d4",
                 "shasum": ""
             },
             "require": {
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -13102,25 +13136,25 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:59:26+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:31:42+00:00"
         },
         {
             "name": "typo3/cms-recycler",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/recycler.git",
-                "reference": "ab62de47942b5dfb6c9a72a35a906def67c4ebf1"
+                "reference": "795659dbd169c7a3c3985e23f424e049d4d7fe8b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/recycler/zipball/ab62de47942b5dfb6c9a72a35a906def67c4ebf1",
-                "reference": "ab62de47942b5dfb6c9a72a35a906def67c4ebf1",
+                "url": "https://api.github.com/repos/TYPO3-CMS/recycler/zipball/795659dbd169c7a3c3985e23f424e049d4d7fe8b",
+                "reference": "795659dbd169c7a3c3985e23f424e049d4d7fe8b",
                 "shasum": ""
             },
             "require": {
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -13173,21 +13207,21 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:59:33+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:31:52+00:00"
         },
         {
             "name": "typo3/cms-redirects",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/redirects.git",
-                "reference": "bff313427e95d5decf30de99905fde96c7fac714"
+                "reference": "aacdaf82fb068ead126650d7a58aa0756740391a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/redirects/zipball/bff313427e95d5decf30de99905fde96c7fac714",
-                "reference": "bff313427e95d5decf30de99905fde96c7fac714",
+                "url": "https://api.github.com/repos/TYPO3-CMS/redirects/zipball/aacdaf82fb068ead126650d7a58aa0756740391a",
+                "reference": "aacdaf82fb068ead126650d7a58aa0756740391a",
                 "shasum": ""
             },
             "require": {
@@ -13195,8 +13229,8 @@
                 "psr/http-message": "^1.1 || ^2.0",
                 "psr/log": "^3.0.1",
                 "symfony/console": "^7.4.8",
-                "typo3/cms-backend": "14.3.12",
-                "typo3/cms-core": "14.3.12",
+                "typo3/cms-backend": "14.3.14",
+                "typo3/cms-core": "14.3.14",
                 "typo3fluid/fluid": "^5.3.2"
             },
             "conflict": {
@@ -13251,25 +13285,25 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:59:39+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:32:00+00:00"
         },
         {
             "name": "typo3/cms-reports",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/reports.git",
-                "reference": "fb1cecf1240e0496c79119c3d27e983f1dfa2f0f"
+                "reference": "003c658649b997ca92cf58e340036f4db7f53c5c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/reports/zipball/fb1cecf1240e0496c79119c3d27e983f1dfa2f0f",
-                "reference": "fb1cecf1240e0496c79119c3d27e983f1dfa2f0f",
+                "url": "https://api.github.com/repos/TYPO3-CMS/reports/zipball/003c658649b997ca92cf58e340036f4db7f53c5c",
+                "reference": "003c658649b997ca92cf58e340036f4db7f53c5c",
                 "shasum": ""
             },
             "require": {
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -13322,25 +13356,25 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:59:44+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:32:09+00:00"
         },
         {
             "name": "typo3/cms-rte-ckeditor",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/rte_ckeditor.git",
-                "reference": "db50c75a0dcc28315de1cdd8786051b68b79a3c5"
+                "reference": "bafb514921129e742660771cc08bf51f237fd8c5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/rte_ckeditor/zipball/db50c75a0dcc28315de1cdd8786051b68b79a3c5",
-                "reference": "db50c75a0dcc28315de1cdd8786051b68b79a3c5",
+                "url": "https://api.github.com/repos/TYPO3-CMS/rte_ckeditor/zipball/bafb514921129e742660771cc08bf51f237fd8c5",
+                "reference": "bafb514921129e742660771cc08bf51f237fd8c5",
                 "shasum": ""
             },
             "require": {
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -13390,25 +13424,25 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:59:51+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:32:16+00:00"
         },
         {
             "name": "typo3/cms-scheduler",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/scheduler.git",
-                "reference": "a9b35b6aafbcda51ad6bbc591d8417ce687884b8"
+                "reference": "c33ff90210daf01f9bdc6993d03ebeffde71586f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/scheduler/zipball/a9b35b6aafbcda51ad6bbc591d8417ce687884b8",
-                "reference": "a9b35b6aafbcda51ad6bbc591d8417ce687884b8",
+                "url": "https://api.github.com/repos/TYPO3-CMS/scheduler/zipball/c33ff90210daf01f9bdc6993d03ebeffde71586f",
+                "reference": "c33ff90210daf01f9bdc6993d03ebeffde71586f",
                 "shasum": ""
             },
             "require": {
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -13455,27 +13489,27 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T10:59:56+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:32:24+00:00"
         },
         {
             "name": "typo3/cms-seo",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/seo.git",
-                "reference": "0f3add3b27d4670033cefd18c2675065d6e36d0f"
+                "reference": "ea9caa0bbb2f976e826c78aba19060a95a56284c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/seo/zipball/0f3add3b27d4670033cefd18c2675065d6e36d0f",
-                "reference": "0f3add3b27d4670033cefd18c2675065d6e36d0f",
+                "url": "https://api.github.com/repos/TYPO3-CMS/seo/zipball/ea9caa0bbb2f976e826c78aba19060a95a56284c",
+                "reference": "ea9caa0bbb2f976e826c78aba19060a95a56284c",
                 "shasum": ""
             },
             "require": {
-                "typo3/cms-core": "14.3.12",
-                "typo3/cms-extbase": "14.3.12",
-                "typo3/cms-frontend": "14.3.12"
+                "typo3/cms-core": "14.3.14",
+                "typo3/cms-extbase": "14.3.14",
+                "typo3/cms-frontend": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -13528,25 +13562,25 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T11:00:02+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:32:32+00:00"
         },
         {
             "name": "typo3/cms-tstemplate",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/tstemplate.git",
-                "reference": "a6fd50eee8f45de70e0d771f3430b13ca0567f3b"
+                "reference": "e0f7e87af0484eb5742bbfd4104c0013395845fa"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/tstemplate/zipball/a6fd50eee8f45de70e0d771f3430b13ca0567f3b",
-                "reference": "a6fd50eee8f45de70e0d771f3430b13ca0567f3b",
+                "url": "https://api.github.com/repos/TYPO3-CMS/tstemplate/zipball/e0f7e87af0484eb5742bbfd4104c0013395845fa",
+                "reference": "e0f7e87af0484eb5742bbfd4104c0013395845fa",
                 "shasum": ""
             },
             "require": {
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -13596,26 +13630,26 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T11:00:27+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:33:00+00:00"
         },
         {
             "name": "typo3/cms-webhooks",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/webhooks.git",
-                "reference": "42f4143cbb1b31de7387375fe073d7fb13939d93"
+                "reference": "092eb1c54170acc013d96ffdf544405164cf98c7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/webhooks/zipball/42f4143cbb1b31de7387375fe073d7fb13939d93",
-                "reference": "42f4143cbb1b31de7387375fe073d7fb13939d93",
+                "url": "https://api.github.com/repos/TYPO3-CMS/webhooks/zipball/092eb1c54170acc013d96ffdf544405164cf98c7",
+                "reference": "092eb1c54170acc013d96ffdf544405164cf98c7",
                 "shasum": ""
             },
             "require": {
                 "symfony/uid": "^7.4.8",
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -13665,25 +13699,25 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T11:00:40+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:33:15+00:00"
         },
         {
             "name": "typo3/cms-workspaces",
-            "version": "v14.3.12",
+            "version": "v14.3.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3-CMS/workspaces.git",
-                "reference": "efa7ab161817c103e442e9160f31e51b0b7b7427"
+                "reference": "5ab28628eaaf7ad9e2b3b88de88048574f722a72"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3-CMS/workspaces/zipball/efa7ab161817c103e442e9160f31e51b0b7b7427",
-                "reference": "efa7ab161817c103e442e9160f31e51b0b7b7427",
+                "url": "https://api.github.com/repos/TYPO3-CMS/workspaces/zipball/5ab28628eaaf7ad9e2b3b88de88048574f722a72",
+                "reference": "5ab28628eaaf7ad9e2b3b88de88048574f722a72",
                 "shasum": ""
             },
             "require": {
-                "typo3/cms-core": "14.3.12"
+                "typo3/cms-core": "14.3.14"
             },
             "conflict": {
                 "typo3/cms": "*"
@@ -13733,8 +13767,8 @@
                     "type": "membership"
                 }
             ],
-            "time": "2026-11-17T10:54:13+00:00",
-            "published-time": "2026-11-17T11:00:56+00:00"
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:33:22+00:00"
         },
         {
             "name": "typo3/html-sanitizer",
@@ -13944,7 +13978,7 @@
         },
         {
             "name": "web-auth/webauthn-lib",
-            "version": "5.3.18",
+            "version": "5.3.19",
             "source": {
                 "type": "git",
                 "url": "https://github.com/web-auth/webauthn-lib.git",
@@ -14014,7 +14048,7 @@
                 "webauthn"
             ],
             "support": {
-                "source": "https://github.com/web-auth/webauthn-lib/tree/5.3.18"
+                "source": "https://github.com/web-auth/webauthn-lib/tree/5.3.19"
             },
             "funding": [
                 {
@@ -14027,20 +14061,20 @@
                 }
             ],
             "time": "2026-12-04T09:04:46+00:00",
-            "published-time": "2026-12-04T10:22:48+00:00"
+            "published-time": "2026-12-12T08:56:32+00:00"
         },
         {
             "name": "webmozart/assert",
-            "version": "2.5.1",
+            "version": "2.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/webmozarts/assert.git",
-                "reference": "e578132c01bd0c64108386ab20d8217cd175ddec"
+                "reference": "b0d359fa709f74e89a1bd1e83c502aed6209f4eb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/webmozarts/assert/zipball/e578132c01bd0c64108386ab20d8217cd175ddec",
-                "reference": "e578132c01bd0c64108386ab20d8217cd175ddec",
+                "url": "https://api.github.com/repos/webmozarts/assert/zipball/b0d359fa709f74e89a1bd1e83c502aed6209f4eb",
+                "reference": "b0d359fa709f74e89a1bd1e83c502aed6209f4eb",
                 "shasum": ""
             },
             "require": {
@@ -14091,10 +14125,10 @@
             ],
             "support": {
                 "issues": "https://github.com/webmozarts/assert/issues",
-                "source": "https://github.com/webmozarts/assert/tree/2.5.1"
+                "source": "https://github.com/webmozarts/assert/tree/2.6.0"
             },
-            "time": "2026-11-15T13:41:13+00:00",
-            "published-time": "2026-11-15T13:41:42+00:00"
+            "time": "2026-12-09T11:00:09+00:00",
+            "published-time": "2026-12-09T11:00:28+00:00"
         }
     ],
     "packages-dev": [],

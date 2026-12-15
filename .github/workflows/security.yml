@@ -28,7 +28,7 @@ jobs:
       security-events: write
     # The reusable's own Composer-audit job runs `composer install` on a hosted
     # runner with only the default GitHub token; it has no input/secret to pass
-    # COMPOSER_AUTH, so it cannot authenticate to the private git.netresearch.de
+    # COMPOSER_AUTH, so it cannot authenticate to the private git.lufox.de
     # source that provides netresearch/nr-ai-search (an internal-only extension,
     # never on Packagist). Its audit therefore stays skipped here; the dedicated
     # composer-audit job below runs the audit with the same COMPOSER_AUTH the

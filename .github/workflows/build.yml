@@ -44,7 +44,7 @@ jobs:
       # gitlab-token, not http-basic: GITLAB_COMPOSER_TOKEN is a project access
       # token, and GitLab's API only accepts those via the PRIVATE-TOKEN header
       # (basic auth answers 404) — gitlab-token makes Composer send exactly that.
-      COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.GITHUB_TOKEN }}"}, "gitlab-token": {"git.netresearch.de": "${{ secrets.GITLAB_COMPOSER_TOKEN }}"}}'
+      COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.GITHUB_TOKEN }}"}, "gitlab-token": {"git.lufox.de": "${{ secrets.GITLAB_COMPOSER_TOKEN }}"}}'
 
   # GitHub-issued SBOM attestation on top of the Cosign one, verifiable with
   # `gh attestation verify oci://<image>@<digest> --owner lufox-digital`. Separate
@@ -105,7 +105,7 @@ jobs:
   # local daemon under the tag compose.yml names.
   #
   # Forks are excluded: the build needs COMPOSER_AUTH for the private
-  # git.netresearch.de VCS repository, and secrets are not exposed to them.
+  # git.lufox.de VCS repository, and secrets are not exposed to them.
   validate:
     runs-on: ubuntu-latest
     needs: build
@@ -145,7 +145,7 @@ jobs:
       - name: Build the image under test
         if: github.event_name == 'pull_request'
         env:
-          COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.GITHUB_TOKEN }}"}, "gitlab-token": {"git.netresearch.de": "${{ secrets.GITLAB_COMPOSER_TOKEN }}"}}'
+          COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.GITHUB_TOKEN }}"}, "gitlab-token": {"git.lufox.de": "${{ secrets.GITLAB_COMPOSER_TOKEN }}"}}'
         run: |
           # Pre-flight, because this step failed once with "Invalid credentials"
           # against git.netresearch.de while the `build` job resolved the very
@@ -867,6 +867,37 @@ jobs:
           [ "$audiences" = 3 ] || { echo "::error::expected 3 active audience prompt snippets, got $audiences"; exit 1; }
           [ "$tones" = 2 ] || { echo "::error::expected 2 active tone_of_voice prompt snippets, got $tones"; exit 1; }
           [ "$crawler" = 1 ] || { echo "::error::the aicrawler context 7120 is missing or not usable"; exit 1; }
+
+      # nr-passkeys-fe refuses a password login when it cannot resolve the passkey
+      # policy of the user, and only logs the reason. A group with a value the
+      # extension does not know is enough, so ask the service for every user.
+      # No apostrophes in the PHP below: it is a single-quoted shell argument.
+      - name: Verify the passkey policy resolves for every frontend user
+        run: |
+          docker compose exec -T -u www-data web php -r '
+          foreach (["TYPO3_PATH_APP" => "/var/www", "TYPO3_PATH_ROOT" => "/var/www/public"] as $v => $p) {
+              putenv("$v=$p"); $_ENV[$v] = $_SERVER[$v] = $p;
+          }
+          $cl = require "/var/www/vendor/autoload.php";
+          \TYPO3\CMS\Core\Core\SystemEnvironmentBuilder::run(1, \TYPO3\CMS\Core\Core\SystemEnvironmentBuilder::REQUESTTYPE_CLI);
+          $container = \TYPO3\CMS\Core\Core\Bootstrap::init($cl, false);
+          $policy = $container->get(\Netresearch\NrPasskeysFe\Service\FrontendEnforcementService::class);
+          $sites = $container->get(\TYPO3\CMS\Core\Site\SiteFinder::class);
+          $users = $container->get(\TYPO3\CMS\Core\Database\ConnectionPool::class)->getConnectionForTable("fe_users")
+              ->select(["uid", "pid", "username"], "fe_users", ["deleted" => 0, "disable" => 0])->fetchAllAssociative();
+          $bad = $users === [] ? ["the seed has no active frontend user, so this check proves nothing"] : [];
+          foreach ($users as $user) {
+              try {
+                  $site = $sites->getSiteByPageId((int)$user["pid"]);
+                  $level = $policy->getStatus((int)$user["uid"], $site->getIdentifier(), $site)->effectiveLevel;
+                  echo $user["username"] . " on site " . $site->getIdentifier() . ": " . $level . "\n";
+              } catch (\Throwable $e) {
+                  $bad[] = "frontend user " . $user["username"] . " cannot log in with a password: " . $e->getMessage();
+              }
+          }
+          foreach ($bad as $m) { echo "::error::" . $m . "\n"; }
+          exit($bad === [] ? 0 : 1);
+          '
 
       # The RTE preset is assembled from three imports, and the YAML merge
       # REPLACES a string with a list (and a list with a string) instead of
