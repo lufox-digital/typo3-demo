@@ -64,8 +64,10 @@ class CheckDumpTest(unittest.TestCase):
         for name in sorted(check.CLEARED_COLUMNS):
             owner, column = name.split(".")
             with self.subTest(name):
-                rows = r"(1,'a\'),(\n,','hidden'),(2,NULL,''),(3,'','hidden')"
-                findings = self.findings(table(owner, rows, f"uid note {column}") + END)
+                # The other cleared column of the table stays empty.
+                other = next(n for n in check.CLEARED_COLUMNS if n != name and n.startswith(f"{owner}.")).split(".")[1]
+                rows = r"(1,'a\'),(\n,','hidden',NULL),(2,NULL,'',''),(3,'',NULL,NULL),(4,'','hidden','')"
+                findings = self.findings(table(owner, rows, f"uid note {column} {other}") + END)
                 self.assertEqual(1, len(findings))
                 self.assertIn(f"column {name} has a value, but must be empty in the seed (2x)", findings[0])
                 self.assertNotIn("hidden", findings[0])
@@ -73,33 +75,44 @@ class CheckDumpTest(unittest.TestCase):
     def test_an_empty_cleared_column_passes(self) -> None:
         for value in ("''", "NULL"):
             with self.subTest(value):
-                rows = f"(1,'hash',{value}),\n(2,'x\\'),(y',{value})"
-                self.assertEqual([], self.findings(table("be_users", rows, "uid password password_reset_token") + END))
+                rows = f"(1,'hash',{value},{value}),\n(2,'x\\'),(y',{value},{value})"
+                self.assertEqual([], self.findings(table("be_users", rows, "uid password mfa password_reset_token") + END))
 
     def test_a_chat_upload_is_reported(self) -> None:
-        rows = "(1,'/user_upload/a.png'),\n(2,'/ai-chat/4/hidden.png')"
-        findings = self.findings(table("sys_file", rows, "uid identifier") + END)
+        rows = "(1,1,'/user_upload/a.png'),\n(2,1,'/ai-chat/4/hidden.png')"
+        findings = self.findings(table("sys_file", rows, "uid storage identifier") + END)
         self.assertEqual(1, len(findings))
         self.assertIn("table sys_file has a file below /ai-chat/ (1x)", findings[0])
 
-    def test_other_files_pass(self) -> None:
-        rows = "(1,'/user_upload/ai-chat/a.png'),\n(2,'/ai-chat.png')"
-        self.assertEqual([], self.findings(table("sys_file", rows, "uid identifier") + END))
+    def test_a_file_of_an_a2a_client_is_reported(self) -> None:
+        files = table("sys_file", "(1,1,'/a.png'),\n(2,7,'/hidden.pdf'),\n(3,8,'/hidden.txt')", "uid storage identifier")
+        storages = table("sys_file_storage", "(1,'fileadmin'),\n(7,'A2A inbox'),\n(8,'A2A inbox')", "uid name")
+        # mariadb-dump writes sys_file first; the order must not matter.
+        for sql in (files + storages, storages + files):
+            with self.subTest(sql[:30]):
+                findings = self.findings(sql + END)
+                self.assertEqual(1, len(findings))
+                self.assertIn("table sys_file has a file in the storage A2A inbox (2x)", findings[0])
+
+    def test_other_files_and_an_empty_inbox_pass(self) -> None:
+        rows = "(1,1,'/user_upload/ai-chat/a.png'),\n(2,1,'/ai-chat.png')"
+        storages = table("sys_file_storage", "(1,'fileadmin'),\n(7,'A2A inbox')", "uid name")
+        self.assertEqual([], self.findings(table("sys_file", rows, "uid storage identifier") + storages + END))
 
     def test_rows_that_cannot_be_read_are_reported(self) -> None:
-        sql = table("be_users", "(1,'')", "uid password_reset_token")
+        sql = table("sys_file_storage", "(1,'')", "uid name")
         for name, broken in {
             "too many values": sql.replace("(1,'')", "(1,'','')"),
             "open quote": sql.replace("(1,'')", "(1,'')',')"),
             "text between rows": sql.replace("(1,'')", "(1,''),\n-- (2,'')\n(3,'')"),
-            "column list": sql.replace(" VALUES\n", " (`password_reset_token`, `uid`) VALUES\n"),
+            "column list": sql.replace(" VALUES\n", " (`name`, `uid`) VALUES\n"),
         }.items():
             with self.subTest(name):
                 self.assertNotEqual(sql, broken)
                 self.assertIn("rows that this check cannot read", "".join(self.findings(broken + END)))
 
     def test_a_missing_column_is_reported(self) -> None:
-        self.assertIn("no column identifier", self.findings(table("sys_file", "(1)") + END)[0])
+        self.assertIn("no column name", self.findings(table("sys_file_storage", "(1)") + END)[0])
 
     def test_a_table_name_inside_content_passes(self) -> None:
         self.assertEqual([], self.findings(table("pages", "(1,'x\\nINSERT INTO `sys_log` VALUES (1)')") + END))
@@ -129,9 +142,12 @@ class CheckExportScriptTest(unittest.TestCase):
 
     def test_a_column_or_folder_dropped_from_the_script_is_reported(self) -> None:
         for entry, message in (
-            ("'be_users.password_reset_token', ", "be_users.password_reset_token is missing from CLEARED_COLUMNS"),
+            ("'be_users.password_reset_token',", "be_users.password_reset_token is missing from CLEARED_COLUMNS"),
             ("'fe_users.felogin_forgotHash'", "fe_users.felogin_forgotHash is missing from CLEARED_COLUMNS"),
+            ("'be_users.mfa', ", "be_users.mfa is missing from CLEARED_COLUMNS"),
+            ("'fe_users.mfa'", "fe_users.mfa is missing from CLEARED_COLUMNS"),
             ('CHAT_FOLDER="/ai-chat/"', "CHAT_FOLDER is not /ai-chat/"),
+            ('INBOX_STORAGE="A2A inbox"', "INBOX_STORAGE is not A2A inbox"),
         ):
             with self.subTest(entry):
                 self.assertEqual(1, self.script.count(entry))

@@ -914,8 +914,9 @@ seed only inserts missing records. They are part of a fresh install only after
 they went back into the repository:
 
 1. Run the **Export DB Seed** workflow. It dumps the whole instance, both
-   sites, without API keys, vault secrets, recovery codes, password reset
-   tokens, AI chats and their uploads, visitor input, logs, sessions and caches.
+   sites, without API keys, vault secrets, recovery codes, second factors,
+   password reset tokens, webhooks, AI chats, uploads from chats and A2A
+   clients, visitor input, logs, sessions and caches.
 2. Download the artifact within three days and decrypt it with
    `DIAG_PASSPHRASE` (command at the top of
    `.github/workflows/export-seed.yml`).

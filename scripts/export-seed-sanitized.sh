@@ -2,9 +2,10 @@
 # Sanitized DB seed export for the PUBLIC repository.
 #
 # Copies the live database into a scratch schema, strips everything that
-# must not be published (API keys, vault secrets, recovery codes, password reset
-# tokens, chats with their uploads, visitor input, logs, sessions, caches,
-# telemetry), and writes the gzipped dump to /tmp/typo3-demo-seed.sql.gz.
+# must not be published (API keys, vault secrets, recovery codes, second factors,
+# password reset tokens, webhooks, chats, uploads from chats and A2A clients,
+# visitor input, logs, sessions, caches, telemetry), and writes the gzipped dump
+# to /tmp/typo3-demo-seed.sql.gz.
 # Passkey credentials (public-key material only) are intentionally kept so
 # a re-seeded instance retains passkey login.
 #
@@ -46,6 +47,7 @@ EXCLUDED_TABLES="SELECT table_name FROM information_schema.tables
           OR table_name IN (
             'sys_log', 'sys_history', 'sys_lockedrecords',
             'sys_messenger_messages', 'sys_http_report',
+            'sys_webhook', 'sys_reaction',
             'index_stat_word',
             'tx_nrvault_secret', 'tx_nrvault_secret_begroups_mm',
             'tx_nrvault_secret_writegroups_mm', 'tx_nrvault_audit_log',
@@ -87,20 +89,28 @@ TABLES=$(echo "$EXCLUDED_TABLES" | sql -N "$SCRATCH")
 for t in $TABLES; do echo "TRUNCATE TABLE \`$t\`;"; done | sql "$SCRATCH"
 
 # Secrets in single columns of tables that are published: the hash of an open
-# password reset link. A column that an installation lacks is skipped.
+# password reset link, and the second factors of an account with the TOTP secret.
+# A column that an installation lacks is skipped. A set value is replaced by the
+# default of the column, which is NULL for the blob mfa.
 CLEARED_COLUMNS="SELECT CONCAT(table_name, '.', column_name) FROM information_schema.columns
       WHERE table_schema='$SCRATCH'
         AND CONCAT(table_name, '.', column_name) IN (
-            'be_users.password_reset_token', 'fe_users.felogin_forgotHash');"
+            'be_users.mfa', 'be_users.password_reset_token',
+            'fe_users.felogin_forgotHash', 'fe_users.mfa');"
 CLEARED=$(echo "$CLEARED_COLUMNS" | sql -N "$SCRATCH")
-for c in $CLEARED; do echo "UPDATE ${c%.*} SET ${c#*.} = '';"; done | sql "$SCRATCH"
+for c in $CLEARED; do echo "UPDATE ${c%.*} SET ${c#*.} = DEFAULT WHERE ${c#*.} <> '';"; done | sql "$SCRATCH"
 
-# Files that users attached to an AI Chat message (attachmentFolder of
-# nr_mcp_agent, by default ai-chat). The file itself is not in the repository,
-# but its record would publish the name. The rows that point to the file go
-# first, while the subqueries still find it.
+# Files that came in through an upload: attachments of AI Chat messages
+# (attachmentFolder of nr_mcp_agent, by default ai-chat) and files that A2A
+# clients sent into the storage that docker/web/entrypoint.sh creates. The file
+# itself is not in the repository, but its record would publish the name. The
+# rows that point to the file go first, while the subqueries still find it. The
+# storage and its file mount stay: the entrypoint creates only what is missing.
 CHAT_FOLDER="/ai-chat/"
-FILES="SELECT uid FROM sys_file WHERE identifier LIKE '$CHAT_FOLDER%'"
+INBOX_STORAGE="A2A inbox"
+UPLOADED="(identifier LIKE '$CHAT_FOLDER%'
+           OR storage IN (SELECT uid FROM sys_file_storage WHERE name = '$INBOX_STORAGE'))"
+FILES="SELECT uid FROM sys_file WHERE $UPLOADED"
 METADATA="SELECT uid FROM sys_file_metadata WHERE file IN ($FILES)"
 REFERENCES="SELECT uid FROM sys_file_reference WHERE uid_local IN ($FILES)"
 echo "DELETE FROM sys_refindex
@@ -113,7 +123,7 @@ echo "DELETE FROM sys_refindex
       DELETE FROM sys_file_reference WHERE uid_local IN ($FILES);
       DELETE FROM sys_file_metadata WHERE file IN ($FILES);
       DELETE FROM sys_file_processedfile WHERE original IN ($FILES);
-      DELETE FROM sys_file WHERE identifier LIKE '$CHAT_FOLDER%';" | sql "$SCRATCH"
+      DELETE FROM sys_file WHERE $UPLOADED;" | sql "$SCRATCH"
 
 # Workspace records: never publish them.
 #
@@ -152,14 +162,14 @@ echo "Verifying sanitization..."
 KEYS=$(echo "SELECT COALESCE(MAX(LENGTH(api_key)), 0) FROM tx_nrllm_provider;" | sql -N "$SCRATCH")
 SECRETS=$(echo "SELECT COUNT(*) FROM tx_nrvault_secret;" | sql -N "$SCRATCH")
 LOGS=$(echo "SELECT COUNT(*) FROM sys_log;" | sql -N "$SCRATCH")
-UPLOADS=$(echo "SELECT COUNT(*) FROM sys_file WHERE identifier LIKE '$CHAT_FOLDER%';" | sql -N "$SCRATCH")
-RESETS=0
+UPLOADS=$(echo "SELECT COUNT(*) FROM sys_file WHERE $UPLOADED;" | sql -N "$SCRATCH")
+COLUMN_VALUES=0
 for c in $CLEARED; do
     n=$(echo "SELECT COUNT(*) FROM ${c%.*} WHERE ${c#*.} <> '';" | sql -N "$SCRATCH")
-    RESETS=$((RESETS + n))
+    COLUMN_VALUES=$((COLUMN_VALUES + n))
 done
-if [ "$KEYS" != "0" ] || [ "$SECRETS" != "0" ] || [ "$LOGS" != "0" ] || [ "$UPLOADS" != "0" ] || [ "$RESETS" != "0" ]; then
-    echo "ERROR: sanitization failed (api_key_len=$KEYS vault_rows=$SECRETS sys_log_rows=$LOGS chat_uploads=$UPLOADS reset_tokens=$RESETS)" >&2
+if [ "$KEYS" != "0" ] || [ "$SECRETS" != "0" ] || [ "$LOGS" != "0" ] || [ "$UPLOADS" != "0" ] || [ "$COLUMN_VALUES" != "0" ]; then
+    echo "ERROR: sanitization failed (api_key_len=$KEYS vault_rows=$SECRETS sys_log_rows=$LOGS uploads=$UPLOADS secret_columns=$COLUMN_VALUES)" >&2
     exit 1
 fi
 

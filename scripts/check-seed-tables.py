@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Fail if the database seed carries data that must not be published.
 
-The seed is public, so chats with their uploads, visitor input, logs, sessions,
-caches, vault secrets, access tokens, recovery codes and password reset tokens
-never belong in it. scripts/export-seed-sanitized.sh removes them;
-`make export-seed` and a dump taken by hand do not. This check reads the dump
-that is committed, and it keeps its own copy of the lists: an entry dropped from
-the export script is reported instead of passing unnoticed.
+The seed is public, so chats, uploads from chats and A2A clients, visitor input,
+logs, sessions, caches, vault secrets, access tokens, recovery codes, second
+factors, password reset tokens and webhooks never belong in it.
+scripts/export-seed-sanitized.sh removes them; `make export-seed` and a dump
+taken by hand do not. This check reads the dump that is committed, and it keeps
+its own copy of the lists: an entry dropped from the export script is reported
+instead of passing unnoticed.
 
 A table that the lists do not name fails the check too if it has rows and its
 name sounds like credentials, until ALLOWED_TABLES gives a reason for it.
@@ -41,6 +42,8 @@ EMPTY_TABLES = frozenset(
         "sys_lockedrecords",
         "sys_log",
         "sys_messenger_messages",
+        "sys_reaction",
+        "sys_webhook",
         "tx_aifilemetadata_token_usage",
         "tx_autotranslate_log",
         "tx_cowriter_prompt",
@@ -102,11 +105,13 @@ EMPTY_TABLES = frozenset(
     }
 )
 
-# Columns that must be empty in tables that are published.
-CLEARED_COLUMNS = frozenset({"be_users.password_reset_token", "fe_users.felogin_forgotHash"})
-# No sys_file record below this folder: it holds the attachments of AI Chat messages.
+# Columns that must be empty or NULL in tables that are published.
+CLEARED_COLUMNS = frozenset({"be_users.mfa", "be_users.password_reset_token", "fe_users.felogin_forgotHash", "fe_users.mfa"})
+# No sys_file record below this folder or in the storage of this name: they hold
+# the attachments of AI Chat messages and the files that A2A clients sent.
 CHAT_FOLDER = "/ai-chat/"
-READ_COLUMNS = CLEARED_COLUMNS | {"sys_file.identifier"}
+INBOX_STORAGE = "A2A inbox"
+READ_COLUMNS = CLEARED_COLUMNS | {"sys_file.identifier", "sys_file.storage", "sys_file_storage.name", "sys_file_storage.uid"}
 
 # Any other table with one of these words in its name may have rows only if it
 # is listed here with the reason.
@@ -138,27 +143,33 @@ def table_finding(table: str) -> str | None:
     return None
 
 
-def value_findings(table: str, columns: list[str], line: bytes) -> list[str]:
-    """Return one message per forbidden value in a line of an INSERT, without the value."""
+def read_rows(table: str, columns: list[str], line: bytes) -> list[dict[str, bytes]]:
+    """Return the values of READ_COLUMNS for each row in a line of an INSERT."""
     rows = [VALUE.findall(row) for row in ROW.findall(line)]
     # Text beside the rows other than the plain start of the statement means
     # that a row was not understood. That must not pass as clean.
     rest = ROW.sub(b"", line).strip()
     if (rest and not PLAIN_INSERT.fullmatch(rest)) or any(len(row) != len(columns) for row in rows):
-        return [f"table {table} has rows that this check cannot read"]
-    findings = []
-    for name in READ_COLUMNS:
-        owner, column = name.split(".")
-        if owner != table:
-            continue
+        raise ValueError(f"table {table} has rows that this check cannot read")
+    wanted = sorted(name.split(".")[1] for name in READ_COLUMNS if name.split(".")[0] == table)
+    for column in wanted:
         if column not in columns:
-            return [f"table {table} has rows, but no column {column}"]
-        values = [row[columns.index(column)] for row in rows]
-        if name in CLEARED_COLUMNS:
-            findings += [f"column {name} has a value, but must be empty in the seed" for v in values if v not in (b"''", b"NULL")]
-        else:
-            findings += [f"table {table} has a file below {CHAT_FOLDER}" for v in values if v.startswith(b"'" + CHAT_FOLDER.encode())]
-    return findings
+            raise ValueError(f"table {table} has rows, but no column {column}")
+    return [{column: row[columns.index(column)] for column in wanted} for row in rows]
+
+
+def value_findings(rows: dict[str, list[dict[str, bytes]]]) -> list[str]:
+    """Return one message per kind of forbidden value, with the number of rows but without the value."""
+    found: Counter[str] = Counter()
+    for name in CLEARED_COLUMNS:
+        table, column = name.split(".")
+        set_rows = [row for row in rows.get(table, []) if row[column] not in (b"''", b"NULL")]
+        found[f"column {name} has a value, but must be empty in the seed"] += len(set_rows)
+    inbox = {row["uid"] for row in rows.get("sys_file_storage", []) if row["name"] == f"'{INBOX_STORAGE}'".encode()}
+    for row in rows.get("sys_file", []):
+        found[f"table sys_file has a file below {CHAT_FOLDER}"] += row["identifier"].startswith(f"'{CHAT_FOLDER}".encode())
+        found[f"table sys_file has a file in the storage {INBOX_STORAGE}"] += row["storage"] in inbox
+    return [f"{finding} ({count}x)" for finding, count in sorted(found.items()) if count]
 
 
 def check_dump(path: Path) -> list[str]:
@@ -169,8 +180,8 @@ def check_dump(path: Path) -> list[str]:
     table = ""
     reading = False
     columns: dict[str, list[str]] = {}
-    values: Counter[str] = Counter()
-    read = {name.split(".")[0] for name in READ_COLUMNS}
+    rows: dict[str, list[dict[str, bytes]]] = {name.split(".")[0]: [] for name in READ_COLUMNS}
+    unreadable: set[str] = set()
     try:
         with gzip.open(path, "rb") as dump:
             for line in dump:
@@ -183,11 +194,14 @@ def check_dump(path: Path) -> list[str]:
                 elif match := INSERT.match(line):
                     table = match.group(1).decode()
                     filled.add(table)
-                    reading = table in read
+                    reading = table in rows
                 elif line.startswith(b"-- Dump completed"):
                     complete = True
                 if reading:
-                    values.update(value_findings(table, columns.get(table, []), line))
+                    try:
+                        rows[table] += read_rows(table, columns.get(table, []), line)
+                    except ValueError as error:
+                        unreadable.add(str(error))
                     reading = not line.rstrip().endswith(b";")
     except (OSError, EOFError, zlib.error) as error:
         return [f"{path}: not readable as a gzipped dump: {error}"]
@@ -197,7 +211,7 @@ def check_dump(path: Path) -> list[str]:
         return [f"{path}: no complete dump ({tables} tables, {len(filled)} with rows, end marker: {complete})"]
     print(f"{path}: {tables} tables, {len(filled)} with rows")
     findings = [finding for name in sorted(filled) if (finding := table_finding(name))]
-    findings += [f"{finding} ({count}x)" for finding, count in sorted(values.items())]
+    findings += sorted(unreadable) + value_findings(rows)
     return [f"{path}: {finding}" for finding in findings]
 
 
@@ -214,8 +228,9 @@ def check_export_script(text: str) -> list[str]:
     cleared = re.search(r'^CLEARED_COLUMNS="(.*?)"$', text, re.DOTALL | re.MULTILINE)
     columns = set(re.findall(r"'(\w+\.\w+)'", cleared.group(1) if cleared else ""))
     findings += [f"export script: {name} is missing from CLEARED_COLUMNS" for name in sorted(CLEARED_COLUMNS - columns)]
-    if f'\nCHAT_FOLDER="{CHAT_FOLDER}"\n' not in text:
-        findings.append(f"export script: CHAT_FOLDER is not {CHAT_FOLDER}")
+    for variable, value in (("CHAT_FOLDER", CHAT_FOLDER), ("INBOX_STORAGE", INBOX_STORAGE)):
+        if f'\n{variable}="{value}"\n' not in text:
+            findings.append(f"export script: {variable} is not {value}")
     unknown = (script - own) | (columns - CLEARED_COLUMNS)
     return findings + [f"export script: {name} is missing from scripts/check-seed-tables.py" for name in sorted(unknown)]
 

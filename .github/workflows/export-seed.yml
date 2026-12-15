@@ -1,9 +1,9 @@
 name: Export DB Seed
 
 # Runs scripts/export-seed-sanitized.sh on the demo host (API keys, vault
-# secrets, recovery codes, password reset tokens, chats with their uploads,
-# visitor input, logs, sessions and caches stripped), fetches the dump and
-# uploads it as an artifact, encrypted with DIAG_PASSPHRASE — the
+# secrets, recovery codes, second factors, password reset tokens, webhooks,
+# chats, uploads from chats and A2A clients, visitor input, logs, sessions and
+# caches stripped), fetches the dump and uploads it as an artifact, encrypted with DIAG_PASSPHRASE — the
 # repo is public and the dump is only published after local review via a pull
 # request.
 # Decrypt locally:
