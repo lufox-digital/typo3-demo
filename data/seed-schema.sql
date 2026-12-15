@@ -7,6 +7,9 @@
 ALTER TABLE fe_users ADD COLUMN IF NOT EXISTS passkey_grace_period_start int(11) unsigned NOT NULL DEFAULT 0;
 ALTER TABLE fe_users ADD COLUMN IF NOT EXISTS passkey_nudge_until int(11) unsigned NOT NULL DEFAULT 0;
 ALTER TABLE fe_groups ADD COLUMN IF NOT EXISTS passkey_enforcement varchar(20) NOT NULL DEFAULT 'off';
+-- nr-passkeys-fe 3 refuses the password login of a user whose group holds a
+-- value it does not know, and the empty string from older versions is one.
+UPDATE fe_groups SET passkey_enforcement = 'off' WHERE passkey_enforcement = '';
 
 -- nr_passkeys_fe: credential storage (varbinary + blob columns)
 CREATE TABLE IF NOT EXISTS tx_nrpasskeysfe_credential (
