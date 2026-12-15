@@ -31,7 +31,7 @@ flowchart LR
   n5 -->|"uses"| c
   n6 -->|"uses"| c
   n7 -->|"uses"| c
-  classDef focus fill:#2F99A4,stroke:#15585E,color:#ffffff
+  classDef focus fill:#2563EB,stroke:#15171C,color:#ffffff
   class c focus
 ```
 
