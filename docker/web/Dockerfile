@@ -139,6 +139,18 @@ RUN { \
     echo 'session.use_strict_mode=1'; \
     echo 'session.upload_progress.enabled=0'; \
 } > /usr/local/etc/php/conf.d/typo3.ini
+# composer.lock is resolved for config.platform.php, and the builder stage
+# installs with --ignore-platform-reqs, so Composer does not notice when the
+# base image moves to another PHP minor version. This stops the build instead.
+RUN --mount=type=bind,from=composer-builder,source=/app/composer.json,target=/tmp/composer.json \
+    php -r '$pin = json_decode(file_get_contents("/tmp/composer.json"), true)["config"]["platform"]["php"] ?? ""; \
+        $want = implode(".", array_slice(explode(".", $pin), 0, 2)); \
+        $have = PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION; \
+        if ($want !== $have) { \
+            fwrite(STDERR, "The base image has PHP $have, composer.json pins config.platform.php to \"$pin\".\n" \
+                . "Change the pin and run composer update, or keep the base image on PHP $want.\n"); \
+            exit(1); \
+        }'
 WORKDIR /var/www
 # COPY ordered: rarely-changed infra first, frequently-changed app code last
 COPY docker/web/nginx.conf /etc/nginx/nginx.conf
