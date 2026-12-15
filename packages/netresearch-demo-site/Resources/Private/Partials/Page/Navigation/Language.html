@@ -19,6 +19,9 @@
     f: namespace, which needs no declaration, and upstream's wrapper made SonarCloud
     read the partial as a standalone page and report a missing doctype, lang and
     title (three Web:* rules, seen on PR #145).
+
+    The header shows the two-letter code, as www.lufox.de does. The language name
+    stays in the link for screen readers.
 </f:comment>
 <f:if condition="{languagenavigation}">
     <ul id="language_menu" class="language-menu">
@@ -33,7 +36,8 @@
                             attribute would only make a screen reader announce the link twice.
                         </f:comment>
                         <a href="{item.link}" hreflang="{item.hreflang}" aria-current="{f:if(condition: item.active, then: 'true', else: 'false')}">
-                            <span>{item.navigationTitle}</span>
+                            <span aria-hidden="true">{item.hreflang -> f:format.crop(maxCharacters: 2, append: '', respectWordBoundaries: false) -> f:format.case(mode: 'upper')}</span>
+                            <span class="visually-hidden" lang="{item.hreflang}">{item.navigationTitle}</span>
                         </a>
                     </f:then>
                     <f:else>

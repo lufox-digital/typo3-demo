@@ -8,65 +8,39 @@
 
 <f:section name="Main">
 
-<div class="card-body p-4">
-    <h5 class="card-title fw-bold mb-2" style="color: #2F99A4;">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#2F99A4" class="me-1" viewBox="0 0 16 16"><path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C6.845 1.133 5.658 1 5.338 1.59zM8 0c.69 0 1.843.265 2.928.56 1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56C6.157.265 7.31 0 8 0"/></svg>
-        {f:if(condition: data.info_heading, then: data.info_heading, else: 'What are Passkeys?')}
-    </h5>
+<div class="lx-login-body">
+    <h2 class="h4">{f:if(condition: data.info_heading, then: data.info_heading, else: 'What are Passkeys?')}</h2>
 
-    <p class="text-muted mb-3" style="font-size: 0.88rem; line-height: 1.6;">
-        {f:if(condition: data.info_text, then: data.info_text, else: 'Passkeys replace passwords with biometric authentication — fingerprint, face recognition, or security keys. Phishing-resistant, faster, and more secure than passwords.')}
-    </p>
+    <p>{f:if(condition: data.info_text, then: data.info_text, else: 'Passkeys replace passwords with biometric authentication — fingerprint, face recognition, or security keys. Phishing-resistant, faster, and more secure than passwords.')}</p>
 
-    <h6 class="text-uppercase fw-bold mb-2" style="font-size: 0.7rem; letter-spacing: 0.1em; color: #2F99A4;">Try it yourself</h6>
+    <h3 class="h5">Try it yourself</h3>
 
-    <ol class="list-unstyled mb-3">
-        <li class="d-flex align-items-start gap-2 mb-2">
-            <span class="badge rounded-circle text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width: 22px; height: 22px; font-size: 0.68rem; background: #2F99A4;">1</span>
-            <span style="font-size: 0.84rem;">Log in with <code class="px-1" style="background: rgba(47,153,164,0.08); color: #1d6069; border-radius: 3px;">demo</code> / <code class="px-1" style="background: rgba(47,153,164,0.08); color: #1d6069; border-radius: 3px;">demo</code> using the form on the right</span>
-        </li>
-        <li class="d-flex align-items-start gap-2 mb-2">
-            <span class="badge rounded-circle text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width: 22px; height: 22px; font-size: 0.68rem; background: #2F99A4;">2</span>
-            <span style="font-size: 0.84rem;">Register a passkey in the management panel</span>
-        </li>
-        <li class="d-flex align-items-start gap-2 mb-2">
-            <span class="badge rounded-circle text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width: 22px; height: 22px; font-size: 0.68rem; background: #2F99A4;">3</span>
-            <span style="font-size: 0.84rem;">Log out and return to this page</span>
-        </li>
-        <li class="d-flex align-items-start gap-2">
-            <span class="badge rounded-circle text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width: 22px; height: 22px; font-size: 0.68rem; background: #FF4D00;">4</span>
-            <span style="font-size: 0.84rem;">Use the <strong>Passkey</strong> tab — no password needed</span>
-        </li>
+    <ol class="lx-login-steps">
+        <li>Log in with <code>demo</code> / <code>demo</code> using the form on the right</li>
+        <li>Register a passkey in the management panel</li>
+        <li>Log out and return to this page</li>
+        <li>Use the <strong>Passkey</strong> tab — no password needed</li>
     </ol>
 
-    <div class="d-flex gap-1 flex-wrap pt-2" style="border-top: 1px solid rgba(0,0,0,0.06);">
-        <span class="badge bg-light text-muted border" style="font-size: 0.68rem; font-weight: 500;">WebAuthn / FIDO2</span>
-        <span class="badge bg-light text-muted border" style="font-size: 0.68rem; font-weight: 500;">TouchID</span>
-        <span class="badge bg-light text-muted border" style="font-size: 0.68rem; font-weight: 500;">FaceID</span>
-        <span class="badge border" style="font-size: 0.68rem; font-weight: 500; color: #FF4D00; border-color: rgba(255,77,0,0.3) !important;">YubiKey</span>
-        <span class="badge bg-light text-muted border" style="font-size: 0.68rem; font-weight: 500;">Windows Hello</span>
-    </div>
+    <ul class="lx-tags">
+        <li>WebAuthn / FIDO2</li>
+        <li>TouchID</li>
+        <li>FaceID</li>
+        <li>YubiKey</li>
+        <li>Windows Hello</li>
+    </ul>
 </div>
 
 <f:if condition="{TSFE.fe_user.user.uid}">
     <f:then>
-        <div class="card-footer bg-light border-top d-flex align-items-center gap-2 py-2 px-4">
-            <div class="flex-grow-1">
-                <strong style="font-size: 0.85rem;">You're logged in — now try passkeys</strong>
-                <small class="text-muted d-block" style="font-size: 0.78rem;">Register a passkey below, then log out and use the <strong>Passkey</strong> tab to sign back in.</small>
-            </div>
+        <div class="lx-login-footer">
+            <p class="mb-0"><strong>You're logged in — now try passkeys.</strong> Register a passkey below, then log out and use the <strong>Passkey</strong> tab to sign back in.</p>
         </div>
     </f:then>
     <f:else>
-        <div class="card-footer bg-light border-top d-flex align-items-center justify-content-between py-2 px-4">
-            <small class="text-muted" style="font-size: 0.78rem;">
-                <strong style="color: #FF4D00;">For integrators</strong> —
-                Standard TYPO3 <strong class="text-body">felogin</strong> + <a href="/extensions/passkeys-fe/" class="text-decoration-none" style="color: #2F99A4; font-weight: 600;">nr_passkeys_fe</a>
-            </small>
-            <div class="d-flex gap-2">
-                <a href="/extensions/passkeys-fe/" class="btn btn-sm btn-outline-secondary" style="font-size: 0.68rem; padding: 0.1rem 0.5rem;">Docs</a>
-                <a href="https://github.com/netresearch/t3x-nr-passkeys-fe" class="btn btn-sm btn-outline-secondary" style="font-size: 0.68rem; padding: 0.1rem 0.5rem;">GitHub</a>
-            </div>
+        <div class="lx-login-footer">
+            <p class="mb-0"><strong>For integrators:</strong> standard TYPO3 felogin + <a href="/extensions/passkeys-fe/">nr_passkeys_fe</a></p>
+            <a href="https://github.com/lufox-digital/t3x-nr-passkeys-fe" class="btn btn-sm btn-outline-secondary">GitHub</a>
         </div>
     </f:else>
 </f:if>

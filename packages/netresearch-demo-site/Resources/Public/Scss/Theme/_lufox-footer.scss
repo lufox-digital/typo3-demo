@@ -1,0 +1,92 @@
+.bp-page-footer {
+    --lx-focus-ring: var(--lx-brand-blue-light);
+    font-size: 1rem;
+    background: var(--lx-ink);
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        color: var(--lx-surface-100);
+    }
+    a:hover {
+        color: var(--lx-brand-blue-light) !important;
+    }
+}
+
+.footer-section-content {
+    @include lx-on-dark;
+    padding: 4rem 0 2rem;
+    .section-row {
+        row-gap: 2rem;
+    }
+    .frame {
+        padding: 0;
+    }
+    .frame + .frame {
+        margin-top: 1.5rem;
+    }
+    // The company logo of the footer comes from the partial, in the variant for dark surfaces
+    .textpic-gallery:has(img[src*="logo-240px"]) {
+        display: none;
+    }
+}
+
+.lx-footer-brand {
+    display: inline-block;
+    margin-bottom: 2.5rem;
+    img {
+        display: block;
+        width: auto;
+        height: 36px;
+    }
+}
+
+.lx-footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    align-items: center;
+    padding: 1.5rem 0 2rem;
+    color: var(--frame-color);
+    border-top: 1px solid rgba(245, 243, 238, .16);
+    p {
+        margin: 0;
+    }
+    .lx-footer-legal {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1.5rem;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+        a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            color: var(--frame-link-color);
+        }
+    }
+}
+
+.lx-footer-social {
+    @include media-breakpoint-up(md) {
+        margin-left: auto;
+    }
+    .sociallinks-item {
+        width: auto;
+    }
+    .sociallinks-link {
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        color: #c5c7cc;
+    }
+    .sociallinks-link-icon {
+        opacity: 1;
+    }
+    .sociallinks-link-label {
+        @include visually-hidden();
+    }
+}

@@ -1,0 +1,98 @@
+:root {
+    --lx-surface-100: #f5f3ee;
+    --lx-surface-000: #ffffff;
+    --lx-ink: #15171c;
+    --lx-ink-muted: #3d4048;
+    --lx-ink-subtle: #5f626a;
+    --lx-brand-blue: #2563eb;
+    --lx-brand-blue-light: #60a5fa;
+    --lx-focus-ring: #2563eb;
+    --lx-header-height: 76px;
+    --lx-roll: .45s cubic-bezier(.7, 0, .2, 1);
+}
+
+// A button whose hover fill rises from below
+@mixin lx-button($background, $color, $border, $hover-background, $hover-color) {
+    --#{$prefix}btn-bg: #{$background};
+    --#{$prefix}btn-color: #{$color};
+    --#{$prefix}btn-border-color: #{$border};
+    --#{$prefix}btn-hover-bg: #{$hover-background};
+    --#{$prefix}btn-hover-color: #{$hover-color};
+    --#{$prefix}btn-hover-border-color: #{$hover-background};
+    --#{$prefix}btn-active-bg: #{$hover-background};
+    --#{$prefix}btn-active-color: #{$hover-color};
+    --#{$prefix}btn-active-border-color: #{$hover-background};
+}
+
+// Buttons, colour utilities and focus ring on ink
+@mixin lx-on-dark {
+    --lx-focus-ring: var(--lx-brand-blue-light);
+    .text-primary,
+    .text-dark,
+    .text-muted {
+        color: inherit !important;
+    }
+    .text-secondary {
+        color: var(--lx-brand-blue-light) !important;
+    }
+    .btn-primary {
+        @include lx-button(#f5f3ee, #15171c, #f5f3ee, #2563eb, #ffffff);
+    }
+    .btn-outline-primary {
+        @include lx-button(transparent, #f5f3ee, #f5f3ee, #f5f3ee, #15171c);
+    }
+    .btn-secondary {
+        @include lx-button(#2563eb, #ffffff, #2563eb, #f5f3ee, #15171c);
+    }
+    .btn-outline-secondary {
+        @include lx-button(transparent, #60a5fa, #60a5fa, #60a5fa, #15171c);
+    }
+}
+
+// The same on brand blue
+@mixin lx-on-blue {
+    --lx-focus-ring: #ffffff;
+    .text-primary,
+    .text-secondary,
+    .text-muted {
+        color: inherit !important;
+    }
+    .btn-secondary {
+        @include lx-button(#15171c, #ffffff, #15171c, #ffffff, #15171c);
+    }
+    .btn-outline-primary,
+    .btn-outline-secondary {
+        @include lx-button(transparent, #ffffff, #ffffff, #ffffff, #15171c);
+    }
+}
+
+// A white box inside a coloured frame
+@mixin lx-on-light {
+    --lx-focus-ring: var(--lx-brand-blue);
+    --frame-color: var(--lx-ink);
+    --frame-header-color: var(--lx-ink);
+    --frame-link-color: var(--lx-brand-blue);
+    --frame-link-hover-color: var(--lx-ink);
+    color: var(--lx-ink);
+    .text-primary {
+        color: var(--lx-ink) !important;
+    }
+    .text-secondary {
+        color: var(--lx-brand-blue) !important;
+    }
+    .text-muted {
+        color: var(--lx-ink-subtle) !important;
+    }
+    .btn-primary {
+        @include lx-button(#15171c, #ffffff, #15171c, #2563eb, #ffffff);
+    }
+    .btn-outline-primary {
+        @include lx-button(transparent, #15171c, #15171c, #15171c, #ffffff);
+    }
+    .btn-secondary {
+        @include lx-button(#2563eb, #ffffff, #2563eb, #15171c, #ffffff);
+    }
+    .btn-outline-secondary {
+        @include lx-button(transparent, #2563eb, #2563eb, #2563eb, #ffffff);
+    }
+}

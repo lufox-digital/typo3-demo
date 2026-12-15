@@ -1,5 +1,5 @@
 name: netresearch/demo-site
-label: Netresearch Demo Site
+label: Lufox Demo Site
 dependencies:
   - bootstrap-package/full
   - georgringer/news

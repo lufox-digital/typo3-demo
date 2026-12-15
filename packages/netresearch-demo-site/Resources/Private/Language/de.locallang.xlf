@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="de" datatype="plaintext" original="EXT:netresearch_demo_site/Resources/Private/Language/locallang.xlf" date="2026-12-15T12:00:00Z" product-name="netresearch_demo_site">
+    <header/>
+    <body>
+      <trans-unit id="header.language">
+        <source>Language</source>
+        <target>Sprache</target>
+      </trans-unit>
+      <trans-unit id="header.navigation">
+        <source>Main navigation</source>
+        <target>Hauptnavigation</target>
+      </trans-unit>
+      <trans-unit id="header.menu">
+        <source>Menu</source>
+        <target>Menü</target>
+      </trans-unit>
+      <trans-unit id="header.submenu">
+        <source>Submenu: %s</source>
+        <target>Untermenü: %s</target>
+      </trans-unit>
+      <trans-unit id="footer.legal">
+        <source>Legal</source>
+        <target>Rechtliches</target>
+      </trans-unit>
+      <trans-unit id="footer.imprint">
+        <source>Imprint</source>
+        <target>Impressum</target>
+      </trans-unit>
+      <trans-unit id="footer.privacy">
+        <source>Privacy policy</source>
+        <target>Datenschutz</target>
+      </trans-unit>
+      <trans-unit id="footer.social">
+        <source>Lufox on social media</source>
+        <target>Lufox in sozialen Netzwerken</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
