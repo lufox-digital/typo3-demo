@@ -70,7 +70,6 @@ columns:
   tx_news_domain_model_link: [cruser_id, t3ver_count, t3ver_id, t3ver_label, t3ver_move_id, t3ver_tstamp]
   tx_news_domain_model_news: [cruser_id, media, related_files, t3ver_count, t3ver_id, t3ver_label, t3ver_move_id, t3ver_tstamp]
   tx_news_domain_model_tag: [cruser_id, sorting, t3_origuid, t3ver_count, t3ver_id, t3ver_label, t3ver_move_id, t3ver_tstamp]
-  tx_nrpasskeysfe_recovery_code: [site_identifier]
   tx_scheduler_task_group: [cruser_id]
 indexes:
   sys_log: [parent]
