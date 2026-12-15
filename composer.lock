@@ -3668,16 +3668,16 @@
         },
         {
             "name": "netresearch/nr-llm",
-            "version": "v0.55.2",
+            "version": "v0.55.3",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-nr-llm.git",
-                "reference": "720ab92d724431c8b488405f246171b1f6ba0b3b"
+                "url": "https://github.com/lufox-digital/t3x-nr-llm.git",
+                "reference": "3f3ae9765940d219a9202eb33232a1661a0417fd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-nr-llm/zipball/720ab92d724431c8b488405f246171b1f6ba0b3b",
-                "reference": "720ab92d724431c8b488405f246171b1f6ba0b3b",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-llm/zipball/3f3ae9765940d219a9202eb33232a1661a0417fd",
+                "reference": "3f3ae9765940d219a9202eb33232a1661a0417fd",
                 "shasum": ""
             },
             "require": {
@@ -3730,7 +3730,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "0.55.2",
+                    "version": "0.55.3",
                     "web-dir": ".Build/Web",
                     "extension-key": "nr_llm"
                 },
@@ -3749,13 +3749,13 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch DTT GmbH",
-                    "homepage": "https://www.netresearch.de/",
+                    "name": "Lufox Digital GmbH",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "LLM Foundation - Shared AI foundation: configure LLM providers once for every AI extension, with encrypted API keys and services for chat, translation, vision and embeddings.",
-            "homepage": "https://github.com/netresearch/t3x-nr-llm",
+            "homepage": "https://github.com/lufox-digital/t3x-nr-llm",
             "keywords": [
                 "Gemini",
                 "ai",
@@ -3772,11 +3772,11 @@
                 "typo3"
             ],
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-llm/issues",
-                "source": "https://github.com/netresearch/t3x-nr-llm"
+                "issues": "https://github.com/lufox-digital/t3x-nr-llm/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-llm"
             },
-            "time": "2026-11-29T10:54:27+00:00",
-            "published-time": "2026-11-29T12:35:00+00:00"
+            "time": "2026-12-12T07:49:04+00:00",
+            "published-time": "2026-12-12T09:02:41+00:00"
         },
         {
             "name": "netresearch/nr-llm-compat",
