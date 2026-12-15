@@ -48,8 +48,8 @@ TR["de"] = {
         'Jede Antwort stützt sich auf das, was die Werkzeuge geliefert haben',
     'Question in the backend':
         'Frage im Backend',
-    '„Which pages changed today?“':
-        '„Welche Seiten haben sich heute geändert?“',
+    '„What changed today?“':
+        '„Was hat sich heute geändert?“',
     'AI Chat Agent':
         'KI-Chat-Agent',
     'built on NR LLM':
@@ -81,9 +81,9 @@ TR["de"] = {
     'its rendered text':
         'ihr gerenderter Text',
     'Chrome built-in model':
-        'In Chrome eingebautes Modell',
+        'Chrome-eigenes Modell',
     'Gemini Nano, on device':
-        'Gemini Nano, auf dem Gerät',
+        'Gemini Nano, lokal',
     'Answer in the page':
         'Antwort in der Seite',
     'Any server':
@@ -117,7 +117,7 @@ TR["de"] = {
     'enum members checked':
         'Enum-Werte kontrolliert',
     'The form fills itself in, and runs':
-        'Das Formular füllt sich selbst aus und läuft',
+        'Formular füllt sich aus und läuft',
     'seventy controls · one MultiCheckbox is one array property':
         'siebzig Felder · eine MultiCheckbox ist eine Array-Eigenschaft',
     'result':
@@ -186,8 +186,8 @@ TR["de"] = {
         'Läuft',
     'on failure':
         'bei Fehlschlag',
-    'E-mail to the configured recipients':
-        'E-Mail an die konfigurierten Empfänger',
+    'E-mail to configured recipients':
+        'E-Mail an konfigurierte Empfänger',
     'own subject and message — not just a red row in the module':
         'eigener Betreff und Text — nicht nur eine rote Zeile im Modul',
     'Skipped, and says so':
@@ -407,7 +407,7 @@ D["ai-agent"] = (
     # rendering it at import time would freeze the English wording into D.
     lambda: "\n".join([
         note(60, 60, "Every answer is grounded in what the tools returned", size=17, weight="700"),
-        box(60, 100, 250, 110, "Question in the backend", "„Which pages changed today?“"),
+        box(60, 100, 250, 110, "Question in the backend", "„What changed today?“"),
         arrow(320, 155, 400, 155),
         primary(410, 100, 220, 110, "AI Chat Agent", "built on NR LLM"),
         arrow(640, 155, 720, 155, "calls"),
@@ -546,7 +546,7 @@ D["nr-scheduler"] = (
         arrow(650, 220, 720, 385, "no", above=False),
         box(730, 90, 420, 85, "Runs", "", stroke=PRIMARY),
         arrow(940, 185, 940, 235, "on failure", colour=ACCENT),
-        box(730, 245, 420, 110, "E-mail to the configured recipients",
+        box(730, 245, 420, 110, "E-mail to configured recipients",
             "own subject and message — not just a red row in the module"),
         box(730, 370, 420, 85, "Skipped, and says so", ""),
         box(50, 300, 620, 155, "Deployed unchanged",

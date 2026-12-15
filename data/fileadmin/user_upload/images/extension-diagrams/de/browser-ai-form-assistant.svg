@@ -30,10 +30,9 @@
 <text x="1080.0" y="187" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="15" fill="#3D4048" text-anchor="middle">kontrolliert</text>
 <line x1="1080" y1="230" x2="1080" y2="290" stroke="#3D4048" stroke-width="2" marker-end="url(#head-3D4048)" />
 <rect x="700" y="300" width="450" height="110" rx="4" fill="#FFFFFF" stroke="#9A9DA4" stroke-width="1.5" />
-<text x="925.0" y="334" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="19" font-weight="700" fill="#3D4048" text-anchor="middle">Das Formular füllt sich selbst aus</text>
-<text x="925.0" y="358" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="19" font-weight="700" fill="#3D4048" text-anchor="middle">und läuft</text>
-<text x="925.0" y="390" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="15" fill="#3D4048" text-anchor="middle">siebzig Felder · eine MultiCheckbox ist eine</text>
-<text x="925.0" y="411" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="15" fill="#3D4048" text-anchor="middle">Array-Eigenschaft</text>
+<text x="925.0" y="334" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="19" font-weight="700" fill="#3D4048" text-anchor="middle">Formular füllt sich aus und läuft</text>
+<text x="925.0" y="366" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="15" fill="#3D4048" text-anchor="middle">siebzig Felder · eine MultiCheckbox ist eine</text>
+<text x="925.0" y="387" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="15" fill="#3D4048" text-anchor="middle">Array-Eigenschaft</text>
 <line x1="690" y1="355" x2="500" y2="355" stroke="#2563EB" stroke-width="2" marker-end="url(#head-2563EB)" />
 <text x="595.0" y="343.0" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="14" fill="#2563EB" text-anchor="middle">Ergebnis</text>
 <rect x="150" y="300" width="330" height="110" rx="4" fill="#FFFFFF" stroke="#9A9DA4" stroke-width="1.5" />
