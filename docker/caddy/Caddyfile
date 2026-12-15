@@ -30,6 +30,29 @@
         }
     }
     encode zstd gzip
+    import response_headers
+    # Caddy's own errors: web did not accept a connection within
+    # lb_try_duration, or did not answer in time. Errors that web answers pass
+    # through unchanged; nginx has the same pages.
+    handle_errors 502 503 504 {
+        import response_headers
+        header Cache-Control "no-store"
+        header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+        root * /etc/caddy/error-pages
+        rewrite * /503.html
+        file_server {
+            status {err.status_code}
+        }
+    }
+    log {
+        output stdout
+        format json
+    }
+}
+
+# The headers of every answer, Caddy's own error page included: handle_errors
+# does not inherit the headers of the site block.
+(response_headers) {
     header {
         X-Content-Type-Options "nosniff"
         X-Frame-Options "SAMEORIGIN"
@@ -38,10 +61,6 @@
         Permissions-Policy "camera=(), microphone=(), geolocation=()"
         -Server
         -X-Powered-By
-    }
-    log {
-        output stdout
-        format json
     }
 }
 

@@ -144,6 +144,8 @@ WORKDIR /var/www
 COPY docker/web/nginx.conf /etc/nginx/nginx.conf
 COPY docker/web/security-headers.conf /etc/nginx/security-headers.conf
 COPY docker/web/security.txt /etc/nginx/static/security.txt
+# The folder belongs to Caddy, which reads it from its ./docker/caddy mount.
+COPY docker/caddy/error-pages/ /etc/nginx/error-pages/
 COPY docker/web/php-fpm.conf /usr/local/etc/php-fpm.d/zz-typo3.conf
 COPY docker/web/entrypoint.sh /entrypoint.sh
 COPY data/fileadmin/ /seed/fileadmin/
@@ -223,3 +225,6 @@ RUN { \
     echo 'display_errors=On'; \
     echo 'error_reporting=E_ALL'; \
 } > /usr/local/etc/php/conf.d/zz-dev.ini
+# Keep TYPO3's exception page in the browser instead of the static error page.
+RUN sed -i 's/fastcgi_intercept_errors on;/fastcgi_intercept_errors off;/' /etc/nginx/nginx.conf \
+    && grep -q 'fastcgi_intercept_errors off;' /etc/nginx/nginx.conf
