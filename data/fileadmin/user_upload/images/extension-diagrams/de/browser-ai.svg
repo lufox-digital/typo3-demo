@@ -15,11 +15,9 @@
 <text x="185.0" y="196" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="15" fill="#3D4048" text-anchor="middle">ihr gerenderter Text</text>
 <line x1="305" y1="185" x2="385" y2="185" stroke="#3D4048" stroke-width="2" marker-end="url(#head-3D4048)" />
 <rect x="395" y="130" width="230" height="110" rx="4" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" />
-<text x="510.0" y="164" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="middle">In Chrome</text>
-<text x="510.0" y="189" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="middle">eingebautes</text>
-<text x="510.0" y="214" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="middle">Modell</text>
-<text x="510.0" y="247" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="15" fill="#FFFFFF" text-anchor="middle">Gemini Nano, auf dem</text>
-<text x="510.0" y="268" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="15" fill="#FFFFFF" text-anchor="middle">Gerät</text>
+<text x="510.0" y="164" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="middle">Chrome-eigenes</text>
+<text x="510.0" y="189" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="middle">Modell</text>
+<text x="510.0" y="222" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="15" fill="#FFFFFF" text-anchor="middle">Gemini Nano, lokal</text>
 <line x1="510" y1="250" x2="510" y2="300" stroke="#3D4048" stroke-width="2" marker-end="url(#head-3D4048)" />
 <rect x="340" y="310" width="340" height="55" rx="4" fill="#FFFFFF" stroke="#9A9DA4" stroke-width="1.5" />
 <text x="510.0" y="344.5" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="19" font-weight="700" fill="#3D4048" text-anchor="middle">Antwort in der Seite</text>

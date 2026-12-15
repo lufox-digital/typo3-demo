@@ -25,10 +25,9 @@
 <line x1="940" y1="185" x2="940" y2="235" stroke="#15171C" stroke-width="2" marker-end="url(#head-15171C)" />
 <text x="940.0" y="198.0" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="14" fill="#15171C" text-anchor="middle">bei Fehlschlag</text>
 <rect x="730" y="245" width="420" height="110" rx="4" fill="#FFFFFF" stroke="#9A9DA4" stroke-width="1.5" />
-<text x="940.0" y="279" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="19" font-weight="700" fill="#3D4048" text-anchor="middle">E-Mail an die konfigurierten</text>
-<text x="940.0" y="303" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="19" font-weight="700" fill="#3D4048" text-anchor="middle">Empfänger</text>
-<text x="940.0" y="335" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="15" fill="#3D4048" text-anchor="middle">eigener Betreff und Text — nicht nur eine rote</text>
-<text x="940.0" y="356" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="15" fill="#3D4048" text-anchor="middle">Zeile im Modul</text>
+<text x="940.0" y="279" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="19" font-weight="700" fill="#3D4048" text-anchor="middle">E-Mail an konfigurierte Empfänger</text>
+<text x="940.0" y="311" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="15" fill="#3D4048" text-anchor="middle">eigener Betreff und Text — nicht nur eine rote</text>
+<text x="940.0" y="332" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="15" fill="#3D4048" text-anchor="middle">Zeile im Modul</text>
 <rect x="730" y="370" width="420" height="85" rx="4" fill="#FFFFFF" stroke="#9A9DA4" stroke-width="1.5" />
 <text x="940.0" y="419.5" font-family="'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif" font-size="19" font-weight="700" fill="#3D4048" text-anchor="middle">Übersprungen, und sagt es</text>
 <rect x="50" y="300" width="620" height="155" rx="4" fill="#FFFFFF" stroke="#9A9DA4" stroke-width="1.5" />

@@ -208,9 +208,16 @@ INSERT IGNORE INTO sys_registry (entry_namespace, entry_key, entry_value)
 VALUES ('netresearch-demo/seed', 'lufoxBaseRecords', 'b:1;');
 
 -- --- German versions of the imprint and the privacy page ---------------------
+-- The privacy page already has its German page record (uid 177, further down), so
+-- only the imprint gets one here. Before, /de/imprint showed the English record;
+-- the redirect keeps that address working, like the redirects of the base dump.
 INSERT IGNORE INTO pages (uid, pid, tstamp, crdate, sys_language_uid, l10n_parent, l10n_source, title, nav_title, slug, doktype, sorting, hidden, deleted, nav_hide)
-VALUES (9114, 1, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 95, 95, 'Impressum', '', '/impressum', 1, 560, 0, 0, 1),
-       (9115, 1, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 96, 96, 'Datenschutz', '', '/datenschutz', 1, 568, 0, 0, 1);
+VALUES (9114, 1, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 95, 95, 'Impressum', '', '/impressum', 1, 560, 0, 0, 1);
+
+INSERT INTO sys_redirect (pid, createdon, updatedon, source_host, source_path, target, target_statuscode)
+SELECT 95, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), '*', '/de/imprint', 't3://page?uid=95&_language=1', 301
+  FROM DUAL
+ WHERE NOT EXISTS (SELECT 1 FROM sys_redirect WHERE source_host = '*' AND source_path = '/de/imprint');
 
 INSERT IGNORE INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9652, 95, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 316, 316, 'textpic', '',
@@ -1453,7 +1460,7 @@ SELECT 0, t.identifier, t.name, t.description, ''general'', ''landingpage_image'
                110 AS sorting
         UNION ALL SELECT ''landingpage-image-illustration'', ''Landingpage: Illustration'',
                ''Bildprompt für flache, grafische Illustrationen auf Landingpages.'',
-               ''Flat vector illustration for a landing page section about "{{input}}". Calm palette in teal and orange, generous white space, simple shapes. No text, no logos.'', 120
+               ''Flat vector illustration for a landing page section about "{{input}}". Calm palette in near-black, warm off-white and blue, generous white space, simple shapes. No text, no logos.'', 120
        ) AS t
  WHERE NOT EXISTS (
        SELECT 1 FROM tx_nrllm_task e
@@ -1467,7 +1474,7 @@ SET @seed_sql = IF(@seed_has_placements = 1, 'UPDATE tx_nrllm_task e
         SELECT ''landingpage-image-photo'' AS identifier,
                ''Professional photograph for a landing page section about "{{input}}". Modern, clean, bright natural light, shallow depth of field. No text, no logos, no watermarks.'' AS prompt_template
         UNION ALL SELECT ''landingpage-image-illustration'',
-               ''Flat vector illustration for a landing page section about "{{input}}". Calm palette in teal and orange, generous white space, simple shapes. No text, no logos.''
+               ''Flat vector illustration for a landing page section about "{{input}}". Calm palette in near-black, warm off-white and blue, generous white space, simple shapes. No text, no logos.''
        ) AS owned ON owned.identifier = e.identifier
    SET e.placements = ''landingpage_image'',
        e.category = ''general'',
@@ -8138,8 +8145,7 @@ INSERT INTO seed_expected_pages VALUES
   -- different claims, and the material for each is substantial.
   (9004, 101, 0,    0,  1, 0, 1450, 0, '', 0, '/extensions/browser-ai-form-assistant',      'Browser AI Form Assistant',    ''),
   (9113, 101, 1, 9004,  1, 0, 1450, 0, '', 0, '/erweiterungen/browser-ki-formularassistent', 'Browser-KI-Formularassistent', 'Formularassistent'),
-  (9114,   1, 1,   95,  1, 0,  560, 0, '', 1, '/impressum',                          'Impressum',             ''),
-  (9115,   1, 1,   96,  1, 0,  568, 0, '', 1, '/datenschutz',                        'Datenschutz',           '');
+  (9114,   1, 1,   95,  1, 0,  560, 0, '', 1, '/impressum',                          'Impressum',             '');
 
 DROP TEMPORARY TABLE IF EXISTS seed_expected_content;
 -- legacy_pid: a pid this record was created under by an earlier release of this
