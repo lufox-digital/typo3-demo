@@ -58,7 +58,9 @@
         X-Frame-Options "SAMEORIGIN"
         Referrer-Policy "strict-origin-when-cross-origin"
         Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
-        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        # Reasons for both: docker/web/security-headers.conf
+        Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), display-capture=()"
+        Cross-Origin-Opener-Policy "same-origin"
         -Server
         -X-Powered-By
     }
