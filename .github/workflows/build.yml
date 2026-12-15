@@ -106,7 +106,7 @@ jobs:
           persist-credentials: false
       - name: Test the seed table check
         run: python3 scripts/test_check_seed_tables.py
-      - name: Verify the seed holds no rows of chat, log and session tables
+      - name: Verify the seed holds no chats, logs, sessions or login secrets
         run: python3 scripts/check-seed-tables.py
 
   # Runs on main *and* on pull requests, but gets its image from a different

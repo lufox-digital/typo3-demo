@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Fail if the database seed carries rows of a table that must stay empty.
+"""Fail if the database seed carries data that must not be published.
 
-The seed is public, so chats, visitor input, logs, sessions, caches, vault
-secrets and access tokens never belong in it. scripts/export-seed-sanitized.sh
-empties their tables; `make export-seed` and a dump taken by hand do not. This
-check reads the dump that is committed, and it keeps its own copy of the table
-list: an entry dropped from the export script is reported instead of passing
-unnoticed. Account and API client records are seed content and not checked.
+The seed is public, so chats with their uploads, visitor input, logs, sessions,
+caches, vault secrets, access tokens, recovery codes and password reset tokens
+never belong in it. scripts/export-seed-sanitized.sh removes them;
+`make export-seed` and a dump taken by hand do not. This check reads the dump
+that is committed, and it keeps its own copy of the lists: an entry dropped from
+the export script is reported instead of passing unnoticed.
+
+A table that the lists do not name fails the check too if it has rows and its
+name sounds like credentials, until ALLOWED_TABLES gives a reason for it.
+Accounts with their password hashes and A2A client records are seed content and
+not checked.
 
 Usage: check-seed-tables.py [dump.sql.gz]   (default: data/db.sql.gz)
 
@@ -20,6 +25,7 @@ import gzip
 import re
 import sys
 import zlib
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,6 +46,7 @@ EMPTY_TABLES = frozenset(
         "tx_cowriter_prompt",
         "tx_index_domain_model_log",
         "tx_mcpserver_access_tokens",
+        "tx_mcpserver_oauth_clients",
         "tx_mcpserver_oauth_codes",
         "tx_netresearchdemosite_social_webhook_receipt",
         "tx_nraisearch_unanswered",
@@ -80,6 +87,9 @@ EMPTY_TABLES = frozenset(
         "tx_nrmcpagent_run_state",
         "tx_nrpasskeysbe_consumed_token",
         "tx_nrpasskeysbe_rate_limit",
+        "tx_nrpasskeysfe_consumed_token",
+        "tx_nrpasskeysfe_recovery_capacity",
+        "tx_nrpasskeysfe_recovery_code",
         "tx_nrrepurpose_domain_model_artifact",
         "tx_nrrepurpose_domain_model_job",
         "tx_nrvault_audit_log",
@@ -92,11 +102,63 @@ EMPTY_TABLES = frozenset(
     }
 )
 
+# Columns that must be empty in tables that are published.
+CLEARED_COLUMNS = frozenset({"be_users.password_reset_token", "fe_users.felogin_forgotHash"})
+# No sys_file record below this folder: it holds the attachments of AI Chat messages.
+CHAT_FOLDER = "/ai-chat/"
+READ_COLUMNS = CLEARED_COLUMNS | {"sys_file.identifier"}
+
+# Any other table with one of these words in its name may have rows only if it
+# is listed here with the reason.
+CREDENTIAL_NAME = re.compile(r"credential|oauth|recovery|secret|session|token", re.IGNORECASE)
+ALLOWED_TABLES = {
+    "tx_nrpasskeysbe_credential": "public keys only, exported on purpose to keep passkey login after a re-seed",
+    "tx_nrpasskeysfe_credential": "public keys only, exported on purpose to keep passkey login after a re-seed",
+}
+
 INSERT = re.compile(rb"^(?:INSERT|REPLACE)\b[^`]*\bINTO `([^`]+)`")
+PLAIN_INSERT = re.compile(rb"[A-Z ]+ `[^`]+` VALUES")
+COLUMN = re.compile(rb"^  `([^`]+)` ")
+# One row of an INSERT, one value of a row. Quoted text can hold any character;
+# the dump escapes quotes and line breaks in it with a backslash.
+ROW = re.compile(rb"\(((?:[^'()]|'(?:[^'\\]|\\.)*')*)\)[,;]")
+VALUE = re.compile(rb"((?:[^',]|'(?:[^'\\]|\\.)*')+)(?:,|\Z)")
 
 
 def must_be_empty(table: str) -> bool:
     return table in EMPTY_TABLES or any(fnmatch.fnmatchcase(table, p) for p in EMPTY_PATTERNS)
+
+
+def table_finding(table: str) -> str | None:
+    """Say why a table must not have rows, or return None."""
+    if must_be_empty(table):
+        return f"table {table} has rows, but must be empty in the seed"
+    if CREDENTIAL_NAME.search(table) and table not in ALLOWED_TABLES:
+        return f"table {table} has rows and a name like credentials: empty it in the export or allow it with a reason"
+    return None
+
+
+def value_findings(table: str, columns: list[str], line: bytes) -> list[str]:
+    """Return one message per forbidden value in a line of an INSERT, without the value."""
+    rows = [VALUE.findall(row) for row in ROW.findall(line)]
+    # Text beside the rows other than the plain start of the statement means
+    # that a row was not understood. That must not pass as clean.
+    rest = ROW.sub(b"", line).strip()
+    if (rest and not PLAIN_INSERT.fullmatch(rest)) or any(len(row) != len(columns) for row in rows):
+        return [f"table {table} has rows that this check cannot read"]
+    findings = []
+    for name in READ_COLUMNS:
+        owner, column = name.split(".")
+        if owner != table:
+            continue
+        if column not in columns:
+            return [f"table {table} has rows, but no column {column}"]
+        values = [row[columns.index(column)] for row in rows]
+        if name in CLEARED_COLUMNS:
+            findings += [f"column {name} has a value, but must be empty in the seed" for v in values if v not in (b"''", b"NULL")]
+        else:
+            findings += [f"table {table} has a file below {CHAT_FOLDER}" for v in values if v.startswith(b"'" + CHAT_FOLDER.encode())]
+    return findings
 
 
 def check_dump(path: Path) -> list[str]:
@@ -104,15 +166,29 @@ def check_dump(path: Path) -> list[str]:
     tables = 0
     filled: set[str] = set()
     complete = False
+    table = ""
+    reading = False
+    columns: dict[str, list[str]] = {}
+    values: Counter[str] = Counter()
+    read = {name.split(".")[0] for name in READ_COLUMNS}
     try:
         with gzip.open(path, "rb") as dump:
             for line in dump:
                 if line.startswith(b"CREATE TABLE "):
                     tables += 1
+                    table = line.split(b"`")[1].decode()
+                    columns[table] = []
+                elif match := COLUMN.match(line):
+                    columns.setdefault(table, []).append(match.group(1).decode())
                 elif match := INSERT.match(line):
-                    filled.add(match.group(1).decode())
+                    table = match.group(1).decode()
+                    filled.add(table)
+                    reading = table in read
                 elif line.startswith(b"-- Dump completed"):
                     complete = True
+                if reading:
+                    values.update(value_findings(table, columns.get(table, []), line))
+                    reading = not line.rstrip().endswith(b";")
     except (OSError, EOFError, zlib.error) as error:
         return [f"{path}: not readable as a gzipped dump: {error}"]
     # A check that read nothing must not pass: an empty or cut-off dump has no
@@ -120,11 +196,13 @@ def check_dump(path: Path) -> list[str]:
     if not tables or not filled or not complete:
         return [f"{path}: no complete dump ({tables} tables, {len(filled)} with rows, end marker: {complete})"]
     print(f"{path}: {tables} tables, {len(filled)} with rows")
-    return [f"{path}: table {name} has rows, but must be empty in the seed" for name in sorted(filled) if must_be_empty(name)]
+    findings = [finding for name in sorted(filled) if (finding := table_finding(name))]
+    findings += [f"{finding} ({count}x)" for finding, count in sorted(values.items())]
+    return [f"{path}: {finding}" for finding in findings]
 
 
 def check_export_script(text: str) -> list[str]:
-    """Return one message per difference between the script's list and this one."""
+    """Return one message per difference between the script's lists and these."""
     query = re.search(r'^EXCLUDED_TABLES="(.*?)"$', text, re.DOTALL | re.MULTILINE)
     if not query:
         return ["export script: EXCLUDED_TABLES not found"]
@@ -132,9 +210,14 @@ def check_export_script(text: str) -> list[str]:
     listed = re.search(r"table_name IN \((.*?)\)", query.group(1), re.DOTALL)
     script = patterns | set(re.findall(r"'(\w+)'", listed.group(1) if listed else ""))
     own = EMPTY_PATTERNS | EMPTY_TABLES
-    return [f"export script: {name} is missing from EXCLUDED_TABLES" for name in sorted(own - script)] + [
-        f"export script: {name} is missing from scripts/check-seed-tables.py" for name in sorted(script - own)
-    ]
+    findings = [f"export script: {name} is missing from EXCLUDED_TABLES" for name in sorted(own - script)]
+    cleared = re.search(r'^CLEARED_COLUMNS="(.*?)"$', text, re.DOTALL | re.MULTILINE)
+    columns = set(re.findall(r"'(\w+\.\w+)'", cleared.group(1) if cleared else ""))
+    findings += [f"export script: {name} is missing from CLEARED_COLUMNS" for name in sorted(CLEARED_COLUMNS - columns)]
+    if f'\nCHAT_FOLDER="{CHAT_FOLDER}"\n' not in text:
+        findings.append(f"export script: CHAT_FOLDER is not {CHAT_FOLDER}")
+    unknown = (script - own) | (columns - CLEARED_COLUMNS)
+    return findings + [f"export script: {name} is missing from scripts/check-seed-tables.py" for name in sorted(unknown)]
 
 
 def main(argv: list[str]) -> int:
@@ -142,7 +225,8 @@ def main(argv: list[str]) -> int:
     findings += check_export_script(EXPORT_SCRIPT.read_text(encoding="utf-8"))
     for finding in findings:
         print(f"ERROR: {finding}")
-    print(f"{len(EMPTY_TABLES)} tables and {len(EMPTY_PATTERNS)} name patterns checked, {len(findings)} findings")
+    checked = f"{len(EMPTY_TABLES)} tables, {len(EMPTY_PATTERNS)} name patterns and {len(READ_COLUMNS)} columns"
+    print(f"{checked} checked, {len(findings)} findings")
     return 1 if findings else 0
 
 

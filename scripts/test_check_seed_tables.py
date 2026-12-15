@@ -19,9 +19,10 @@ SPEC.loader.exec_module(check)
 END = "-- Dump completed on 2026-01-01  0:00:00\n"
 
 
-def table(name: str, rows: str = "") -> str:
+def table(name: str, rows: str = "", columns: str = "uid") -> str:
     insert = f"INSERT INTO `{name}` VALUES\n{rows};\n" if rows else ""
-    return f"CREATE TABLE `{name}` (\n  `uid` int(11)\n);\nLOCK TABLES `{name}` WRITE;\n{insert}UNLOCK TABLES;\n"
+    fields = ",\n".join(f"  `{column}` text" for column in columns.split())
+    return f"CREATE TABLE `{name}` (\n{fields}\n);\nLOCK TABLES `{name}` WRITE;\n{insert}UNLOCK TABLES;\n"
 
 
 class CheckDumpTest(unittest.TestCase):
@@ -46,6 +47,59 @@ class CheckDumpTest(unittest.TestCase):
     def test_empty_listed_tables_and_content_pass(self) -> None:
         content = table("pages", "(1)") + table("tx_nrmcpagent_mcp_server", "(1)") + table("sys_registry", "(1)")
         self.assertEqual([], self.findings(content + table("tx_nrmcpagent_conversation") + table("cache_pages") + END))
+
+    def test_rows_of_an_unlisted_table_named_like_credentials_are_reported(self) -> None:
+        for word in ("credential", "oauth", "recovery", "secret", "session", "token"):
+            with self.subTest(word):
+                findings = self.findings(table("pages", "(1)") + table(f"tx_new_{word}_item", "(1)") + END)
+                self.assertEqual(1, len(findings))
+                self.assertIn(f"table tx_new_{word}_item has rows and a name like credentials", findings[0])
+
+    def test_an_allowed_or_empty_table_named_like_credentials_passes(self) -> None:
+        allowed = "".join(table(name, "(1)") for name in check.ALLOWED_TABLES)
+        self.assertEqual([], self.findings(allowed + table("tx_new_token") + END))
+        self.assertTrue(all(check.ALLOWED_TABLES.values()), "an allowed table has no reason")
+
+    def test_a_value_in_a_cleared_column_is_reported_without_the_value(self) -> None:
+        for name in sorted(check.CLEARED_COLUMNS):
+            owner, column = name.split(".")
+            with self.subTest(name):
+                rows = r"(1,'a\'),(\n,','hidden'),(2,NULL,''),(3,'','hidden')"
+                findings = self.findings(table(owner, rows, f"uid note {column}") + END)
+                self.assertEqual(1, len(findings))
+                self.assertIn(f"column {name} has a value, but must be empty in the seed (2x)", findings[0])
+                self.assertNotIn("hidden", findings[0])
+
+    def test_an_empty_cleared_column_passes(self) -> None:
+        for value in ("''", "NULL"):
+            with self.subTest(value):
+                rows = f"(1,'hash',{value}),\n(2,'x\\'),(y',{value})"
+                self.assertEqual([], self.findings(table("be_users", rows, "uid password password_reset_token") + END))
+
+    def test_a_chat_upload_is_reported(self) -> None:
+        rows = "(1,'/user_upload/a.png'),\n(2,'/ai-chat/4/hidden.png')"
+        findings = self.findings(table("sys_file", rows, "uid identifier") + END)
+        self.assertEqual(1, len(findings))
+        self.assertIn("table sys_file has a file below /ai-chat/ (1x)", findings[0])
+
+    def test_other_files_pass(self) -> None:
+        rows = "(1,'/user_upload/ai-chat/a.png'),\n(2,'/ai-chat.png')"
+        self.assertEqual([], self.findings(table("sys_file", rows, "uid identifier") + END))
+
+    def test_rows_that_cannot_be_read_are_reported(self) -> None:
+        sql = table("be_users", "(1,'')", "uid password_reset_token")
+        for name, broken in {
+            "too many values": sql.replace("(1,'')", "(1,'','')"),
+            "open quote": sql.replace("(1,'')", "(1,'')',')"),
+            "text between rows": sql.replace("(1,'')", "(1,''),\n-- (2,'')\n(3,'')"),
+            "column list": sql.replace(" VALUES\n", " (`password_reset_token`, `uid`) VALUES\n"),
+        }.items():
+            with self.subTest(name):
+                self.assertNotEqual(sql, broken)
+                self.assertIn("rows that this check cannot read", "".join(self.findings(broken + END)))
+
+    def test_a_missing_column_is_reported(self) -> None:
+        self.assertIn("no column identifier", self.findings(table("sys_file", "(1)") + END)[0])
 
     def test_a_table_name_inside_content_passes(self) -> None:
         self.assertEqual([], self.findings(table("pages", "(1,'x\\nINSERT INTO `sys_log` VALUES (1)')") + END))
@@ -72,6 +126,20 @@ class CheckExportScriptTest(unittest.TestCase):
                 self.assertEqual(1, self.script.count(entry))
                 findings = check.check_export_script(self.script.replace(entry, ""))
                 self.assertIn(f"export script: {name} is missing from EXCLUDED_TABLES", findings)
+
+    def test_a_column_or_folder_dropped_from_the_script_is_reported(self) -> None:
+        for entry, message in (
+            ("'be_users.password_reset_token', ", "be_users.password_reset_token is missing from CLEARED_COLUMNS"),
+            ("'fe_users.felogin_forgotHash'", "fe_users.felogin_forgotHash is missing from CLEARED_COLUMNS"),
+            ('CHAT_FOLDER="/ai-chat/"', "CHAT_FOLDER is not /ai-chat/"),
+        ):
+            with self.subTest(entry):
+                self.assertEqual(1, self.script.count(entry))
+                self.assertEqual([f"export script: {message}"], check.check_export_script(self.script.replace(entry, "")))
+
+    def test_a_column_known_only_to_the_script_is_reported(self) -> None:
+        findings = check.check_export_script(self.script.replace("'be_users.pass", "'be_users.new_token', 'be_users.pass", 1))
+        self.assertEqual(["export script: be_users.new_token is missing from scripts/check-seed-tables.py"], findings)
 
     def test_an_entry_known_only_to_the_script_is_reported(self) -> None:
         findings = check.check_export_script(self.script.replace("'sys_log',", "'sys_log', 'tx_new_log',", 1))

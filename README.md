@@ -914,14 +914,17 @@ seed only inserts missing records. They are part of a fresh install only after
 they went back into the repository:
 
 1. Run the **Export DB Seed** workflow. It dumps the whole instance, both
-   sites, without API keys, vault secrets, AI chats, visitor input, logs,
-   sessions and caches.
+   sites, without API keys, vault secrets, recovery codes, password reset
+   tokens, AI chats and their uploads, visitor input, logs, sessions and caches.
 2. Download the artifact within three days and decrypt it with
    `DIAG_PASSPHRASE` (command at the top of
    `.github/workflows/export-seed.yml`).
 3. Review the dump, commit it as `data/db.sql.gz`, run
    `python3 scripts/check-seed-tables.py` and open a pull request. The check
-   also runs in CI and fails if a table that must stay empty has rows.
+   also runs in CI and fails if a table that must stay empty has rows, and if
+   an unknown table named like credentials has rows. Empty such a table in
+   `scripts/export-seed-sanitized.sh`, or add it to `ALLOWED_TABLES` in the
+   check with the reason for publishing it.
 
 Three things the export leaves out:
 

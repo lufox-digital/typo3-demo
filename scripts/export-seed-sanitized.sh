@@ -2,9 +2,9 @@
 # Sanitized DB seed export for the PUBLIC repository.
 #
 # Copies the live database into a scratch schema, strips everything that
-# must not be published (API keys, vault secrets, chats, visitor input, logs,
-# sessions, caches, telemetry), and writes the gzipped dump to
-# /tmp/typo3-demo-seed.sql.gz.
+# must not be published (API keys, vault secrets, recovery codes, password reset
+# tokens, chats with their uploads, visitor input, logs, sessions, caches,
+# telemetry), and writes the gzipped dump to /tmp/typo3-demo-seed.sql.gz.
 # Passkey credentials (public-key material only) are intentionally kept so
 # a re-seeded instance retains passkey login.
 #
@@ -63,7 +63,8 @@ EXCLUDED_TABLES="SELECT table_name FROM information_schema.tables
             'tx_nrllm_a2a_push_registration', 'tx_nrllm_a2a_push_inbox',
             'tx_nrmcpagent_conversation', 'tx_nrmcpagent_message',
             'tx_nrmcpagent_run_state', 'tx_nrmcpagent_open_point',
-            'tx_mcpserver_access_tokens', 'tx_mcpserver_oauth_codes',
+            'tx_mcpserver_access_tokens', 'tx_mcpserver_oauth_clients',
+            'tx_mcpserver_oauth_codes',
             'tx_nraisearch_unanswered', 'tx_nraisearch_webhook_outbox',
             'tx_nraisearch_webhook_failure',
             'tx_nrlandingpage_workspace_draft', 'tx_nrlandingpage_workspace_link',
@@ -72,6 +73,8 @@ EXCLUDED_TABLES="SELECT table_name FROM information_schema.tables
             'tx_nrlandingpage_workspace_audit',
             'tx_nrrepurpose_domain_model_job', 'tx_nrrepurpose_domain_model_artifact',
             'tx_nrpasskeysbe_consumed_token', 'tx_nrpasskeysbe_rate_limit',
+            'tx_nrpasskeysfe_consumed_token', 'tx_nrpasskeysfe_recovery_code',
+            'tx_nrpasskeysfe_recovery_capacity',
             'tx_sfeventmgt_domain_model_registration',
             'tx_sfeventmgt_domain_model_registration_fieldvalue',
             'tx_sfeventmgt_domain_model_customnotificationlog',
@@ -82,6 +85,35 @@ EXCLUDED_TABLES="SELECT table_name FROM information_schema.tables
           ));"
 TABLES=$(echo "$EXCLUDED_TABLES" | sql -N "$SCRATCH")
 for t in $TABLES; do echo "TRUNCATE TABLE \`$t\`;"; done | sql "$SCRATCH"
+
+# Secrets in single columns of tables that are published: the hash of an open
+# password reset link. A column that an installation lacks is skipped.
+CLEARED_COLUMNS="SELECT CONCAT(table_name, '.', column_name) FROM information_schema.columns
+      WHERE table_schema='$SCRATCH'
+        AND CONCAT(table_name, '.', column_name) IN (
+            'be_users.password_reset_token', 'fe_users.felogin_forgotHash');"
+CLEARED=$(echo "$CLEARED_COLUMNS" | sql -N "$SCRATCH")
+for c in $CLEARED; do echo "UPDATE ${c%.*} SET ${c#*.} = '';"; done | sql "$SCRATCH"
+
+# Files that users attached to an AI Chat message (attachmentFolder of
+# nr_mcp_agent, by default ai-chat). The file itself is not in the repository,
+# but its record would publish the name. The rows that point to the file go
+# first, while the subqueries still find it.
+CHAT_FOLDER="/ai-chat/"
+FILES="SELECT uid FROM sys_file WHERE identifier LIKE '$CHAT_FOLDER%'"
+METADATA="SELECT uid FROM sys_file_metadata WHERE file IN ($FILES)"
+REFERENCES="SELECT uid FROM sys_file_reference WHERE uid_local IN ($FILES)"
+echo "DELETE FROM sys_refindex
+      WHERE (tablename = 'sys_file' AND recuid IN ($FILES))
+         OR (ref_table = 'sys_file' AND ref_uid IN ($FILES))
+         OR (tablename = 'sys_file_metadata' AND recuid IN ($METADATA))
+         OR (ref_table = 'sys_file_metadata' AND ref_uid IN ($METADATA))
+         OR (tablename = 'sys_file_reference' AND recuid IN ($REFERENCES))
+         OR (ref_table = 'sys_file_reference' AND ref_uid IN ($REFERENCES));
+      DELETE FROM sys_file_reference WHERE uid_local IN ($FILES);
+      DELETE FROM sys_file_metadata WHERE file IN ($FILES);
+      DELETE FROM sys_file_processedfile WHERE original IN ($FILES);
+      DELETE FROM sys_file WHERE identifier LIKE '$CHAT_FOLDER%';" | sql "$SCRATCH"
 
 # Workspace records: never publish them.
 #
@@ -120,8 +152,14 @@ echo "Verifying sanitization..."
 KEYS=$(echo "SELECT COALESCE(MAX(LENGTH(api_key)), 0) FROM tx_nrllm_provider;" | sql -N "$SCRATCH")
 SECRETS=$(echo "SELECT COUNT(*) FROM tx_nrvault_secret;" | sql -N "$SCRATCH")
 LOGS=$(echo "SELECT COUNT(*) FROM sys_log;" | sql -N "$SCRATCH")
-if [ "$KEYS" != "0" ] || [ "$SECRETS" != "0" ] || [ "$LOGS" != "0" ]; then
-    echo "ERROR: sanitization failed (api_key_len=$KEYS vault_rows=$SECRETS sys_log_rows=$LOGS)" >&2
+UPLOADS=$(echo "SELECT COUNT(*) FROM sys_file WHERE identifier LIKE '$CHAT_FOLDER%';" | sql -N "$SCRATCH")
+RESETS=0
+for c in $CLEARED; do
+    n=$(echo "SELECT COUNT(*) FROM ${c%.*} WHERE ${c#*.} <> '';" | sql -N "$SCRATCH")
+    RESETS=$((RESETS + n))
+done
+if [ "$KEYS" != "0" ] || [ "$SECRETS" != "0" ] || [ "$LOGS" != "0" ] || [ "$UPLOADS" != "0" ] || [ "$RESETS" != "0" ]; then
+    echo "ERROR: sanitization failed (api_key_len=$KEYS vault_rows=$SECRETS sys_log_rows=$LOGS chat_uploads=$UPLOADS reset_tokens=$RESETS)" >&2
     exit 1
 fi
 
