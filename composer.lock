@@ -1842,16 +1842,16 @@
         },
         {
             "name": "friendsoftypo3/visual-editor",
-            "version": "1.13.0",
+            "version": "1.13.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/FriendsOfTYPO3/visual_editor.git",
-                "reference": "ce124db9ead3b70421d0aaa650404067c706db6a"
+                "reference": "4f719d7b1af1cf80fa75bafc5640de823e8c92a6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/FriendsOfTYPO3/visual_editor/zipball/ce124db9ead3b70421d0aaa650404067c706db6a",
-                "reference": "ce124db9ead3b70421d0aaa650404067c706db6a",
+                "url": "https://api.github.com/repos/FriendsOfTYPO3/visual_editor/zipball/4f719d7b1af1cf80fa75bafc5640de823e8c92a6",
+                "reference": "4f719d7b1af1cf80fa75bafc5640de823e8c92a6",
                 "shasum": ""
             },
             "require": {
@@ -1912,10 +1912,10 @@
             ],
             "support": {
                 "issues": "https://github.com/FriendsOfTYPO3/visual_editor/issues",
-                "source": "https://github.com/FriendsOfTYPO3/visual_editor/tree/1.13.0"
+                "source": "https://github.com/FriendsOfTYPO3/visual_editor/tree/1.13.1"
             },
-            "time": "2026-12-07T11:05:28+00:00",
-            "published-time": "2026-12-07T13:13:35+00:00"
+            "time": "2026-12-11T15:07:33+00:00",
+            "published-time": "2026-12-11T15:12:55+00:00"
         },
         {
             "name": "georgringer/news",
