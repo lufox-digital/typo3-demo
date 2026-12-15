@@ -3949,16 +3949,16 @@
         },
         {
             "name": "netresearch/nr-passkeys-be",
-            "version": "v1.1.0",
+            "version": "v1.1.1",
             "source": {
                 "type": "git",
-                "url": "https://github.com/netresearch/t3x-nr-passkeys-be.git",
-                "reference": "3c99a455fc138eb95bee2d3f5cf7920dd449f114"
+                "url": "https://github.com/lufox-digital/t3x-nr-passkeys-be.git",
+                "reference": "95f593bb3973b2cbcaa4a906c7057c4fdac5b31b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/netresearch/t3x-nr-passkeys-be/zipball/3c99a455fc138eb95bee2d3f5cf7920dd449f114",
-                "reference": "3c99a455fc138eb95bee2d3f5cf7920dd449f114",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-passkeys-be/zipball/95f593bb3973b2cbcaa4a906c7057c4fdac5b31b",
+                "reference": "95f593bb3973b2cbcaa4a906c7057c4fdac5b31b",
                 "shasum": ""
             },
             "require": {
@@ -3975,7 +3975,7 @@
                 "dg/bypass-finals": "^1.9",
                 "ergebnis/phpstan-rules": "^2.6",
                 "friendsofphp/php-cs-fixer": "^3.68",
-                "netresearch/typo3-ci-workflows": "^2.0.4",
+                "netresearch/typo3-ci-workflows": "^2.3.2",
                 "phpat/phpat": "^0.12",
                 "phpstan/extension-installer": "^1.4",
                 "phpstan/phpstan": "^2.1",
@@ -4010,13 +4010,13 @@
             ],
             "authors": [
                 {
-                    "name": "Netresearch DTT GmbH",
-                    "homepage": "https://www.netresearch.de/",
+                    "name": "Lufox Digital GmbH",
+                    "homepage": "https://www.lufox.de/",
                     "role": "Developer"
                 }
             ],
             "description": "Passkeys Backend Authentication - Passwordless backend login with Passkeys (WebAuthn/FIDO2): one-click sign-in with Touch ID, Face ID, YubiKey or Windows Hello.",
-            "homepage": "https://github.com/netresearch/t3x-nr-passkeys-be",
+            "homepage": "https://github.com/lufox-digital/t3x-nr-passkeys-be",
             "keywords": [
                 "Authentication",
                 "FIDO2",
@@ -4027,11 +4027,11 @@
                 "webauthn"
             ],
             "support": {
-                "issues": "https://github.com/netresearch/t3x-nr-passkeys-be/issues",
-                "source": "https://github.com/netresearch/t3x-nr-passkeys-be"
+                "issues": "https://github.com/lufox-digital/t3x-nr-passkeys-be/issues",
+                "source": "https://github.com/lufox-digital/t3x-nr-passkeys-be"
             },
-            "time": "2026-11-24T17:42:09+00:00",
-            "published-time": "2026-11-24T17:51:46+00:00"
+            "time": "2026-12-11T18:32:39+00:00",
+            "published-time": "2026-12-11T21:08:01+00:00"
         },
         {
             "name": "netresearch/nr-passkeys-fe",
