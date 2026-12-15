@@ -460,16 +460,16 @@
         },
         {
             "name": "causal/extractor",
-            "version": "2.6.2",
+            "version": "2.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/xperseguers/t3ext-extractor.git",
-                "reference": "8e0a899485e94b6e49ad8293caeae7e4ffd0530d"
+                "reference": "2ecd1bd9fba82e8ce7f56dc531a09afbec62790e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/xperseguers/t3ext-extractor/zipball/8e0a899485e94b6e49ad8293caeae7e4ffd0530d",
-                "reference": "8e0a899485e94b6e49ad8293caeae7e4ffd0530d",
+                "url": "https://api.github.com/repos/xperseguers/t3ext-extractor/zipball/2ecd1bd9fba82e8ce7f56dc531a09afbec62790e",
+                "reference": "2ecd1bd9fba82e8ce7f56dc531a09afbec62790e",
                 "shasum": ""
             },
             "require": {
@@ -477,19 +477,30 @@
                 "ext-exif": "*",
                 "ext-json": "*",
                 "ext-zip": "*",
-                "james-heinrich/getid3": "^1.9",
+                "james-heinrich/getid3": "^1.9.29",
                 "php": ">= 8.1.0, <= 8.5.99",
                 "typo3/cms-core": "^12 || ^13 || ^14",
                 "typo3/cms-filemetadata": "^12 || ^13 || ^14"
             },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "~3.95.10",
+                "phpstan/phpstan": "2.4.0",
+                "phpunit/phpunit": "^10.5 || ^11.2.5 || ^12.5",
+                "typo3/cms-reports": "^12 || ^13 || ^14",
+                "typo3/testing-framework": "^8.3 || ^9.2"
+            },
             "type": "typo3-cms-extension",
             "extra": {
                 "typo3/cms": {
+                    "Package": {
+                        "providesPackages": []
+                    },
+                    "version": "2.7.0",
                     "extension-key": "extractor",
                     "cms-package-dir": "{$vendor-dir}/typo3/cms"
                 },
                 "branch-alias": {
-                    "dev-master": "2.6.x-dev"
+                    "dev-master": "2.7.x-dev"
                 }
             },
             "autoload": {
@@ -509,7 +520,7 @@
                     "role": "Developer"
                 }
             ],
-            "description": "This extension detects and extracts metadata (EXIF / IPTC / XMP / ...) from potentially thousand different file types (such as MS Word/Powerpoint/Excel documents, PDF and images) and bring them automatically and natively to TYPO3 when uploading assets. Works with built-in PHP functions but takes advantage of Apache Tika and other external tools for enhanced metadata extraction.",
+            "description": "Metadata and content analysis service - This extension detects and extracts metadata (EXIF / IPTC / XMP / ...) from potentially thousand different file types (such as MS Word/Powerpoint/Excel documents, PDF and images) and bring them automatically and natively to TYPO3 when uploading assets. Also reads Content Credentials (C2PA), e.g., to detect AI-generated images. Works with built-in PHP functions but takes advantage of Apache Tika and other external tools for enhanced metadata extraction.",
             "keywords": [
                 "Content Analysis",
                 "IPTC",
@@ -536,8 +547,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-04-21T10:32:19+00:00",
-            "published-time": "2026-04-21T10:35:27+00:00"
+            "time": "2026-12-12T13:33:37+00:00",
+            "published-time": "2026-12-12T13:43:13+00:00"
         },
         {
             "name": "centamiv/vektor",
@@ -2534,16 +2545,16 @@
         },
         {
             "name": "james-heinrich/getid3",
-            "version": "v1.9.28",
+            "version": "v1.9.29",
             "source": {
                 "type": "git",
                 "url": "https://github.com/JamesHeinrich/getID3.git",
-                "reference": "be83ea6ffbdac0301d83bee0d42f09e2a41bd0dd"
+                "reference": "a5c1e57a944d670043be4374796aba2563274615"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/JamesHeinrich/getID3/zipball/be83ea6ffbdac0301d83bee0d42f09e2a41bd0dd",
-                "reference": "be83ea6ffbdac0301d83bee0d42f09e2a41bd0dd",
+                "url": "https://api.github.com/repos/JamesHeinrich/getID3/zipball/a5c1e57a944d670043be4374796aba2563274615",
+                "reference": "a5c1e57a944d670043be4374796aba2563274615",
                 "shasum": ""
             },
             "require": {
@@ -2595,10 +2606,10 @@
             ],
             "support": {
                 "issues": "https://github.com/JamesHeinrich/getID3/issues",
-                "source": "https://github.com/JamesHeinrich/getID3/tree/v1.9.28"
+                "source": "https://github.com/JamesHeinrich/getID3/tree/v1.9.29"
             },
-            "time": "2026-10-30T21:48:34+00:00",
-            "published-time": "2026-10-30T21:49:44+00:00"
+            "time": "2026-12-05T22:11:53+00:00",
+            "published-time": "2026-12-05T22:16:04+00:00"
         },
         {
             "name": "league/commonmark",
