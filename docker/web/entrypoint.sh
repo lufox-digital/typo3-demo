@@ -919,6 +919,26 @@ if [ -f config/system/settings.php ]; then
     ' || echo "WARNING: failed to write contexts additional.php block" >&2
 fi
 
+# srsltid is the parameter Google Merchant Center appends to links in search
+# results. TYPO3 does not list it among the tracking parameters it leaves out of
+# the cHash, so a visitor who came through such a link got a 404. Nothing in the
+# instance reads it. A managed block for the same reason as the one above:
+# config/system is a volume, and a file in the image would not reach it.
+if [ -f config/system/settings.php ]; then
+    php -r "$MANAGED_BLOCK_PHP"'
+        $f = "config/system/additional.php";
+        $begin = "// >>> tracking parameters (managed by entrypoint, do not edit this block)";
+        $end   = "// <<< tracking parameters";
+        $block = $begin . "\n"
+            . "\$GLOBALS[\"TYPO3_CONF_VARS\"][\"FE\"][\"cacheHash\"][\"excludedParameters\"][] = \"srsltid\";\n"
+            . $end;
+        if (!write_managed_block($f, $begin, $end, $block)) {
+            exit(1);
+        }
+        echo "additional.php: cacheHash exclusion for \"srsltid\" registered." . PHP_EOL;
+    ' || echo "WARNING: failed to write the tracking parameters block to additional.php" >&2
+fi
+
 # nr_ai_search excludes its own search deep-link parameters from the cHash
 # (its ext_localconf.php), so the block this entrypoint used to write for them
 # (?tx_nraisearch_search[query]=... answered 404 with enforceValidation on) is
