@@ -156,15 +156,17 @@ page {
         lufoxTheme = EXT:netresearch_demo_site/Resources/Public/JavaScript/theme.js
     }
 
+    # Not 100: the page layout examples below put their grid style there, and
+    # insertData would read its CSS braces as a data expression.
     headerData {
-        100 = TEXT
-        100 {
+        120 = TEXT
+        120 {
             value = <link rel="icon" type="image/svg+xml" href="{asset:EXT:netresearch_demo_site/Resources/Public/Icons/favicon.svg}">
             insertData = 1
         }
 
-        110 = TEXT
-        110 {
+        130 = TEXT
+        130 {
             value = <link rel="apple-touch-icon" href="{asset:EXT:netresearch_demo_site/Resources/Public/Icons/apple-touch-icon.png}">
             insertData = 1
         }

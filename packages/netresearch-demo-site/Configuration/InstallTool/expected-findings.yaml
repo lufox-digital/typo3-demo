@@ -30,25 +30,25 @@ expected:
     title: 'Directory / is not writable'
     class: intended
     reason: Code and site configuration come from the image and are not writable by the web server on purpose.
-    evidence: https://github.com/netresearch/typo3-demo/blob/main/docker/web/Dockerfile
+    evidence: https://github.com/lufox-digital/typo3-demo/blob/main/docker/web/Dockerfile
   - check: directory
     severity: error
     title: 'Directory /config is not writable'
     class: intended
     reason: Code and site configuration come from the image and are not writable by the web server on purpose.
-    evidence: https://github.com/netresearch/typo3-demo/blob/main/docker/web/Dockerfile
+    evidence: https://github.com/lufox-digital/typo3-demo/blob/main/docker/web/Dockerfile
   - check: directory
     severity: error
     title: 'Directory /config/sites is not writable'
     class: intended
     reason: Code and site configuration come from the image and are not writable by the web server on purpose.
-    evidence: https://github.com/netresearch/typo3-demo/blob/main/docker/web/Dockerfile
+    evidence: https://github.com/lufox-digital/typo3-demo/blob/main/docker/web/Dockerfile
   - check: directory
     severity: error
     title: 'Directory /public is not writable'
     class: intended
     reason: Code and site configuration come from the image and are not writable by the web server on purpose.
-    evidence: https://github.com/netresearch/typo3-demo/blob/main/docker/web/Dockerfile
+    evidence: https://github.com/lufox-digital/typo3-demo/blob/main/docker/web/Dockerfile
   # var/ lies next to public/, outside the document root, so no web server can
   # serve it and the .htaccess core asks for would have no effect. Core only
   # gates the root .htaccess on the web server type.

@@ -32,8 +32,8 @@
         <target>Datenschutz</target>
       </trans-unit>
       <trans-unit id="footer.social">
-        <source>Lufox on social media</source>
-        <target>Lufox in sozialen Netzwerken</target>
+        <source>Social media profiles</source>
+        <target>Profile in sozialen Medien</target>
       </trans-unit>
     </body>
   </file>

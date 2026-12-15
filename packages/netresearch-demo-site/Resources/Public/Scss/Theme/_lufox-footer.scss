@@ -1,6 +1,7 @@
 .bp-page-footer {
     --lx-focus-ring: var(--lx-brand-blue-light);
     font-size: 1rem;
+    color: #c5c7cc;
     background: var(--lx-ink);
     h1,
     h2,
@@ -51,6 +52,10 @@
     padding: 1.5rem 0 2rem;
     color: var(--frame-color);
     border-top: 1px solid rgba(245, 243, 238, .16);
+    // The fixed link to the top must not cover the social links at the page end
+    @include media-breakpoint-down(xxl) {
+        padding-bottom: 6rem;
+    }
     p {
         margin: 0;
     }
