@@ -1,9 +1,10 @@
 name: Export DB Seed
 
 # Runs scripts/export-seed-sanitized.sh on the demo host (API keys, vault
-# secrets, logs, sessions and caches stripped), fetches the dump and uploads
-# it as an artifact, encrypted with DIAG_PASSPHRASE — the repo is public and
-# the dump is only published after local review via a pull request.
+# secrets, chats, visitor input, logs, sessions and caches stripped), fetches
+# the dump and uploads it as an artifact, encrypted with DIAG_PASSPHRASE — the
+# repo is public and the dump is only published after local review via a pull
+# request.
 # Decrypt locally:
 #   openssl enc -d -aes-256-cbc -pbkdf2 -pass file:passphrase.txt \
 #     -in seed.sql.gz.enc -out seed.sql.gz

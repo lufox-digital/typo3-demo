@@ -2,8 +2,9 @@
 # Sanitized DB seed export for the PUBLIC repository.
 #
 # Copies the live database into a scratch schema, strips everything that
-# must not be published (API keys, vault secrets, logs, sessions, caches,
-# telemetry), and writes the gzipped dump to /tmp/typo3-demo-seed.sql.gz.
+# must not be published (API keys, vault secrets, chats, visitor input, logs,
+# sessions, caches, telemetry), and writes the gzipped dump to
+# /tmp/typo3-demo-seed.sql.gz.
 # Passkey credentials (public-key material only) are intentionally kept so
 # a re-seeded instance retains passkey login.
 #
@@ -32,14 +33,20 @@ dump "$DB_NAME" | sql "$SCRATCH"
 echo "Sanitizing..."
 echo "UPDATE tx_nrllm_provider SET api_key = '';" | sql "$SCRATCH"
 
-# Volatile and sensitive tables: publish structure, never content.
-echo "SELECT table_name FROM information_schema.tables
+# Volatile and sensitive tables: publish structure, never content. A table that
+# an installation lacks is skipped. Two groups are easy to miss: nr_mcp_agent
+# keeps the chat transcripts in tx_nrmcpagent_message (since 0.15, before that
+# in the conversation row), and visitors fill the registration, question and
+# review tables. scripts/check-seed-tables.py holds the same list on its own and
+# fails in CI if the two differ or if data/db.sql.gz has rows of a listed table.
+EXCLUDED_TABLES="SELECT table_name FROM information_schema.tables
       WHERE table_schema='$SCRATCH'
         AND (table_name LIKE 'cache\\_%'
           OR table_name LIKE '%\\_sessions'
           OR table_name IN (
             'sys_log', 'sys_history', 'sys_lockedrecords',
             'sys_messenger_messages', 'sys_http_report',
+            'index_stat_word',
             'tx_nrvault_secret', 'tx_nrvault_secret_begroups_mm',
             'tx_nrvault_secret_writegroups_mm', 'tx_nrvault_audit_log',
             'tx_nrllm_service_usage', 'tx_nrllm_telemetry',
@@ -47,11 +54,33 @@ echo "SELECT table_name FROM information_schema.tables
             'tx_nrllm_agentrun', 'tx_nrllm_agentrun_event',
             'tx_nrllm_ai_session', 'tx_nrllm_ai_session_message',
             'tx_nrllm_tool_state', 'tx_nrllm_tool_group_state',
+            'tx_nrllm_tool_audit', 'tx_nrllm_governance_event',
+            'tx_nrllm_call_outcome', 'tx_nrllm_mcp_oauth_grant',
+            'tx_nrllm_a2a_send', 'tx_nrllm_a2a_task',
+            'tx_nrllm_a2a_event', 'tx_nrllm_a2a_write',
+            'tx_nrllm_a2a_dedup', 'tx_nrllm_a2a_file',
+            'tx_nrllm_a2a_push_config', 'tx_nrllm_a2a_push_outbox',
+            'tx_nrllm_a2a_push_registration', 'tx_nrllm_a2a_push_inbox',
+            'tx_nrmcpagent_conversation', 'tx_nrmcpagent_message',
+            'tx_nrmcpagent_run_state', 'tx_nrmcpagent_open_point',
+            'tx_mcpserver_access_tokens', 'tx_mcpserver_oauth_codes',
+            'tx_nraisearch_unanswered', 'tx_nraisearch_webhook_outbox',
+            'tx_nraisearch_webhook_failure',
+            'tx_nrlandingpage_workspace_draft', 'tx_nrlandingpage_workspace_link',
+            'tx_nrlandingpage_workspace_session',
+            'tx_nrlandingpage_workspace_comment',
+            'tx_nrlandingpage_workspace_audit',
+            'tx_nrrepurpose_domain_model_job', 'tx_nrrepurpose_domain_model_artifact',
+            'tx_nrpasskeysbe_consumed_token', 'tx_nrpasskeysbe_rate_limit',
+            'tx_sfeventmgt_domain_model_registration',
+            'tx_sfeventmgt_domain_model_registration_fieldvalue',
+            'tx_sfeventmgt_domain_model_customnotificationlog',
+            'tx_aifilemetadata_token_usage', 'tx_autotranslate_log',
+            'tx_index_domain_model_log',
             'tx_netresearchdemosite_social_webhook_receipt'
-          ));" \
-    | sql -N "$SCRATCH" \
-    | while read -r t; do echo "TRUNCATE TABLE \`$t\`;"; done \
-    | sql "$SCRATCH"
+          ));"
+TABLES=$(echo "$EXCLUDED_TABLES" | sql -N "$SCRATCH")
+for t in $TABLES; do echo "TRUNCATE TABLE \`$t\`;"; done | sql "$SCRATCH"
 
 # Workspace records: never publish them.
 #
@@ -133,9 +162,17 @@ echo "Exporting to $OUT..."
 dump "$SCRATCH" | gzip > "$OUT"
 echo "DROP DATABASE $SCRATCH;" | sql
 
-if zcat "$OUT" | grep -q 'INSERT INTO .tx_nrvault_secret.'; then
-    echo "ERROR: vault rows present in dump" >&2
-    exit 1
-fi
+# No excluded table, the vault included, may have rows in the dump itself. The
+# names go to a variable first: `zcat | grep -q` under pipefail would report a
+# match near the start of the dump as no match, because zcat dies of SIGPIPE.
+FILLED=$(zcat "$OUT" | LC_ALL=C sed -n 's/^INSERT INTO .\([A-Za-z0-9_]*\).*/\1/p' | sort -u)
+[ -n "$FILLED" ] || { echo "ERROR: the dump holds no rows at all" >&2; exit 1; }
+for t in $TABLES; do
+    if grep -qxF "$t" <<<"$FILLED"; then
+        echo "ERROR: rows of the excluded table $t present in dump" >&2
+        rm -f "$OUT"
+        exit 1
+    fi
+done
 PASSKEYS=$(zcat "$OUT" | grep -c 'INSERT INTO .tx_nrpasskeysbe_credential.' || true)
 echo "Done: $(du -h "$OUT" | cut -f1), BE passkey insert statements: $PASSKEYS"

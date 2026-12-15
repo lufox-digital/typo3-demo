@@ -95,6 +95,20 @@ jobs:
       - name: Verify the seed holds no double-escaped HTML entities
         run: python3 scripts/check-seed-entities.py
 
+  # data/db.sql.gz is public. A dump that was not taken with
+  # scripts/export-seed-sanitized.sh, or a table that script does not know, can
+  # bring chats, visitor input, logs, sessions or credentials into it.
+  seed-tables:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the seed table check
+        run: python3 scripts/test_check_seed_tables.py
+      - name: Verify the seed holds no rows of chat, log and session tables
+        run: python3 scripts/check-seed-tables.py
+
   # Runs on main *and* on pull requests, but gets its image from a different
   # place in each case. On main `build` has just published the image, so pulling
   # it validates the exact artifact the deploy will roll out. On a pull request
