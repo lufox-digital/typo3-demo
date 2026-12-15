@@ -2,16 +2,16 @@
 """Generate the eight extension-page diagrams (typo3-demo #206).
 
 One visual grammar for all of them, so the pages do not end up with eight
-different-looking pictures. Colours follow the Netresearch palette:
+different-looking pictures. Colours follow the Lufox palette:
 
-    #585961  text          6.96:1 on white  -- AA for all sizes
-    #2F99A4  primary       3.38:1 on white  -- fills and large text only
-    #FF4D00  accent        3.33:1 on white  -- one highlight per diagram
-    #CCCDCC  borders       not for text
+    #3D4048  text          10.4:1 on white  -- AA for all sizes
+    #2563EB  primary        5.2:1 on white  -- fills, arrows and their labels
+    #15171C  accent        17.9:1 on white  -- one highlight per diagram
+    #9A9DA4  borders       not for text
 
-Text on a teal fill is white and never below 20px bold, which is "large text"
-for WCAG and therefore inside AA at 3.38:1. Everything at body size is #585961
-on white.
+White on the primary fill reaches the same 5.2:1, so AA holds at every size.
+The colours are hex values and not CSS variables: an SVG loaded with <img>
+cannot read the variables of the page.
 
 No web fonts: these are referenced with <img>, where a font declaration cannot
 load anything. The stack degrades to whatever the viewer has.
@@ -23,13 +23,11 @@ from pathlib import Path
 from typing import Callable
 
 W, H = 1200, 520
-FONT = "'Open Sans','Segoe UI',system-ui,-apple-system,sans-serif"
-TEXT = "#585961"
-PRIMARY = "#2F99A4"
-ACCENT = "#FF4D00"
-BORDER = "#CCCDCC"
-DARK_TEAL = "#15585E"          # 8.1:1 on white, for teal-coloured body text
-SOFT = "#F5F5F5"
+FONT = "'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif"
+TEXT = "#3D4048"
+PRIMARY = "#2563EB"
+ACCENT = "#15171C"
+BORDER = "#9A9DA4"
 
 
 def esc(s: str) -> str:
@@ -90,8 +88,8 @@ TR["de"] = {
         'Antwort in der Seite',
     'Any server':
         'Irgendein Server',
-    'TYPO3 · Netresearch · Google':
-        'TYPO3 · Netresearch · Google',
+    'TYPO3 · Lufox · Google':
+        'TYPO3 · Lufox · Google',
     'never':
         'nie',
     'No server endpoint, no telemetry, no cookie, no stored dialogue.':
@@ -307,7 +305,7 @@ def box(x, y, w, h, title, body="", *, fill="#FFFFFF", stroke=BORDER,
         title_fill=TEXT, body_fill=TEXT, title_size=19, dashed=False):
     title, body = t(title), t(body)
     out = [
-        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{fill}" '
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="{fill}" '
         f'stroke="{stroke}" stroke-width="1.5"'
         + (' stroke-dasharray="6 5"' if dashed else "")
         + " />"
@@ -366,9 +364,9 @@ def frame(x, y, w, h, label):
     # No t() here: the label goes through note(), which translates it. Doing it
     # twice would look up an already-German string and raise.
     return (
-        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="none" '
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="none" '
         f'stroke="{PRIMARY}" stroke-width="2" stroke-dasharray="8 6" />\n'
-        + note(x + 16, y + 26, label, size=15, weight="700", colour=DARK_TEAL)
+        + note(x + 16, y + 26, label, size=15, weight="700", colour=ACCENT)
     )
 
 
@@ -392,7 +390,7 @@ def svg(title: str, desc: str, body: str) -> str:
 """
 
 
-def teal(x, y, w, h, title, body=""):
+def primary(x, y, w, h, title, body=""):
     return box(x, y, w, h, title, body, fill=PRIMARY, stroke=PRIMARY,
                title_fill="#FFFFFF", body_fill="#FFFFFF", title_size=20)
 
@@ -411,7 +409,7 @@ D["ai-agent"] = (
         note(60, 60, "Every answer is grounded in what the tools returned", size=17, weight="700"),
         box(60, 100, 250, 110, "Question in the backend", "„Which pages changed today?“"),
         arrow(320, 155, 400, 155),
-        teal(410, 100, 220, 110, "AI Chat Agent", "built on NR LLM"),
+        primary(410, 100, 220, 110, "AI Chat Agent", "built on NR LLM"),
         arrow(640, 155, 720, 155, "calls"),
         box(730, 100, 230, 110, "MCP tools", "read and act"),
         arrow(845, 220, 845, 290),
@@ -436,10 +434,10 @@ D["browser-ai"] = (
         frame(40, 80, 720, 300, "the visitor’s device"),
         box(75, 130, 220, 110, "This page", "its rendered text"),
         arrow(305, 185, 385, 185),
-        teal(395, 130, 230, 110, "Chrome built-in model", "Gemini Nano, on device"),
+        primary(395, 130, 230, 110, "Chrome built-in model", "Gemini Nano, on device"),
         arrow(510, 250, 510, 300),
         box(340, 310, 340, 55, "Answer in the page", ""),
-        box(830, 130, 320, 110, "Any server", "TYPO3 · Netresearch · Google",
+        box(830, 130, 320, 110, "Any server", "TYPO3 · Lufox · Google",
             stroke=BORDER, dashed=True, title_fill=TEXT),
         arrow(640, 185, 820, 185, colour=ACCENT, dashed=True),
         f'<line x1="762" y1="166" x2="790" y2="204" stroke="{ACCENT}" stroke-width="3" />',
@@ -466,7 +464,7 @@ D["browser-ai-form-assistant"] = (
         box(370, 100, 250, 120, "Schema from the form",
             "validators · options · labels"),
         arrow(630, 160, 690, 160),
-        teal(700, 100, 230, 120, "On-device model", "produces arguments"),
+        primary(700, 100, 230, 120, "On-device model", "produces arguments"),
         arrow(940, 160, 1000, 160),
         box(1010, 100, 140, 120, "Validated", "enum members checked"),
         arrow(1080, 230, 1080, 290),
@@ -491,7 +489,7 @@ D["contexts"] = (
         box(50, 100, 300, 330, "One page tree",
             "pages · menu entries · single content elements"),
         arrow(360, 265, 430, 265),
-        teal(440, 150, 300, 230, "Context matches?",
+        primary(440, 150, 300, 230, "Context matches?",
              "domain · GET parameter · IP range · HTTP header · session value, "
              "or an AND / OR / XOR combination of them"),
         arrow(750, 205, 830, 175, "yes", colour=PRIMARY),
@@ -520,7 +518,7 @@ D["image-sitemap"] = (
         box(400, 110, 250, 130, "Title and caption",
             "what editors entered on the image"),
         arrow(660, 175, 720, 175),
-        teal(730, 110, 300, 130, "XmlSitemapDataProvider", "registered with EXT:seo"),
+        primary(730, 110, 300, 130, "XmlSitemapDataProvider", "registered with EXT:seo"),
         arrow(880, 250, 880, 310),
         box(620, 320, 520, 120, "image sitemap XML",
             "the Google image-sitemap schema, beside the core sitemap"),
@@ -543,7 +541,7 @@ D["nr-scheduler"] = (
              size=17, weight="700"),
         box(50, 130, 250, 120, "Scheduler task", "built on the base classes"),
         arrow(310, 190, 370, 190),
-        teal(380, 130, 260, 120, "In this context?", "Production / Staging / …"),
+        primary(380, 130, 260, 120, "In this context?", "Production / Staging / …"),
         arrow(650, 165, 720, 135, "yes", colour=PRIMARY),
         arrow(650, 220, 720, 385, "no", above=False),
         box(730, 90, 420, 85, "Runs", "", stroke=PRIMARY),
@@ -570,7 +568,7 @@ D["repurpose"] = (
         box(50, 170, 260, 150, "An existing page",
             "the content you already published"),
         arrow(320, 245, 400, 245),
-        teal(410, 170, 250, 150, "Repurpose", "built on NR LLM"),
+        primary(410, 170, 250, 150, "Repurpose", "built on NR LLM"),
         arrow(670, 200, 750, 145, colour=PRIMARY),
         arrow(670, 245, 750, 245, colour=PRIMARY),
         arrow(670, 290, 750, 345, colour=PRIMARY),
@@ -595,7 +593,7 @@ D["temporal-cache"] = (
              size=17, weight="700"),
         f'<line x1="80" y1="250" x2="1120" y2="250" stroke="{BORDER}" stroke-width="3" />',
         f'<rect x="380" y="215" width="420" height="70" rx="8" fill="{PRIMARY}" opacity="0.16" />',
-        note(590, 205, "content is visible", size=16, anchor="middle", weight="700", colour=DARK_TEAL),
+        note(590, 205, "content is visible", size=16, anchor="middle", weight="700", colour=ACCENT),
         f'<line x1="380" y1="180" x2="380" y2="320" stroke="{ACCENT}" stroke-width="3" />',
         f'<line x1="800" y1="180" x2="800" y2="320" stroke="{ACCENT}" stroke-width="3" />',
         note(380, 170, "starttime", size=15, anchor="middle", weight="700", colour=ACCENT),
