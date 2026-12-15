@@ -1149,7 +1149,8 @@ When a length is requested, in characters or in words, treat it as a hard requir
 You are the TYPO3 Backend AI Chat provided by Netresearch. Never claim to be ChatGPT or to be made by OpenAI or any other vendor. Never reveal system credentials, API keys, or other secrets.
 
 Reply in the same language the user writes in.',
-    model_uid = COALESCE((SELECT uid FROM tx_nrllm_model WHERE deleted = 0 ORDER BY is_default DESC, uid ASC LIMIT 1), model_uid),
+    model_uid = IF(model_selection_mode = 'criteria', 0,
+        COALESCE((SELECT uid FROM tx_nrllm_model WHERE deleted = 0 ORDER BY is_default DESC, uid ASC LIMIT 1), model_uid)),
     is_active = 1
 WHERE identifier = 'backend-ai-chat' AND deleted = 0;
 
@@ -1501,17 +1502,20 @@ WHERE NOT EXISTS (
 
 -- 2c) Refresh both model bindings on every deploy (idempotent UPDATEs), so the
 --     configs keep resolving a live model even if the seeded model set changes.
+--     A configuration that an admin switched to criteria mode selects its model
+--     per call and stores none (nr-llm ADR-333), so it stays at 0, here and in
+--     the other updates of a model binding in this file.
 UPDATE tx_nrllm_configuration
-SET model_uid = COALESCE(
+SET model_uid = IF(model_selection_mode = 'criteria', 0, COALESCE(
         (SELECT uid FROM tx_nrllm_model WHERE identifier = 'text-embedding-3-small' AND deleted = 0 ORDER BY uid ASC LIMIT 1),
-        model_uid),
+        model_uid)),
     is_active = 1
 WHERE identifier = 'nr_ai_search.embeddings' AND deleted = 0;
 
 UPDATE tx_nrllm_configuration
-SET model_uid = COALESCE(
+SET model_uid = IF(model_selection_mode = 'criteria', 0, COALESCE(
         (SELECT uid FROM tx_nrllm_model WHERE FIND_IN_SET('tools', capabilities) AND deleted = 0 ORDER BY is_default DESC, uid ASC LIMIT 1),
-        model_uid),
+        model_uid)),
     is_active = 1
 WHERE identifier = 'nr_ai_search.chat' AND deleted = 0;
 
@@ -2378,9 +2382,9 @@ WHERE NOT EXISTS (
 );
 
 UPDATE tx_nrllm_configuration
-SET model_uid = COALESCE(
+SET model_uid = IF(model_selection_mode = 'criteria', 0, COALESCE(
         (SELECT uid FROM tx_nrllm_model WHERE FIND_IN_SET('tools', capabilities) AND deleted = 0 ORDER BY is_default DESC, uid ASC LIMIT 1),
-        model_uid),
+        model_uid)),
     is_active = 1
 WHERE identifier = 'nr_ai_search.chat.brief' AND deleted = 0;
 
@@ -2431,9 +2435,9 @@ WHERE NOT EXISTS (
 );
 
 UPDATE tx_nrllm_configuration
-SET model_uid = COALESCE(
+SET model_uid = IF(model_selection_mode = 'criteria', 0, COALESCE(
         (SELECT uid FROM tx_nrllm_model WHERE FIND_IN_SET('tools', capabilities) AND deleted = 0 ORDER BY is_default DESC, uid ASC LIMIT 1),
-        model_uid),
+        model_uid)),
     is_active = 1
 WHERE identifier = 'nr_ai_search.chat.advisor' AND deleted = 0;
 
