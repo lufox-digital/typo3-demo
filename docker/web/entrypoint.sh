@@ -1053,12 +1053,15 @@ vendor/bin/typo3 upgrade:run nrMcpAgent_dashboardWidgetSizes --no-interaction 2>
 #     on the live instance; a fresh stack from the seed did not list it.
 #   nrRepurpose_themeNrToLufox: nr-repurpose 0.18 dropped the theme "nr"; moves
 #     stored jobs to the theme "lufox".
+#   nrLlm_clearCriteriaModeModelUid: clears the model left in a configuration
+#     that was switched to criteria mode, or its usage is booked on that model.
 # A done wizard answers "already marked as done", so a reboot costs a lookup each.
 for wizard in backendUserLanguageMigration setup_userSettingsMigration \
     setup_userSettingsScrubbingMigration mediaFieldsZeroToNullUpdateWizard \
     nrLlm_providerApiTimeout120 nrLlm_stampProviderTrustZone \
     'BK2K\BootstrapPackage\Updates\FrameClassToOptionsUpdate' rteImageReferenceValidation \
-    nrVaultAuditHmacMigration nrRepurpose_themeNrToLufox; do
+    nrVaultAuditHmacMigration nrRepurpose_themeNrToLufox \
+    nrLlm_clearCriteriaModeModelUid; do
     echo "Running upgrade wizard $wizard..."
     vendor/bin/typo3 upgrade:run "$wizard" --no-interaction 2>&1 \
         || echo "WARNING: upgrade wizard $wizard failed" >&2
