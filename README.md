@@ -927,7 +927,9 @@ Three things the export leaves out:
 
 - Files. Uploads live in the fileadmin volume of the host; copy new ones to
   `data/fileadmin/falkenquell/` in the same pull request.
-- Drafts. Records that exist only in a workspace are removed from the dump.
+- Drafts. Records that exist only in a workspace are removed from the dump, and
+  so are landing page wizard drafts, nr-repurpose jobs and prompts saved in the
+  Cowriter dialog, because they hold text that demo users typed.
 - Records deleted for good. A seeded record that is also gone from the
   recycler comes back with the next deploy; leave deleted records in the
   recycler.

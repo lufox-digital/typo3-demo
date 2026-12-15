@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Fail if the database seed carries rows of a table that must stay empty.
 
-The seed is public, so chats, visitor input, logs, sessions, caches and
-credentials never belong in it. scripts/export-seed-sanitized.sh empties their
-tables; `make export-seed` and a dump taken by hand do not. This check reads the
-dump that is committed, and it keeps its own copy of the table list: an entry
-dropped from the export script is reported instead of passing unnoticed.
+The seed is public, so chats, visitor input, logs, sessions, caches, vault
+secrets and access tokens never belong in it. scripts/export-seed-sanitized.sh
+empties their tables; `make export-seed` and a dump taken by hand do not. This
+check reads the dump that is committed, and it keeps its own copy of the table
+list: an entry dropped from the export script is reported instead of passing
+unnoticed. Account and API client records are seed content and not checked.
 
 Usage: check-seed-tables.py [dump.sql.gz]   (default: data/db.sql.gz)
 
@@ -36,6 +37,7 @@ EMPTY_TABLES = frozenset(
         "sys_messenger_messages",
         "tx_aifilemetadata_token_usage",
         "tx_autotranslate_log",
+        "tx_cowriter_prompt",
         "tx_index_domain_model_log",
         "tx_mcpserver_access_tokens",
         "tx_mcpserver_oauth_codes",

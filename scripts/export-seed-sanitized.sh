@@ -76,6 +76,7 @@ EXCLUDED_TABLES="SELECT table_name FROM information_schema.tables
             'tx_sfeventmgt_domain_model_registration_fieldvalue',
             'tx_sfeventmgt_domain_model_customnotificationlog',
             'tx_aifilemetadata_token_usage', 'tx_autotranslate_log',
+            'tx_cowriter_prompt',
             'tx_index_domain_model_log',
             'tx_netresearchdemosite_social_webhook_receipt'
           ));"
