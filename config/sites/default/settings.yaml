@@ -22,3 +22,10 @@ plugin.tx_nrbrowserai_formassistant.settings.allowedDataSourceHosts: 'air-qualit
 nrllm:
   a2a:
     baseUrl: 'https://%env(TYPO3_DOMAIN)%/a2a'
+
+# The news detail page (/blog/detail) answers 404 without an article in the
+# address, so the sitemap must not list it.
+seo:
+  sitemap:
+    pages:
+      excludePagesRecursive: '86'
