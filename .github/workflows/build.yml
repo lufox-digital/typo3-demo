@@ -44,7 +44,7 @@ jobs:
       # gitlab-token, not http-basic: GITLAB_COMPOSER_TOKEN is a project access
       # token, and GitLab's API only accepts those via the PRIVATE-TOKEN header
       # (basic auth answers 404) — gitlab-token makes Composer send exactly that.
-      COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.GITHUB_TOKEN }}"}, "gitlab-token": {"git.netresearch.de": "${{ secrets.GITLAB_COMPOSER_TOKEN }}"}}'
+      COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.GITHUB_TOKEN }}"}, "gitlab-token": {"git.lufox.de": "${{ secrets.GITLAB_COMPOSER_TOKEN }}"}}'
 
   # GitHub-issued SBOM attestation on top of the Cosign one, verifiable with
   # `gh attestation verify oci://<image>@<digest> --owner lufox-digital`. Separate
@@ -105,7 +105,7 @@ jobs:
   # local daemon under the tag compose.yml names.
   #
   # Forks are excluded: the build needs COMPOSER_AUTH for the private
-  # git.netresearch.de VCS repository, and secrets are not exposed to them.
+  # git.lufox.de VCS repository, and secrets are not exposed to them.
   validate:
     runs-on: ubuntu-latest
     needs: build
@@ -145,7 +145,7 @@ jobs:
       - name: Build the image under test
         if: github.event_name == 'pull_request'
         env:
-          COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.GITHUB_TOKEN }}"}, "gitlab-token": {"git.netresearch.de": "${{ secrets.GITLAB_COMPOSER_TOKEN }}"}}'
+          COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.GITHUB_TOKEN }}"}, "gitlab-token": {"git.lufox.de": "${{ secrets.GITLAB_COMPOSER_TOKEN }}"}}'
         run: |
           # Pre-flight, because this step failed once with "Invalid credentials"
           # against git.netresearch.de while the `build` job resolved the very
