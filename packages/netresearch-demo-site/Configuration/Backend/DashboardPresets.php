@@ -9,14 +9,14 @@ declare(strict_types=1);
  * from every active package in dependency-sorted order (later packages win via
  * array_merge). This site package depends on typo3/cms-dashboard, so it is
  * sorted after it and this 'default' definition replaces the core one. Every
- * backend user's auto-created dashboard therefore shows the Netresearch demo
- * cards on first open.
+ * backend user's auto-created dashboard therefore shows the Lufox demo cards
+ * on first open.
  */
 
 return [
     'default' => [
-        'title' => 'Netresearch Demo',
-        'description' => 'Overview of the Netresearch TYPO3 extensions showcased on this demo instance.',
+        'title' => 'Lufox Demo',
+        'description' => 'Overview of the TYPO3 extensions by Lufox showcased on this demo instance.',
         'iconIdentifier' => 'content-dashboard',
         'defaultWidgets' => [
             'nrdemo.llm',
@@ -45,8 +45,8 @@ return [
     // only auto-create the first dashboard, so this one is also seeded into
     // be_dashboards for the existing demo users in data/seed-extensions.sql.
     'netresearch-widgets' => [
-        'title' => 'Netresearch Widgets',
-        'description' => 'Live dashboard widgets provided by the Netresearch extensions (nr-llm, nr-vault, passkeys).',
+        'title' => 'Lufox Widgets',
+        'description' => 'Live dashboard widgets provided by the Lufox extensions (nr-llm, nr-vault, passkeys).',
         'iconIdentifier' => 'content-widget-chart-bar',
         'defaultWidgets' => [
             'nrllm-monthly-cost',

@@ -1,6 +1,6 @@
 {
     "name": "netresearch/falkenquell-site",
-    "description": "Falkenquell - Site package for the fictional town Falkenquell in the Netresearch TYPO3 Demo",
+    "description": "Falkenquell - Site package for the fictional town Falkenquell in the Lufox TYPO3 demo",
     "license": "GPL-2.0-or-later",
     "type": "typo3-cms-extension",
     "require": {

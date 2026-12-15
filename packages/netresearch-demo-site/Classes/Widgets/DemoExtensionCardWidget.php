@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * This file is part of the Netresearch TYPO3 Demo.
+ * This file is part of the Lufox TYPO3 demo.
  *
  * It is free software; you can redistribute it and/or modify it under
  * the terms of the GNU General Public License, either version 2
@@ -22,7 +22,7 @@ use TYPO3\CMS\Dashboard\Widgets\WidgetConfigurationInterface;
 use TYPO3\CMS\Dashboard\Widgets\WidgetInterface;
 
 /**
- * Reusable dashboard card presenting one Netresearch demo extension.
+ * Reusable dashboard card presenting one demo extension.
  *
  * Options (set per widget instance in Services.yaml):
  * - description  string        1-2 sentences on what the extension does

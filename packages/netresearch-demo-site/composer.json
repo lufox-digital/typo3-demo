@@ -1,6 +1,6 @@
 {
     "name": "netresearch/typo3-demo-site",
-    "description": "Netresearch Demo Site - Site package for the Netresearch TYPO3 Demo",
+    "description": "Lufox Demo Site - Site package for the Lufox TYPO3 demo",
     "license": "GPL-2.0-or-later",
     "type": "typo3-cms-extension",
     "require": {

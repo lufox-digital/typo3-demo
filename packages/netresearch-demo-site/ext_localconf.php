@@ -27,6 +27,11 @@ $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['backend']['loginHighlightColor'] = '#
 $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['backend']['loginBackgroundImage'] = 'EXT:netresearch_demo_site/Resources/Public/Images/Backend/cosmic-bg.webp';
 $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['backend']['loginLogo'] = 'EXT:netresearch_demo_site/Resources/Public/Images/Backend/lufox-logo.svg';
 $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['backend']['loginLogoAlt'] = 'Lufox';
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['backend']['loginFootnote'] = 'Lufox Digital GmbH';
+// The logo in the top bar is a blue tile with the white head, because one file
+// serves the light and the dark scheme.
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['backend']['backendLogo'] = 'EXT:netresearch_demo_site/Resources/Public/Images/Backend/backend-logo.svg';
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['backend']['backendFavicon'] = 'EXT:netresearch_demo_site/Resources/Public/Icons/favicon.ico';
 $GLOBALS['TYPO3_CONF_VARS']['BE']['stylesheets']['netresearch_demo_site'] = 'EXT:netresearch_demo_site/Resources/Public/Css/Backend/login.css';
 
 // Route ERROR-level (and above) log records to the database log (sys_log) in

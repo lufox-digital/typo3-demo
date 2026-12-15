@@ -1,4 +1,4 @@
-# Netresearch Demo Site RTE Configuration
+# Lufox Demo Site RTE Configuration
 # Extends Bootstrap Package's RTE preset with the rte_ckeditor_image and Cowriter
 # plugins, and defines our own CKEditor 5 toolbar below.
 #
