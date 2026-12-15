@@ -2,7 +2,8 @@
 # (demo:schema:remove-leftovers) deletes from the database. README.md#schema-leftovers
 # explains the command.
 #
-# Every object here was a removal suggestion of Maintenance > Analyze Database
+# Except where a comment says otherwise, every object here was a removal
+# suggestion of Maintenance > Analyze Database
 # Structure on the live instance (Deploy (Update) run 41196474472, see #397):
 # left over from extensions and core versions this project no longer
 # installs. No ext_tables.sql and no TCA of the locked packages defines any of
@@ -73,6 +74,8 @@ columns:
   tx_scheduler_task_group: [cruser_id]
 indexes:
   sys_log: [parent]
+  # Core 14.3.14 replaces these three with the combined index `queue`.
+  sys_messenger_messages: [available_at, delivered_at, queue_name]
   sys_refindex: [lookup_uid]
   sys_template: [t3ver_oid]
   tx_extensionmanager_domain_model_extension: [parent]
