@@ -635,7 +635,8 @@ text or JSON file.
   `netresearch/nr-llm`, which shows nr-llm's settings in the Site Settings module.
 - **nginx.** `nginx.conf` denies every path with a dot segment (`.git`, `.env`
   and the like). One exact location lets `/a2a/.well-known/agent-card.json`
-  through to TYPO3; every other dot path stays denied.
+  through to TYPO3. Another serves `/.well-known/security.txt` as a static file;
+  every other dot path stays denied.
 - **Switches.** The entrypoint block `nr_llm_a2a` in `additional.php` turns on the
   server role, push notifications and client files.
 - **Records.** The entrypoint seeds them after `extension:setup`, found by name,
