@@ -250,7 +250,7 @@ signs in and never submits a form.
 ```bash
 cd tests/browser
 npm ci
-npx playwright install --only-shell chromium
+npm run install-browser
 BASE_URL=https://typo3-demo.lufox.de npm test
 ```
 

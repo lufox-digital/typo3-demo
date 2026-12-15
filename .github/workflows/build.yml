@@ -1388,7 +1388,7 @@ jobs:
         working-directory: tests/browser
         run: |
           npm ci --ignore-scripts
-          npx playwright install --with-deps --only-shell chromium
+          npm run install-browser -- --with-deps
 
       - name: Browser and accessibility tests
         working-directory: tests/browser
@@ -1401,7 +1401,7 @@ jobs:
           # above pin it, so a broken certificate does not go unnoticed.
           E2E_IGNORE_HTTPS_ERRORS: '1'
           E2E_WORKERS: '4'
-        run: npx playwright test
+        run: npm test
 
       # observed/ holds every accessibility violation of this run; with it,
       # update-baseline.mjs can rewrite the baseline without a local stack.

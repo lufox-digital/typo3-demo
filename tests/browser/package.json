@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test": "playwright test",
+    "install-browser": "playwright install --only-shell chromium",
     "baseline": "node update-baseline.mjs"
   },
   "devDependencies": {

@@ -22,7 +22,9 @@ for (const { place, findings } of runs) {
 
 const violations = {};
 for (const [rule, selector, place] of entries.sort((a, b) => (a.join('\n') < b.join('\n') ? -1 : 1))) {
-  ((violations[rule] ??= {})[selector] ??= []).push(place);
+  violations[rule] ??= {};
+  violations[rule][selector] ??= [];
+  violations[rule][selector].push(place);
 }
 writeFileSync(file, JSON.stringify({ ...current, violations }, null, 2) + '\n');
 console.log(`${entries.length} known violations in ${new Set(entries.map(([, , place]) => place)).size} places`);

@@ -49,6 +49,8 @@ export function recordFindings(place: string, findings: Finding[]): void {
   );
 }
 
+const byText = (a: string, b: string) => a.localeCompare(b, 'en');
+
 export function compareWithBaseline(place: string, findings: Finding[]) {
   const known = new Set<string>();
   for (const [rule, selectors] of Object.entries(baseline)) {
@@ -60,7 +62,7 @@ export function compareWithBaseline(place: string, findings: Finding[]) {
   }
   const found = new Set(findings.map(({ rule, selector }) => `${rule}: ${selector}`));
   return {
-    added: [...found].filter((entry) => !known.has(entry)).sort(),
-    fixed: [...known].filter((entry) => !found.has(entry)).sort(),
+    added: [...found].filter((entry) => !known.has(entry)).sort(byText),
+    fixed: [...known].filter((entry) => !found.has(entry)).sort(byText),
   };
 }
