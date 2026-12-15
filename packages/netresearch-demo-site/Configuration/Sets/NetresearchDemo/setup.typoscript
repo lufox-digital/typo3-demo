@@ -127,8 +127,8 @@ page {
             logo {
                 type = ImageObject
                 properties {
-                    url.value = {getIndpEnv:TYPO3_REQUEST_HOST}{asset:EXT:netresearch_demo_site/Resources/Public/Images/lufox-logo.svg}
-                    url.insertData = 1
+                    url.data = getIndpEnv:TYPO3_REQUEST_HOST
+                    url.dataWrap = |{asset:EXT:netresearch_demo_site/Resources/Public/Images/lufox-logo.svg}
                     width = 1340
                     height = 335
                 }

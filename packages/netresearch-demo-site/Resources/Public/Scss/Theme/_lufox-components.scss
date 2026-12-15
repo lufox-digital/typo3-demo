@@ -45,6 +45,14 @@ figcaption {
     background: var(--lx-surface-100);
 }
 
+// Three cards in a row leave little room for text on a tablet
+@include media-breakpoint-down(lg) {
+    .card-group-element .card {
+        --#{$prefix}card-spacer-y: 1.25rem;
+        --#{$prefix}card-spacer-x: 1.25rem;
+    }
+}
+
 .frame[class*="frame-background-"] {
     .card,
     .accordion-item,
