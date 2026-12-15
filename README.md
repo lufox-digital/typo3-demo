@@ -917,10 +917,28 @@ help here: `make update` leaves an unchanged Caddy container running.
 Editors change content on live for two different reasons, and each has its own
 way of handling the result.
 
+What a **Deploy (Update)** does to a changed record depends on where the record
+comes from:
+
+- Records that only exist in `data/db.sql.gz` (home page, footer, example
+  pages, news) keep the editor's version. Where `data/seed-extensions.sql`
+  has to change such a record, it either matches the old wording in its
+  `WHERE` clause or runs once per database: a row in `sys_registry`
+  (namespace `netresearch-demo/seed`) records that it ran, for example
+  `lufoxBaseRecords` for the company name, the footer, the contact page, the
+  imprint and the privacy page. Delete that row to run the change again.
+- Records that `data/seed-extensions.sql` writes itself (the extension pages
+  with their introduction and contact boxes, the diagrams, the backend chat
+  prompt) get the text of the file again with every deploy. Change those in
+  the file; an edit on live is lost.
+- Files in `data/fileadmin` reach live only when no file of that name exists
+  there. Give a replaced file a new name. The directories with the extension
+  icons, screenshots, diagrams and repurpose examples are the exception: they
+  are copied over the old ones at every start.
+
 **Changes that should stay** (refining the example site). Edit in the live
-workspace as usual. Every **Deploy (Update)** keeps these changes, because the
-seed only inserts missing records. They are part of a fresh install only after
-they went back into the repository:
+workspace as usual. They are part of a fresh install only after they went back
+into the repository:
 
 1. Run the **Export DB Seed** workflow. It dumps the whole instance, both
    sites, without login credentials, API keys, vault secrets, access tokens,
