@@ -224,7 +224,9 @@ VALUES (9652, 95, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 316, 316, 'textpic', ''
 -- new file, so every reference (footer logo 294, downloads 299, 301, 302 and
 -- 307, inline image uid 235) follows without a change. The old identifier in
 -- the WHERE clause makes each statement a no-op once applied.
--- The footer is a dark surface in the theme, so 237 takes the dark variant.
+-- The footer is a dark surface in the theme, so 237 takes the dark variant. The
+-- theme shows its own footer logo and hides an image in the footer whose name
+-- contains "logo-240px"; keep that part of the name, or the logo appears twice.
 UPDATE sys_file
    SET identifier = '/user_upload/images/lufox-logo.svg', identifier_hash = 'c8d6aeaf3e804af815c439efe4032289e8f4caaa', name = 'lufox-logo.svg',
        extension = 'svg', mime_type = 'image/svg+xml', type = 2, sha1 = 'b7e6ace18bc475a77739cf7e4cb51b78efea5944', size = 3536,
@@ -246,14 +248,14 @@ UPDATE sys_file_metadata m JOIN sys_file f ON f.uid = m.file
  WHERE f.uid = 236 AND f.identifier = '/user_upload/images/lufox-logo-dark.svg' AND (m.width <> 1340 OR m.height <> 335);
 
 UPDATE sys_file
-   SET identifier = '/user_upload/images/lufox-logo-dark-240px.svg', identifier_hash = '266dcd50de3fab3b7d1c0a969b180241b4dbdf4f', name = 'lufox-logo-dark-240px.svg',
+   SET identifier = '/user_upload/images/lufox-dark-logo-240px.svg', identifier_hash = 'e5a465638cb5406e0655355ad50485a2d869b99f', name = 'lufox-dark-logo-240px.svg',
        extension = 'svg', mime_type = 'image/svg+xml', type = 2, sha1 = '1e5be2b47f7b6cc42c6d49dd8446995ee955bd3c', size = 3530,
        missing = 0, tstamp = 1797292800, last_indexed = 1797292800, modification_date = 1797292800
  WHERE uid = 237 AND storage = 1
    AND identifier = '/user_upload/images/netresearch-logo-240px.png';
 UPDATE sys_file_metadata m JOIN sys_file f ON f.uid = m.file
    SET m.width = 240, m.height = 60, m.tstamp = 1797292800
- WHERE f.uid = 237 AND f.identifier = '/user_upload/images/lufox-logo-dark-240px.svg' AND (m.width <> 240 OR m.height <> 60);
+ WHERE f.uid = 237 AND f.identifier = '/user_upload/images/lufox-dark-logo-240px.svg' AND (m.width <> 240 OR m.height <> 60);
 
 UPDATE sys_file
    SET identifier = '/user_upload/images/Downloads/lufox-logo-download.svg', identifier_hash = 'c3a49160440a5fe76e11b20cff55a4c4246da388', name = 'lufox-logo-download.svg',
