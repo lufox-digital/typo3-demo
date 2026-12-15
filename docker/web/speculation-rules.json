@@ -1,0 +1,43 @@
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          {
+            "href_matches": [
+              "/extensions",
+              "/extensions/*",
+              "/de/erweiterungen",
+              "/de/erweiterungen/*",
+              "/content-examples",
+              "/content-examples/*",
+              "/de/inhaltsbeispiele",
+              "/de/content-examples/*",
+              "/page-examples",
+              "/page-examples/*",
+              "/de/seitenbeispiele",
+              "/de/page-examples/*",
+              "/pages",
+              "/pages/*",
+              "/de/seitenlayouts",
+              "/de/pages/*",
+              "/blog",
+              "/de/blog"
+            ]
+          },
+          {
+            "not": {
+              "href_matches": "/*\\?(.+)"
+            }
+          },
+          {
+            "not": {
+              "selector_matches": "[download], [target]:not([target=\"_self\"]), [rel~=\"nofollow\"]"
+            }
+          }
+        ]
+      },
+      "eagerness": "conservative"
+    }
+  ]
+}
