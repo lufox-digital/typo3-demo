@@ -1,0 +1,17 @@
+{
+  "name": "typo3-demo-browser-tests",
+  "private": true,
+  "description": "Browser and accessibility tests of the TYPO3 demo",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "baseline": "node update-baseline.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0"
+  }
+}
