@@ -1,0 +1,6 @@
+# RFC 9116. Renew Expires before it runs out: scripts/check-security-txt.py
+Contact: mailto:security@lufox.de
+Expires: 2027-12-02T00:00:00Z
+Preferred-Languages: de, en
+Canonical: https://typo3-demo.lufox.de/.well-known/security.txt
+Canonical: https://typo3-demo.netresearch.de/.well-known/security.txt
