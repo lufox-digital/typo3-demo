@@ -331,7 +331,9 @@ def box(x, y, w, h, title, body="", *, fill="#FFFFFF", stroke=BORDER,
 MARKER_COLOURS = (TEXT, PRIMARY, ACCENT)
 
 
-def arrow(x1, y1, x2, y2, label="", *, colour=TEXT, dashed=False, above=True):
+def arrow(x1, y1, x2, y2, label="", *, colour=TEXT, dashed=False, above=True, label_at=None):
+    # A label sits above or below the middle of a horizontal arrow. On a vertical
+    # or diagonal arrow that puts it on the line: `label_at` names its start.
     # An arrow whose colour has no marker renders without a head -- silently in a
     # browser, and as a crash in cairosvg. Fail here instead.
     assert colour in MARKER_COLOURS, f"no arrow head defined for {colour}"
@@ -343,11 +345,13 @@ def arrow(x1, y1, x2, y2, label="", *, colour=TEXT, dashed=False, above=True):
         + " />"
     ]
     if label:
-        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
-        dy = -12 if above else 24
+        if label_at:
+            (x, y), anchor = label_at, "start"
+        else:
+            x, y, anchor = (x1 + x2) / 2, (y1 + y2) / 2 + (-12 if above else 24), "middle"
         out.append(
-            f'<text x="{mx}" y="{my + dy}" font-family="{FONT}" font-size="14" '
-            f'fill="{colour}" text-anchor="middle">{esc(label)}</text>'
+            f'<text x="{x}" y="{y}" font-family="{FONT}" font-size="14" '
+            f'fill="{colour}" text-anchor="{anchor}">{esc(label)}</text>'
         )
     return "\n".join(out)
 
@@ -543,9 +547,9 @@ D["nr-scheduler"] = (
         arrow(310, 190, 370, 190),
         primary(380, 130, 260, 120, "In this context?", "Production / Staging / …"),
         arrow(650, 165, 720, 135, "yes", colour=PRIMARY),
-        arrow(650, 220, 720, 385, "no", above=False),
+        arrow(650, 220, 720, 385, "no", label_at=(694, 290)),
         box(730, 90, 420, 85, "Runs", "", stroke=PRIMARY),
-        arrow(940, 185, 940, 235, "on failure", colour=ACCENT),
+        arrow(940, 185, 940, 235, "on failure", colour=ACCENT, label_at=(952, 214)),
         box(730, 245, 420, 110, "E-mail to configured recipients",
             "own subject and message — not just a red row in the module"),
         box(730, 370, 420, 85, "Skipped, and says so", ""),
