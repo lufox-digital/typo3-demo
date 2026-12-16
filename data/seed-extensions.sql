@@ -478,7 +478,7 @@ VALUES (400, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'RTE CKEditor Imag
 
 <h3 class="fw-bold mb-2" style="font-size: 1rem;">Block Image</h3>
 <p class="text-muted mb-2" style="font-size: 1rem;">A standalone image inserted via CKEditor — rendered with responsive srcset:</p>
-<p><img src="/fileadmin/user_upload/images/Home/lufox-rte-block-image.webp" alt="Illustration of a text editor with a picture between lines of text" width="800" height="534" data-htmlarea-file-uid="9605" data-htmlarea-file-table="sys_file"></p>
+<p><img class="img-fluid" src="/fileadmin/user_upload/images/Home/lufox-rte-block-image.webp" alt="Illustration of a text editor with a picture between lines of text" width="800" height="534" data-htmlarea-file-uid="9605" data-htmlarea-file-table="sys_file"></p>
 
 <h3 class="fw-bold mb-2 mt-4" style="font-size: 1rem;">Inline Image in Text</h3>
 <p style="font-size: 1rem;">Text can contain inline images like this <img class="image image-inline" src="/fileadmin/user_upload/images/lufox-logo.svg" alt="inline logo" width="60" data-htmlarea-file-uid="235" data-htmlarea-file-table="sys_file"> logo that flows naturally within the paragraph.</p>
@@ -500,7 +500,7 @@ ON DUPLICATE KEY UPDATE
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (601, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'text', 'Click-to-Enlarge (Lightbox) — Live Demo',
 '<p class="text-muted mb-2" style="font-size: 1rem;">Click the image below to see the zoom popup. Because this is a regular Text element, its rich text is processed by <code>lib.parseFunc_RTE</code>, so rte_ckeditor_image turns the <code>data-htmlarea-zoom</code> image into a click-to-enlarge link:</p>
-<p><img src="/fileadmin/user_upload/images/Home/lufox-rte-lightbox.webp" alt="Enlarge the picture: a small preview next to the same picture in large size" width="400" height="267" data-htmlarea-file-uid="9606" data-htmlarea-file-table="sys_file" data-htmlarea-zoom="true"></p>',
+<p><img class="img-fluid" src="/fileadmin/user_upload/images/Home/lufox-rte-lightbox.webp" alt="Enlarge the picture: a small preview next to the same picture in large size" width="400" height="267" data-htmlarea-file-uid="9606" data-htmlarea-file-table="sys_file" data-htmlarea-zoom="true"></p>',
 0, 150, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
@@ -3600,7 +3600,7 @@ VALUES (9201, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 400, 400, 'html', 'RTE
 
 <h3 class="fw-bold mb-2" style="font-size: 1rem;">Block-Bild</h3>
 <p class="text-muted mb-2" style="font-size: 1rem;">Ein eigenständiges Bild, im CKEditor eingefügt und mit responsivem srcset ausgegeben:</p>
-<p><img src="/fileadmin/user_upload/images/Home/lufox-rte-block-image.webp" alt="Illustration eines Texteditors mit einem Bild zwischen Textzeilen" width="800" height="534" data-htmlarea-file-uid="9605" data-htmlarea-file-table="sys_file"></p>
+<p><img class="img-fluid" src="/fileadmin/user_upload/images/Home/lufox-rte-block-image.webp" alt="Illustration eines Texteditors mit einem Bild zwischen Textzeilen" width="800" height="534" data-htmlarea-file-uid="9605" data-htmlarea-file-table="sys_file"></p>
 
 <h3 class="fw-bold mb-2 mt-4" style="font-size: 1rem;">Inline-Bild im Text</h3>
 <p style="font-size: 1rem;">Text kann Inline-Bilder enthalten, etwa dieses <img class="image image-inline" src="/fileadmin/user_upload/images/lufox-logo.svg" alt="Inline-Logo" width="60" data-htmlarea-file-uid="235" data-htmlarea-file-table="sys_file"> Logo, das ganz normal im Absatz mitläuft.</p>
@@ -3617,7 +3617,7 @@ ON DUPLICATE KEY UPDATE
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9202, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 601, 601, 'text', 'Klick zum Vergrößern (Lightbox) — Live-Demo',
 '<p class="text-muted mb-2" style="font-size: 1rem;">Ein Klick auf das Bild unten öffnet das Zoom-Popup. Weil dies ein normales Text-Element ist, läuft sein Rich Text durch <code>lib.parseFunc_RTE</code> — und erst dadurch macht rte_ckeditor_image aus dem <code>data-htmlarea-zoom</code>-Bild einen Link zum Vergrößern:</p>
-<p><img src="/fileadmin/user_upload/images/Home/lufox-rte-lightbox.webp" alt="Bild vergrößern: kleine Vorschau neben demselben Bild in groß" width="400" height="267" data-htmlarea-file-uid="9606" data-htmlarea-file-table="sys_file" data-htmlarea-zoom="true"></p>',
+<p><img class="img-fluid" src="/fileadmin/user_upload/images/Home/lufox-rte-lightbox.webp" alt="Bild vergrößern: kleine Vorschau neben demselben Bild in groß" width="400" height="267" data-htmlarea-file-uid="9606" data-htmlarea-file-table="sys_file" data-htmlarea-zoom="true"></p>',
 0, 150, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
