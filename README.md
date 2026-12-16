@@ -973,7 +973,10 @@ comes from:
   `lufoxBaseRecords` for the company name, the footer, the contact page, the
   imprint, the privacy page and the hidden menu entry "rss", and
   `lufoxGraphics` for the graphics that replaced the staff photos. Delete the
-  row to run its change again.
+  row to run its change again. `lufoxGraphics` then changes only the places that
+  still show the old photo. It needs the file records of the graphics (uid 9600
+  to 9626) under their original names: if an editor renamed one, give it its old
+  name back first, or every deploy stops with `SEED-PROBLEM`.
 - Records that `data/seed-extensions.sql` writes itself (the extension pages
   with their introduction and contact boxes, the diagrams, the backend chat
   prompt) get the text of the file again with every deploy. Change those in

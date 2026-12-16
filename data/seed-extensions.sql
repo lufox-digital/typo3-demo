@@ -149,7 +149,12 @@ UPDATE tt_content
 -- 1 on a fresh install: every run of this file leaves the sentinel page 9999
 -- (see "uid band sentinel" below), and data/db.sql.gz does not have it. Read
 -- before this run inserts it; "Graphics instead of the staff photos" uses it.
-SET @seed_first_run = (SELECT COUNT(*) = 0 FROM pages WHERE uid = 9999);
+-- The sentinel is soft-deleted, so an emptied Recycler removes it. The
+-- sys_registry row firstImport, which that section leaves, still marks the
+-- install as an existing one then.
+SET @seed_first_run = (SELECT COUNT(*) = 0 FROM pages WHERE uid = 9999)
+  AND NOT EXISTS (SELECT 1 FROM sys_registry
+                   WHERE entry_namespace = 'netresearch-demo/seed' AND entry_key = 'firstImport');
 
 -- =============================================================================
 -- Base records that name the company: one-time change to Lufox
@@ -161,7 +166,10 @@ SET @seed_first_run = (SELECT COUNT(*) = 0 FROM pages WHERE uid = 9999);
 --
 -- The change runs once per database, recorded as a sys_registry row
 -- (netresearch-demo/seed, lufoxBaseRecords). Later deploys leave the records to
--- the editors. To run it again, delete that row.
+-- the editors. To run it again, delete that row. The transaction saves the texts
+-- and the row together: a run that stops in between changes nothing, so the next
+-- one cannot overwrite what an editor corrected after it.
+START TRANSACTION;
 SET @lufox_base = (SELECT COUNT(*) FROM sys_registry
                     WHERE entry_namespace = 'netresearch-demo/seed' AND entry_key = 'lufoxBaseRecords');
 
@@ -217,6 +225,7 @@ UPDATE pages SET nav_hide = 1
 
 INSERT IGNORE INTO sys_registry (entry_namespace, entry_key, entry_value)
 VALUES ('netresearch-demo/seed', 'lufoxBaseRecords', 'b:1;');
+COMMIT;
 
 -- --- German versions of the imprint and the privacy page ---------------------
 -- The privacy page already has its German page record (uid 177, further down), so
@@ -474,6 +483,8 @@ DELETE m FROM sys_file_metadata m JOIN seed_removed_files g ON g.uid = m.file;
 DELETE p FROM sys_file_processedfile p JOIN seed_removed_files g ON g.uid = p.original;
 DELETE f FROM sys_file f JOIN seed_removed_files g ON g.uid = f.uid;
 DROP TEMPORARY TABLE seed_removed_files;
+INSERT IGNORE INTO sys_registry (entry_namespace, entry_key, entry_value)
+VALUES ('netresearch-demo/seed', 'firstImport', 'b:1;');
 
 -- =============================================================================
 -- Home page outline: one h1, and no skipped level under it

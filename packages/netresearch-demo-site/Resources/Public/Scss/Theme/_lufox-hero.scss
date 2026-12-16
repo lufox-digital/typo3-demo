@@ -14,8 +14,13 @@
     }
 }
 
-.carousel-item {
+// The light layout keeps the colours of a light surface
+.carousel-item:not(.carousel-item-layout-light):not(.carousel-item-layout-secondary) {
     @include lx-on-dark;
+}
+
+.carousel-item-layout-secondary {
+    @include lx-on-blue;
 }
 
 // The text of a slide needs more room in the larger type of this theme

@@ -11,7 +11,8 @@
     h6 {
         color: var(--lx-surface-100);
     }
-    a:hover {
+    // A button brings its own hover colours
+    a:not(.btn):hover {
         color: var(--lx-brand-blue-light) !important;
     }
 }
