@@ -1017,6 +1017,11 @@ if [ -f var/.seed-extensions-pending ] && [ -f /var/www/data/seed-extensions.sql
         printf '%s\n' "$SEED_OUT" | grep '^SEED-PROBLEM:' >&2
         echo "WARNING: seed-extensions.sql reported SEED-PROBLEM lines (above); make seed-extensions fails on them" >&2
     fi
+    # The import writes records and file references past the DataHandler. Without
+    # this run the Filelist module offers a file in use for deletion without a
+    # warning. A deploy does the same at the end of `make update`.
+    vendor/bin/typo3 referenceindex:update --quiet \
+        || echo "WARNING: referenceindex:update failed (exit $?)" >&2
 fi
 
 # The seed ships its accounts without a password. TYPO3 refuses their login, so
