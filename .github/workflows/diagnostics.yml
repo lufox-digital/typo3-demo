@@ -108,12 +108,12 @@ jobs:
               ip -6 route show 2>&1 || true
               echo "===== ipv6: listeners on :80 and :443"
               ss -ltnH 2>&1 | awk "\$4 ~ /:(80|443)\$/" || true
-              echo "===== ipv6: own address, Host typo3-demo.netresearch.de"
+              echo "===== ipv6: own address, Host typo3-demo.lufox.de"
               aaaa=$(ip -6 addr show scope global | awk "/inet6/ {sub(/\/.*/, \"\", \$2); print \$2; exit}")
               echo "address: ${aaaa:-none}"
               if [ -n "$aaaa" ]; then
                 curl -6 -sS -o /dev/null --max-time 15 -w "HTTP %{http_code}\n" \
-                  --resolve "typo3-demo.netresearch.de:443:[$aaaa]" https://typo3-demo.netresearch.de/ 2>&1 || true
+                  --resolve "typo3-demo.lufox.de:443:[$aaaa]" https://typo3-demo.lufox.de/ 2>&1 || true
               fi
               echo "===== ipv6: egress control (www.google.com)"
               curl -6 -sS -o /dev/null --max-time 15 -w "HTTP %{http_code}\n" https://www.google.com/ 2>&1 || true

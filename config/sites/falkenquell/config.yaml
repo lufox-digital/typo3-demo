@@ -1,4 +1,4 @@
-base: 'https://ai-demo.netresearch.de/'
+base: 'https://ai-demo.lufox.de/'
 baseVariants:
   - base: 'https://falkenquell.netresearch.local/'
     condition: 'applicationContext matches "#^Development#"'

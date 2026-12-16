@@ -1,7 +1,7 @@
 # Lufox TYPO3 Demo
 
 A reproducible, disposable TYPO3 14 showcase for the Lufox extension suite.
-Live at **<https://typo3-demo.netresearch.de/>**.
+Live at **<https://typo3-demo.lufox.de/>**.
 
 The instance runs the **same container stack in local dev and in production**
 (web, worker, MariaDB, Valkey, Caddy) so what you see locally matches the
@@ -886,8 +886,8 @@ dashboard in `sys_registry`; later edits by the user are kept. The new cache `nr
 
 A second site in the same instance: the fictional town of Falkenquell, with its
 own page tree, site package (`packages/falkenquell-site`), German and English
-content, news, events and forms. It answers on `ai-demo.netresearch.de` and
-`ai-demo.lufox.de` and sits behind basic auth until it is announced.
+content, news, events and forms. It answers on `ai-demo.lufox.de` and
+`ai-demo.netresearch.de` and sits behind basic auth until it is announced.
 
 **Records.** `data/seed-falkenquell.sql` holds every record of the site in the
 seed uid band (9300 and up, rules at the top of `data/seed-extensions.sql`) and
@@ -911,15 +911,15 @@ on stderr, and `config/sites/falkenquell` has to follow any page that moved.
 volume through the fileadmin sync in `entrypoint.sh`. The forms are
 `form_definition` records in the seed, not YAML files.
 
-**Domain.** `TYPO3_ADDITIONAL_DOMAINS` (default `ai-demo.netresearch.de`) adds
+**Domain.** `TYPO3_ADDITIONAL_DOMAINS` (default `ai-demo.lufox.de`) adds
 hosts to `trustedHostsPattern` through a managed block in
 `config/system/additional.php` on every boot; `settings.php` only gets its
 pattern on first boot. Caddy serves `FALKENQUELL_DOMAIN` (same default) with
 the proxy settings of the main site, plus basic auth.
 
 **Further names.** Caddy also serves `TYPO3_DOMAIN_ALIASES` (default
-`typo3-demo.lufox.de`) for the main site and `FALKENQUELL_DOMAIN_ALIASES`
-(default `ai-demo.lufox.de`) for Falkenquell. A TYPO3 site matches a single
+`typo3-demo.netresearch.de`) for the main site and `FALKENQUELL_DOMAIN_ALIASES`
+(default `ai-demo.netresearch.de`) for Falkenquell. A TYPO3 site matches a single
 base host (`baseVariants` select one base, not several), and production sets
 `TYPO3_SITE_BASE` to an absolute URL in its `.env`. So Caddy hands an alias
 to TYPO3 as the site's own name (`TYPO3_DOMAIN` or `FALKENQUELL_DOMAIN`) in

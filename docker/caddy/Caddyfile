@@ -73,7 +73,7 @@
 # TYPO3_DOMAIN_ALIASES: further names of the main site. TYPO3 gets
 # TYPO3_DOMAIN for them: a host's .env may set TYPO3_SITE_BASE to an absolute
 # URL (production does), and then no other host matches the site.
-{$TYPO3_DOMAIN_ALIASES:typo3-demo.lufox.de} {
+{$TYPO3_DOMAIN_ALIASES:typo3-demo.netresearch.de} {
     import typo3 {$TYPO3_DOMAIN:localhost}
 }
 
@@ -87,7 +87,7 @@
     }
 }
 
-{$FALKENQUELL_DOMAIN:ai-demo.netresearch.de} {
+{$FALKENQUELL_DOMAIN:ai-demo.lufox.de} {
     import falkenquell_auth
     import typo3 {hostport}
 }
@@ -95,7 +95,7 @@
 # FALKENQUELL_DOMAIN_ALIASES: further names of the site. A TYPO3 site has one
 # base host (baseVariants pick one base, not several), so TYPO3 gets
 # FALKENQUELL_DOMAIN for these names; absolute URLs it builds name that host.
-{$FALKENQUELL_DOMAIN_ALIASES:ai-demo.lufox.de} {
+{$FALKENQUELL_DOMAIN_ALIASES:ai-demo.netresearch.de} {
     import falkenquell_auth
-    import typo3 {$FALKENQUELL_DOMAIN:ai-demo.netresearch.de}
+    import typo3 {$FALKENQUELL_DOMAIN:ai-demo.lufox.de}
 }
