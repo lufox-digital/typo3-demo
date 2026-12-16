@@ -31,7 +31,7 @@ services:
       # Further hosts TYPO3 answers (space separated), added to
       # trustedHostsPattern on every boot: the Falkenquell site. Caddy hands
       # the *_DOMAIN_ALIASES names to TYPO3 as the site's own host.
-      TYPO3_ADDITIONAL_DOMAINS: ${TYPO3_ADDITIONAL_DOMAINS:-ai-demo.netresearch.de}
+      TYPO3_ADDITIONAL_DOMAINS: ${TYPO3_ADDITIONAL_DOMAINS:-ai-demo.lufox.de}
       TYPO3_SITE_BASE: ${TYPO3_SITE_BASE:-/}
       TYPO3_ENCRYPTION_KEY: ${TYPO3_ENCRYPTION_KEY:-}
       TYPO3_INSTALL_TOOL_PASSWORD: ${TYPO3_INSTALL_TOOL_PASSWORD:-joh316}
@@ -635,11 +635,11 @@ services:
       - caddy-config-v2:/config
     environment:
       TYPO3_DOMAIN: ${TYPO3_DOMAIN:-localhost}
-      FALKENQUELL_DOMAIN: ${FALKENQUELL_DOMAIN:-ai-demo.netresearch.de}
+      FALKENQUELL_DOMAIN: ${FALKENQUELL_DOMAIN:-ai-demo.lufox.de}
       # Further names Caddy serves for each site (space separated); the
       # Caddyfile says how TYPO3 sees them.
-      TYPO3_DOMAIN_ALIASES: ${TYPO3_DOMAIN_ALIASES:-typo3-demo.lufox.de}
-      FALKENQUELL_DOMAIN_ALIASES: ${FALKENQUELL_DOMAIN_ALIASES:-ai-demo.lufox.de}
+      TYPO3_DOMAIN_ALIASES: ${TYPO3_DOMAIN_ALIASES:-typo3-demo.netresearch.de}
+      FALKENQUELL_DOMAIN_ALIASES: ${FALKENQUELL_DOMAIN_ALIASES:-ai-demo.netresearch.de}
       # Basic auth for the Falkenquell site, from the GitHub secrets via .env.
       # `:-` also replaces an empty value: Caddy would accept a basic_auth block
       # without an account. The default hash belongs to a random password nobody

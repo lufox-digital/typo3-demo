@@ -298,7 +298,7 @@ MANAGED_BLOCK_PHP='
 
 # Trusted hosts beyond TYPO3_DOMAIN. settings.php gets its trustedHostsPattern
 # on FIRST BOOT ONLY and from TYPO3_DOMAIN alone, so a second site on this
-# instance (Falkenquell, ai-demo.netresearch.de) would be refused with "The
+# instance (Falkenquell, ai-demo.lufox.de) would be refused with "The
 # current host header value does not match the configured trusted hosts
 # pattern". This block lists TYPO3_DOMAIN, TYPO3_ADDITIONAL_DOMAINS and the
 # healthcheck hosts, and is rewritten on every boot. Without additional domains

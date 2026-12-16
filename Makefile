@@ -1,4 +1,4 @@
-.PHONY: up down reset update logs shell db-shell seed seed-extensions provision-llm-key provision-deepl-key provision-social-webhook-secret install-usecase-packs persist-env-secret install-tool-check remove-schema-leftovers export-seed build clean dev dev-down prune help
+.PHONY: up down reset update logs shell db-shell seed seed-extensions provision-llm-key provision-deepl-key provision-social-webhook-secret install-usecase-packs persist-env-secret persist-hosts install-tool-check remove-schema-leftovers export-seed build clean dev dev-down prune help
 
 COMPOSE     := docker compose
 COMPOSE_DEV := docker compose -f compose.yml -f compose.dev.yml
@@ -421,6 +421,23 @@ persist-env-secret: ## Write $$SECRET_NAME from the environment into .env (usage
 	mv "$$tmp" .env; \
 	trap - EXIT INT TERM; \
 	echo "$(SECRET_NAME) written to .env (length $${#value}), file mode 600."
+persist-hosts: ## Write the host names of deploy/hosts.env into .env (deploy workflows only)
+	@# The Caddyfile is adapted with the new names first: a name in two site
+	@# blocks stops Caddy for every site, and .env must not keep such a set.
+	@# The names are public, so the log shows what .env held before.
+	@set -eu; \
+	test -f .env || { echo "ERROR: .env is missing." >&2; exit 1; }; \
+	set -a; . ./deploy/hosts.env; set +a; \
+	names=$$(sed -n 's/^\([A-Z][A-Z0-9_]*\)=.*/\1/p' deploy/hosts.env); \
+	test -n "$$names" || { echo "ERROR: deploy/hosts.env names no host." >&2; exit 1; }; \
+	for name in $$names; do \
+		test -n "$$(printenv "$$name" || true)" || { echo "ERROR: $$name is empty in deploy/hosts.env." >&2; exit 1; }; \
+		grep "^$$name=" .env | sed 's/^/before: /' || true; \
+	done; \
+	$(COMPOSE) run --rm --no-deps -T --entrypoint /usr/local/bin/caddy caddy adapt --config /etc/caddy/Caddyfile --adapter caddyfile > /dev/null \
+		|| { echo "ERROR: Caddy refuses its configuration with the names of deploy/hosts.env - .env is unchanged." >&2; exit 1; }; \
+	for name in $$names; do $(MAKE) --no-print-directory persist-env-secret SECRET_NAME=$$name; done
+
 install-tool-check: ## Report Environment/Directory Status, Analyze Database and Image Processing findings (applies nothing)
 	@# The checks behind four Install Tool views, run through the site package's
 	@# demo:install-tool:check command; README.md#install-tool-checks explains
