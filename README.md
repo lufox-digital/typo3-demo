@@ -782,8 +782,8 @@ container, and the entrypoint writes it into `config/system/additional.php` as
 a managed block. An empty variable keeps
 whatever key that file already holds; it never wipes it. autotranslate does not
 translate with this copy, though: the entrypoint sets autotranslate's setting
-`translatorClass` to nr-llm's
-`Netresearch\NrLlm\Integration\Autotranslate\AutotranslateTranslator`
+`translationProviderClass` to nr-llm's
+`Netresearch\NrLlm\Integration\Autotranslate\AutotranslateProvider`
 (nr-llm ADR-289), which sends the texts to nr-llm's language model; nr-llm's
 setting `autotranslate.translator` stays empty here. Rich text goes as HTML. A
 page or content element that receives machine-translated text gets nr-llm's
@@ -791,17 +791,16 @@ AI-written marker and AI Label's "AI-modified" origin in the same write; the
 site's AI Label partial renders that origin as its notice. The batch command reads the provider key as
 `worker.technicalBeUserUid`, like nr-llm's own worker.
 
-autotranslate 3.6 reads neither `translatorClass` nor the batch mode "Create
-new (missing) translation only". Two composer patches carry them until a
-release does, each the change of an upstream pull request:
-[#175](https://github.com/thieleundklose/tk-typo3-autotranslate/pull/175)
-(`patches/thieleundklose-autotranslate-translator-class.patch`) and
-[#176](https://github.com/thieleundklose/tk-typo3-autotranslate/pull/176)
-(`patches/thieleundklose-autotranslate-create-only-mode.patch`). Drop each patch
-once a release contains its pull request. `composer.json` holds the package
-below 3.7: that release has a provider interface of its own
-(`translationProviderClass`) in place of `translatorClass`, and neither patch
-applies to it.
+autotranslate 3.7 has no batch mode "Create new (missing) translation only". A
+composer patch (`patches/thieleundklose-autotranslate-create-only-mode.patch`)
+carries it until a release contains the upstream pull request
+[#176](https://github.com/thieleundklose/tk-typo3-autotranslate/pull/176). The
+patch is that change on 3.7.0, and it also translates the file references of a
+page or element that the run creates: TYPO3 copies those together with the
+record, so a check for "a translation exists" made afterwards would skip them.
+A translation that fails leaves the German record with the source text, and this
+mode then counts it as existing: translate that record once with the mode
+"Create and update translations".
 
 Language mapping lives in `config/sites/default/config.yaml` and is not secret:
 `deeplSourceLang: EN` on the English language, `deeplTargetLang: DE` on the
