@@ -545,7 +545,7 @@ jobs:
             grep -qiF "$directive" <<<"$(csp "$svg")" || fail "fileadmin svg CSP lacks $directive"
           done
 
-          pdf=$(req /fileadmin/user_upload/images/Downloads/TYPO3_Demo_Download.pdf)
+          pdf=$(req /fileadmin/user_upload/images/Downloads/lufox-typo3-demo-download.pdf)
           echo "pdf -> $(status "$pdf") $(csp "$pdf")"
           grep -qiF "script-src 'none'" <<<"$(csp "$pdf")" || fail "fileadmin pdf CSP lacks script-src 'none'"
 

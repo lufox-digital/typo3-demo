@@ -971,7 +971,9 @@ comes from:
   `WHERE` clause or runs once per database: a row in `sys_registry`
   (namespace `netresearch-demo/seed`) records that it ran, for example
   `lufoxBaseRecords` for the company name, the footer, the contact page, the
-  imprint and the privacy page. Delete that row to run the change again.
+  imprint, the privacy page and the hidden menu entry "rss", and
+  `lufoxGraphics` for the graphics that replaced the staff photos. Delete the
+  row to run its change again.
 - Records that `data/seed-extensions.sql` writes itself (the extension pages
   with their introduction and contact boxes, the diagrams, the backend chat
   prompt) get the text of the file again with every deploy. Change those in
@@ -979,7 +981,9 @@ comes from:
 - Files in `data/fileadmin` reach live only when no file of that name exists
   there. Give a replaced file a new name. The directories with the extension
   icons, screenshots, diagrams and repurpose examples are the exception: they
-  are copied over the old ones at every start.
+  are copied over the old ones at every start. A file removed from
+  `data/fileadmin` stays on live with its `sys_file` row, because an editor may
+  use it; delete it in the Filelist module.
 
 **Changes that should stay** (refining the example site). Edit in the live
 workspace as usual. They are part of a fresh install only after they went back

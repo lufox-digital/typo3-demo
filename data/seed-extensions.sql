@@ -296,12 +296,22 @@ UPDATE sys_file_metadata m JOIN sys_file f ON f.uid = m.file
  WHERE f.uid = 239 AND f.identifier = '/user_upload/images/Downloads/lufox-typo3-demo-download.pdf' AND (m.width <> 595 OR m.height <> 842);
 
 -- --- Graphics instead of the staff photos ------------------------------------
--- Most of the photos showed the logo of the old brand. New sys_file rows and not
+-- Most of the photos showed the logo of the old brand; the teaser pictures of the
+-- home page and the previews of the example pages showed its colours and the old
+-- pages (9619 ff.). New sys_file rows and not
 -- a new file behind the old uid: files 188 and 190 had two uses each that need
 -- different graphics, and an editor may use a photo elsewhere. The SVG sources are in
 -- data/lufox-graphics/. The uids start at 9600, above the records of
--- data/seed-falkenquell.sql; the metadata exists in English (9600 ff.) and
--- German (9620 ff.).
+-- data/seed-falkenquell.sql; the metadata exists in English (9600 ff., 9649 ff.)
+-- and German (9620 ff., 9659 ff.).
+--
+-- The references move once per database, recorded as a sys_registry row
+-- (netresearch-demo/seed, lufoxGraphics) as soon as every file row has landed.
+-- From then on the files belong to the editors: one that is renamed, moved or
+-- replaced in the Filelist module keeps its uid and its references, and the
+-- checks at the end of this file say nothing about it.
+SET @lufox_graphics = (SELECT COUNT(*) FROM sys_registry
+                        WHERE entry_namespace = 'netresearch-demo/seed' AND entry_key = 'lufoxGraphics');
 INSERT IGNORE INTO sys_file (uid, pid, tstamp, last_indexed, missing, storage, type, metadata, identifier, identifier_hash, folder_hash, extension, mime_type, name, sha1, size, creation_date, modification_date) VALUES
 (9600,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-home-carousel.webp','065612c084be4611e2782d40b9408fd591a545c7','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-home-carousel.webp','927ba7e3ac2930da86300fd2c3f27f1c3cc9c925',9870,1797292800,1797292800),
 (9601,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-home-advantages.webp','6ec59aeaa2012b9e4228213dfbffa7ac94615b77','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-home-advantages.webp','9f53b9c78bc3941f7af2e37d7d92bb724dbffe92',10772,1797292800,1797292800),
@@ -321,7 +331,10 @@ INSERT IGNORE INTO sys_file (uid, pid, tstamp, last_indexed, missing, storage, t
 (9615,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-support.webp','dc83ae374e6c9741672057107fb46316cf834051','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-support.webp','ae187b600f4e7a62f94fefa9ce3fb8dff2d1a784',17084,1797292800,1797292800),
 (9616,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-operations.webp','9cdc168d77275fa4bbefa8b9ff8be74b82092bd3','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-operations.webp','49aa59bad9374b706182bb029ddf5dc0577aaa72',11058,1797292800,1797292800),
 (9617,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-content.webp','12174c3ccb030983b4b155ac330bada66ee02912','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-content.webp','276a8c5f1cb98f9eda25ccd9926f12ad8500e564',12620,1797292800,1797292800),
-(9618,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-analytics.webp','c9cb1149d500a85ea06b86d1de98d12f0586d146','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-analytics.webp','f801e01657c71fef549f370ef66904597420977c',12554,1797292800,1797292800);
+(9618,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-analytics.webp','c9cb1149d500a85ea06b86d1de98d12f0586d146','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-analytics.webp','f801e01657c71fef549f370ef66904597420977c',12554,1797292800,1797292800),
+(9619,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-teaser-page-layouts.webp','49c6957865ff6b17a59926e8aa0cee8a79968522','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-teaser-page-layouts.webp','9898b1a056989e993fff5fb672f7970f4b7a4da4',46342,1797292800,1797292800),
+(9620,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-teaser-content-examples.webp','88d2b5b2b19429f83a89a4d6123dda5e68bede62','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-teaser-content-examples.webp','4d18deb8df4aa59a5e68d9a3b0e1a50970c65dc4',102028,1797292800,1797292800),
+(9621,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-teaser-page-examples.webp','d03c6a09e567326b3df424715625e307811d0cb2','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-teaser-page-examples.webp','d4c90fc0e53d1111139a3021bffe0f2a4a88a4cf',104438,1797292800,1797292800);
 INSERT IGNORE INTO sys_file_metadata (uid, pid, tstamp, crdate, sys_language_uid, l10n_parent, file, title, width, height, alternative) VALUES
 (9600,0,1797292800,1797292800,0,0,9600,'Background of the home page slide',2560,1708,''),
 (9620,0,1797292800,1797292800,1,9600,9600,'Hintergrund der Folie auf der Startseite',2560,1708,''),
@@ -360,15 +373,23 @@ INSERT IGNORE INTO sys_file_metadata (uid, pid, tstamp, crdate, sys_language_uid
 (9617,0,1797292800,1797292800,0,0,9617,'Content',2560,1708,''),
 (9637,0,1797292800,1797292800,1,9617,9617,'Inhalte',2560,1708,''),
 (9618,0,1797292800,1797292800,0,0,9618,'Analytics',2560,1708,''),
-(9638,0,1797292800,1797292800,1,9618,9618,'Auswertung',2560,1708,'');
+(9638,0,1797292800,1797292800,1,9618,9618,'Auswertung',2560,1708,''),
+(9649,0,1797292800,1797292800,0,0,9619,'Page layouts',836,893,''),
+(9659,0,1797292800,1797292800,1,9649,9619,'Seitenlayouts',836,893,''),
+(9650,0,1797292800,1797292800,0,0,9620,'Content examples',836,893,''),
+(9660,0,1797292800,1797292800,1,9650,9620,'Inhaltsbeispiele',836,893,''),
+(9651,0,1797292800,1797292800,0,0,9621,'Page examples',836,893,''),
+(9661,0,1797292800,1797292800,1,9651,9621,'Seitenbeispiele',836,893,'');
 
 -- One row per reference: its uid, the photo it showed, the graphic it gets. The
 -- German pages show the same references. A reference changes only while it still
--- holds that photo, so a picture that an editor chose stays. All of them are
+-- holds that photo, so a picture that an editor chose stays. Most of them are
 -- decorative (card pictures, backgrounds, pictures beside their own file name):
--- empty alternative text and no title.
+-- empty alternative text and no title. The previews of the example pages take
+-- the alternative text from the metadata of the file, in both languages.
 DROP TEMPORARY TABLE IF EXISTS seed_photo_graphics;
-CREATE TEMPORARY TABLE seed_photo_graphics (reference INT UNSIGNED PRIMARY KEY, photo INT UNSIGNED NOT NULL, graphic INT UNSIGNED NOT NULL);
+DROP TEMPORARY TABLE IF EXISTS seed_graphic_files;
+CREATE TEMPORARY TABLE seed_photo_graphics (reference INT UNSIGNED PRIMARY KEY, photo INT UNSIGNED NOT NULL, graphic INT UNSIGNED NOT NULL, decorative TINYINT NOT NULL DEFAULT 1);
 INSERT INTO seed_photo_graphics (reference, photo, graphic) VALUES
 (185,99,9611),
 (186,98,9612),
@@ -388,20 +409,49 @@ INSERT INTO seed_photo_graphics (reference, photo, graphic) VALUES
 (260,190,9603),
 (261,191,9604),
 (270,117,9607),
-(271,118,9608);
+(271,118,9608),
+(253,185,9619),
+(254,183,9620),
+(255,184,9621);
+
+-- Every file this section brings, with the two that only rich text uses, and
+-- whether its uid holds it. A foreign row on such a uid has another name.
+DROP TEMPORARY TABLE IF EXISTS seed_graphic_files;
+CREATE TEMPORARY TABLE seed_graphic_files (uid INT UNSIGNED PRIMARY KEY, landed TINYINT NOT NULL);
+INSERT INTO seed_graphic_files (uid, landed)
+SELECT g.uid, f.uid IS NOT NULL
+  FROM (SELECT DISTINCT graphic AS uid FROM seed_photo_graphics UNION SELECT 9605 UNION SELECT 9606) g
+  LEFT JOIN sys_file f ON f.uid = g.uid AND f.identifier LIKE '/user_upload/images/%/lufox-%.webp';
+
 UPDATE sys_file_reference r
   JOIN seed_photo_graphics g ON g.reference = r.uid AND g.photo = r.uid_local
-  JOIN sys_file f ON f.uid = g.graphic AND f.identifier LIKE '/user_upload/images/%/lufox-%.webp'
-   SET r.uid_local = g.graphic, r.title = '', r.alternative = '', r.tx_nrmcpagent_decorative = 1, r.tstamp = 1797292800
- WHERE r.tablenames IN ('tt_content', 'tx_bootstrappackage_card_group_item', 'tx_bootstrappackage_carousel_item')
+  JOIN seed_graphic_files f ON f.uid = g.graphic AND f.landed = 1
+   SET r.uid_local = g.graphic, r.title = '', r.alternative = IF(g.decorative = 1, '', NULL), r.tx_nrmcpagent_decorative = g.decorative, r.tstamp = 1797292800
+ WHERE @lufox_graphics = 0
+   AND r.tablenames IN ('tt_content', 'tx_bootstrappackage_card_group_item', 'tx_bootstrappackage_carousel_item')
    AND r.fieldname IN ('image', 'media', 'background_image');
+INSERT IGNORE INTO sys_registry (entry_namespace, entry_key, entry_value)
+SELECT 'netresearch-demo/seed', 'lufoxGraphics', 'b:1;' FROM DUAL
+ WHERE NOT EXISTS (SELECT 1 FROM seed_graphic_files WHERE landed = 0);
 
--- The replaced photos are no longer part of data/fileadmin. A fresh install has
--- no file for their rows, so it loses the rows as well. An existing install
--- keeps files and rows: an editor may have used them.
-DELETE m FROM sys_file_metadata m JOIN seed_photo_graphics g ON g.photo = m.file WHERE @seed_first_run = 1;
-DELETE p FROM sys_file_processedfile p JOIN seed_photo_graphics g ON g.photo = p.original WHERE @seed_first_run = 1;
-DELETE f FROM sys_file f JOIN seed_photo_graphics g ON g.photo = f.uid WHERE @seed_first_run = 1;
+-- The replaced pictures are no longer part of data/fileadmin, and neither are
+-- the copies of the staff photos and of the old logo that nothing uses and the
+-- image archive (198). A fresh install has no file for their rows, so it loses
+-- the rows as well. An existing install keeps files and rows: an editor may have
+-- used them.
+DROP TEMPORARY TABLE IF EXISTS seed_removed_files;
+CREATE TEMPORARY TABLE seed_removed_files (uid INT UNSIGNED PRIMARY KEY);
+INSERT INTO seed_removed_files (uid)
+SELECT f.uid FROM sys_file f
+ WHERE @seed_first_run = 1 AND f.storage = 1
+   AND (f.uid IN (SELECT photo FROM seed_photo_graphics)
+        OR f.uid IN (88, 89, 115, 121, 192, 193, 194, 196, 198, 201, 202, 203, 204, 205, 206, 207, 208,
+                     209, 210, 211, 212, 226, 231, 232, 233, 234, 248))
+   AND NOT EXISTS (SELECT 1 FROM sys_file_reference r WHERE r.uid_local = f.uid AND r.deleted = 0);
+DELETE m FROM sys_file_metadata m JOIN seed_removed_files g ON g.uid = m.file;
+DELETE p FROM sys_file_processedfile p JOIN seed_removed_files g ON g.uid = p.original;
+DELETE f FROM sys_file f JOIN seed_removed_files g ON g.uid = f.uid;
+DROP TEMPORARY TABLE seed_removed_files;
 
 -- =============================================================================
 -- Home page outline: one h1, and no skipped level under it
@@ -9583,17 +9633,16 @@ SELECT CONCAT('SEED-PROBLEM: ', COUNT(*),
 HAVING COUNT(*) > 0
 UNION ALL
 -- The graphics that replace the staff photos: a uid held by a foreign row, or a
--- reference that still shows its photo.
-SELECT CONCAT('SEED-PROBLEM: sys_file ', g.graphic, ' is absent or holds a foreign file -- the graphic did not land')
-  FROM (SELECT DISTINCT graphic FROM seed_photo_graphics UNION SELECT 9605 UNION SELECT 9606) g
-  LEFT JOIN sys_file f ON f.uid = g.graphic AND f.identifier LIKE '/user_upload/images/%/lufox-%.webp'
- WHERE f.uid IS NULL
+-- reference that still shows its photo. Only until they have landed once
+-- (@lufox_graphics): after that an editor may rename, move or replace them.
+SELECT CONCAT('SEED-PROBLEM: sys_file ', g.uid, ' is absent or holds a foreign file -- the graphic did not land')
+  FROM seed_graphic_files g
+ WHERE @lufox_graphics = 0 AND g.landed = 0
 UNION ALL
 SELECT CONCAT('SEED-PROBLEM: sys_file_reference ', r.uid, ' still shows a replaced photo')
   FROM sys_file_reference r
- WHERE r.deleted = 0
-   AND r.uid_local IN (97, 98, 99, 100, 101, 102, 103, 104, 116, 117, 118, 122, 187, 188, 189, 190, 191)
-   AND r.uid IN (185, 186, 187, 188, 189, 190, 191, 192, 196, 197, 198, 202, 257, 258, 259, 260, 261, 270, 271)
+  JOIN seed_photo_graphics g ON g.reference = r.uid AND g.photo = r.uid_local
+ WHERE @lufox_graphics = 0 AND r.deleted = 0
 UNION ALL
 -- The two pages that gained imagery in #206 must have it: a file row, and a
 -- reference from a content element on that very page. INSERT IGNORE reports
@@ -9718,3 +9767,4 @@ SELECT CONCAT('SEED-PROBLEM: ',
 DROP TEMPORARY TABLE IF EXISTS seed_expected_pages;
 DROP TEMPORARY TABLE IF EXISTS seed_expected_content;
 DROP TEMPORARY TABLE IF EXISTS seed_photo_graphics;
+DROP TEMPORARY TABLE IF EXISTS seed_graphic_files;
