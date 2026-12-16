@@ -45,7 +45,7 @@ flowchart LR
   n12 -.->|"uses (hypothesis)"| c
   n13 -.->|"uses (hypothesis)"| c
   n14 -.->|"uses (hypothesis)"| c
-  classDef focus fill:#2F99A4,stroke:#15585E,color:#ffffff
+  classDef focus fill:#2563EB,stroke:#15171C,color:#ffffff
   class c focus
 ```
 
