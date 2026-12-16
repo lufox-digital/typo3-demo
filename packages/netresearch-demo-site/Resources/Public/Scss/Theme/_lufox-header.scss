@@ -336,3 +336,20 @@
         }
     }
 }
+
+// Room for one more entry in the German menu before the line breaks
+@media (min-width: 1240px) and (max-width: 1319.98px) {
+    .lx-header-inner {
+        padding: 0 1rem;
+    }
+    .lx-brand-product {
+        padding-left: .625rem;
+        margin-left: .625rem;
+    }
+    .lx-nav-list {
+        gap: .625rem;
+    }
+    .lx-language {
+        margin-left: .5rem;
+    }
+}
