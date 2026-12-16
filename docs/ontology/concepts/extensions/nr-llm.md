@@ -60,4 +60,4 @@ flowchart LR
 # Notes
 
 - The `uses` rows are hypotheses: the `require` block of `netresearch/nr-llm` in `composer.lock` names `netresearch/nr-vault`, but the same constraint text occurs in several packages there, so no literal occurs exactly once.
-- The concepts inside the extension (providers, configurations, tasks, skills, user budgets) belong to the bundle of the extension: [nr-llm ontology](https://github.com/netresearch/t3x-nr-llm/tree/main/docs/ontology).
+- The concepts inside the extension (providers, configurations, tasks, skills, user budgets) belong to the bundle of the extension: [nr-llm ontology](https://github.com/lufox-digital/t3x-nr-llm/tree/main/docs/ontology).

@@ -94,7 +94,7 @@ final readonly class AddBrowserAiFormAssistantStructuredData
         // SoftwareApplication; the source code points at the application it builds.
         $sourceCode = $this->typeFactory->create('SoftwareSourceCode')
             ->setId($pageUrl . '#source')
-            ->setProperty('codeRepository', 'https://github.com/netresearch/t3x-nr-browser-ai')
+            ->setProperty('codeRepository', 'https://github.com/lufox-digital/t3x-nr-browser-ai')
             ->setProperty('targetProduct', new NodeIdentifier($softwareId));
 
         $steps = [];

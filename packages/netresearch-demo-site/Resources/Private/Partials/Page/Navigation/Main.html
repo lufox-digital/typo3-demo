@@ -1,0 +1,22 @@
+<header id="page-header" class="lx-header">
+    <div class="lx-header-inner">
+        <f:link.page pageUid="{rootPage}" class="lx-brand">
+            <img class="lx-brand-logo" src="{f:uri.image(image: logo.normal)}" alt="Lufox" width="{settings.logo.width}" height="{settings.logo.height}">
+            <img class="lx-brand-logo-dark" src="{f:uri.image(image: logo.inverted)}" alt="Lufox" width="{settings.logo.width}" height="{settings.logo.height}">
+            <span class="lx-brand-product">{lufox.product.name}</span>
+        </f:link.page>
+        <f:if condition="{theme.language.enable}">
+            <nav class="lx-language" aria-label="{f:translate(key: 'header.language', extensionName: 'netresearch_demo_site')}">
+                <f:render partial="Navigation/Language" arguments="{_all}" />
+            </nav>
+        </f:if>
+        <f:if condition="{mainnavigation}">
+            <button class="lx-toggler collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mainnavigation" aria-controls="mainnavigation" aria-expanded="false" aria-label="{f:translate(key: 'header.menu', extensionName: 'netresearch_demo_site')}">
+                <span></span><span></span><span></span>
+            </button>
+            <nav id="mainnavigation" class="lx-nav collapse" aria-label="{f:translate(key: 'header.navigation', extensionName: 'netresearch_demo_site')}">
+                <f:render partial="Navigation/MainNavigation" arguments="{mainnavigation: mainnavigation}" />
+            </nav>
+        </f:if>
+    </div>
+</header>

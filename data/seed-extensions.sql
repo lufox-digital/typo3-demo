@@ -1,5 +1,5 @@
--- Netresearch Extensions Demo Pages
--- Imported on first boot to showcase Netresearch TYPO3 extensions
+-- Lufox Extensions Demo Pages
+-- Imported on first boot to showcase the TYPO3 extensions of Lufox
 
 -- =============================================================================
 -- uid bands for pages and tt_content — READ BEFORE ADDING A RECORD
@@ -92,14 +92,32 @@ UPDATE pages SET no_index = 0, no_follow = 0
  WHERE uid = 1 AND no_index = 1 AND no_follow = 1;
 
 -- The default carousel also supplies the heading on the German fallback page.
--- Match the imported English copy so later editorial changes survive a reseed.
+-- Match the two earlier headings (the imported copy and the one this file set
+-- before) so later editorial changes survive a reseed.
 UPDATE tx_bootstrappackage_carousel_item
-   SET header = 'Netresearch TYPO3 Demo'
- WHERE uid = 9 AND pid = 1 AND tt_content = 224 AND header = 'Create your own website with TYPO3 v.11 including the incredible design possibilities of the Bootstrap Starter Package';
+   SET header = 'Lufox TYPO3 Demo'
+ WHERE uid = 9 AND pid = 1 AND tt_content = 224
+   AND header IN ('Create your own website with TYPO3 v.11 including the incredible design possibilities of the Bootstrap Starter Package',
+                  'Netresearch TYPO3 Demo');
+
+-- The slide backgrounds were hex values of the old brand. The "primary" layout
+-- takes its background and text colour from the theme instead. Only slides that
+-- still carry the imported colour change.
+UPDATE tx_bootstrappackage_carousel_item
+   SET layout = 'primary', background_color = '#333333'
+ WHERE uid IN (4, 8, 9, 10, 14, 15) AND layout = 'custom'
+   AND LOWER(background_color) IN ('#0d5057', '#2e6c73');
+
+-- The icon background of the six "Interesting aspect" elements. The field holds
+-- seven characters (TCA type color), so a CSS variable does not fit.
+UPDATE tt_content
+   SET icon_background = '#2563EB'
+ WHERE uid IN (252, 253, 255, 256, 257, 258) AND pid = 90 AND CType = 'texticon'
+   AND LOWER(icon_background) = '#2f99a4';
 
 UPDATE tt_content
    SET bodytext = '<p class="lead text-center">Explore the <a href="/extensions">TYPO3 extensions on this site</a> for writing, translation and content reuse.</p>'
- WHERE uid = 222 AND pid = 1 AND CType = 'texticon' AND bodytext = '<p class="lead text-center">With our standard package for TYPO3 v.11 we quickly create your own website. Secure, flexible and responsive.</p>';
+ WHERE uid = 222 AND pid = 1 AND CType = 'texticon' AND bodytext LIKE '%With our standard package for TYPO3 v.11 we quickly create%';
 
 -- =============================================================================
 -- Footer headings: stop skipping a level
@@ -127,6 +145,346 @@ UPDATE tt_content
 UPDATE tt_content
    SET bodytext = REPLACE(bodytext, '</strong></h4>', '</strong></h2>')
  WHERE uid IN (225, 226) AND CType = 'text' AND bodytext LIKE '%</strong></h4>%';
+
+-- 1 on a fresh install: every run of this file leaves the sentinel page 9999
+-- (see "uid band sentinel" below), and data/db.sql.gz does not have it. Read
+-- before this run inserts it; "Graphics instead of the staff photos" uses it.
+-- The sentinel is soft-deleted, so an emptied Recycler removes it. The
+-- sys_registry row firstImport, which that section leaves, still marks the
+-- install as an existing one then.
+SET @seed_first_run = (SELECT COUNT(*) = 0 FROM pages WHERE uid = 9999)
+  AND NOT EXISTS (SELECT 1 FROM sys_registry
+                   WHERE entry_namespace = 'netresearch-demo/seed' AND entry_key = 'firstImport');
+
+-- =============================================================================
+-- Base records that name the company: one-time change to Lufox
+-- =============================================================================
+-- These records come from data/db.sql.gz and not from this file, so an editor
+-- owns them after the first boot. The texts are SET as a whole and not replaced
+-- in parts: the rows 294, 219, 225 and 226 are empty on an existing instance, a
+-- REPLACE or a guard on the old wording would find nothing there.
+--
+-- The change runs once per database, recorded as a sys_registry row
+-- (netresearch-demo/seed, lufoxBaseRecords). Later deploys leave the records to
+-- the editors. To run it again, delete that row. The transaction saves the texts
+-- and the row together: a run that stops in between changes nothing, so the next
+-- one cannot overwrite what an editor corrected after it.
+START TRANSACTION;
+SET @lufox_base = (SELECT COUNT(*) FROM sys_registry
+                    WHERE entry_namespace = 'netresearch-demo/seed' AND entry_key = 'lufoxBaseRecords');
+
+-- Footer: address, hidden company block, two link columns. 219 repeats the
+-- address of 294 and 226 the links to the imprint and the privacy page, which
+-- the theme puts below the columns in both languages: both stay hidden.
+UPDATE tt_content
+   SET bodytext = '<p>Lufox Digital GmbH<br /> Nonnenstraße 11c<br /> 04229 Leipzig</p>\n<p>Tel:&nbsp;<a href="tel:+49341478420">+49 341 - 478420</a><br /> Web: <a href="https://www.lufox.de/" target="_blank">www.lufox.de</a></p>'
+ WHERE @lufox_base = 0 AND uid = 294 AND pid = 1 AND CType = 'textpic';
+UPDATE tt_content
+   SET hidden = 1, bodytext = '<h3><strong>Company</strong></h3>\n<p>Lufox Digital GmbH<br /> Nonnenstraße 11c<br /> 04229 Leipzig</p>\n<p>Tel: <a href="tel:+49341478420">+49 341 - 478420</a></p>'
+ WHERE @lufox_base = 0 AND uid = 219 AND pid = 1 AND CType = 'text';
+UPDATE tt_content
+   SET bodytext = '<h2 class="h4 mb-2"><strong>Content &amp; Page Examples</strong></h2>\n<p><a href="t3://page?uid=66">Page Layouts</a><br /> <a href="t3://page?uid=6">Content Examples</a><br /> <a href="t3://page?uid=84">Page Examples</a><br /> <a href="t3://page?uid=85">Blog</a><br /> <a href="t3://page?uid=92">Contact</a></p>'
+ WHERE @lufox_base = 0 AND uid = 225 AND pid = 1 AND CType = 'text';
+UPDATE tt_content
+   SET hidden = 1, bodytext = '<h2 class="h4 mb-2"><strong>Company</strong></h2>\n<p><a href="t3://page?uid=95">Imprint</a><br /> <a href="t3://page?uid=96">Privacy Policy</a></p>'
+ WHERE @lufox_base = 0 AND uid = 226 AND pid = 1 AND CType = 'text';
+
+-- Contact page
+UPDATE tt_content
+   SET bodytext = '<p><strong>Lufox Digital GmbH</strong><br /> Nonnenstraße 11c<br /> 04229 Leipzig</p>'
+ WHERE @lufox_base = 0 AND uid = 313 AND pid = 92 AND CType = 'texticon';
+UPDATE tt_content
+   SET bodytext = '<p><a href="mailto:consulting@lufox.de">consulting@lufox.de</a></p>'
+ WHERE @lufox_base = 0 AND uid = 315 AND pid = 92 AND CType = 'texticon';
+
+-- Imprint and privacy page: one sentence and the link to the company website
+UPDATE tt_content
+   SET bodytext = '<h1><strong>Imprint</strong></h1>\n<p>Lufox Digital GmbH runs this demo; see the <a href="https://www.lufox.de/en/imprint/">imprint on lufox.de</a>.</p>'
+ WHERE @lufox_base = 0 AND uid = 316 AND pid = 95 AND CType = 'textpic';
+UPDATE tt_content
+   SET bodytext = '<h1><strong>Privacy Policy</strong></h1>\n<p>Lufox Digital GmbH runs this demo; see the <a href="https://www.lufox.de/en/data-protection/">privacy policy on lufox.de</a>.</p>'
+ WHERE @lufox_base = 0 AND uid = 317 AND pid = 96 AND CType = 'textpic';
+
+-- Overview of the extensions: the two INSERTs further down compare the header of
+-- the row with their own, so the new header has to be in place before they run.
+-- Not part of the one-time change; a no-op once applied.
+UPDATE tt_content SET header = 'Lufox TYPO3 Extensions'
+ WHERE uid = 410 AND pid = 101 AND CType = 'html' AND header = 'Netresearch TYPO3 Extensions';
+UPDATE tt_content SET header = 'Lufox-Erweiterungen für TYPO3'
+ WHERE uid = 626 AND pid = 101 AND CType = 'html' AND header = 'Netresearch-Erweiterungen für TYPO3';
+
+-- News record 1. Facts: https://www.lufox.de/
+UPDATE tx_news_domain_model_news
+   SET title = 'Lufox: websites, e-commerce and AI', path_segment = 'lufox',
+       bodytext = '<p>Lufox is a digital agency in Leipzig that specialises in websites, e-commerce and AI. The company was called Netresearch DTT before it took the name Lufox.</p>\n<p>The team accompanies a project from start to finish: consultancy and strategy, UX and concept, design, development, testing, support and operations, and further development after the launch.</p>\n<p>For its AI work, Lufox cooperates with the Leipzig University of Applied Sciences (HTWK Leipzig).</p>\n<p><a href="https://www.lufox.de/en/">More about Lufox</a></p>'
+ WHERE @lufox_base = 0 AND uid = 1 AND pid = 91 AND sys_language_uid = 0;
+
+-- The page "rss" holds the news feed plugin for machines, not a page to visit.
+UPDATE pages SET nav_hide = 1
+ WHERE @lufox_base = 0 AND uid = 99 AND pid = 1 AND slug = '/rss';
+
+INSERT IGNORE INTO sys_registry (entry_namespace, entry_key, entry_value)
+VALUES ('netresearch-demo/seed', 'lufoxBaseRecords', 'b:1;');
+COMMIT;
+
+-- --- German versions of the imprint and the privacy page ---------------------
+-- The privacy page already has its German page record (uid 177, further down), so
+-- only the imprint gets one here. Before, /de/imprint showed the English record;
+-- the redirect keeps that address working, like the redirects of the base dump.
+INSERT IGNORE INTO pages (uid, pid, tstamp, crdate, sys_language_uid, l10n_parent, l10n_source, title, nav_title, slug, doktype, sorting, hidden, deleted, nav_hide)
+VALUES (9114, 1, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 95, 95, 'Impressum', '', '/impressum', 1, 560, 0, 0, 1);
+
+INSERT INTO sys_redirect (pid, createdon, updatedon, source_host, source_path, target, target_statuscode)
+SELECT 95, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), '*', '/de/imprint', 't3://page?uid=95&_language=1', 301
+  FROM DUAL
+ WHERE NOT EXISTS (SELECT 1 FROM sys_redirect WHERE source_host = '*' AND source_path = '/de/imprint');
+
+INSERT IGNORE INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
+VALUES (9652, 95, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 316, 316, 'textpic', '',
+'<h1><strong>Impressum</strong></h1>\n<p>Diese Demo betreibt die Lufox Digital GmbH; alle Angaben stehen im <a href="https://www.lufox.de/impressum/">Impressum auf lufox.de</a>.</p>', 0, 768, 0, 0),
+       (9653, 96, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 317, 317, 'textpic', '',
+'<h1><strong>Datenschutz</strong></h1>\n<p>Diese Demo betreibt die Lufox Digital GmbH; alle Angaben stehen in der <a href="https://www.lufox.de/datenschutz/">Datenschutzerklärung auf lufox.de</a>.</p>', 0, 256, 0, 0);
+
+-- --- Logos and download PDF --------------------------------------------------
+-- The files lie under new names, because an existing instance only receives
+-- files it does not have yet. The sys_file rows keep their uid and point to the
+-- new file, so every reference (footer logo 294, downloads 299, 301, 302 and
+-- 307, inline image uid 235) follows without a change. The old identifier in
+-- the WHERE clause makes each statement a no-op once applied.
+-- The footer is a dark surface in the theme, so 237 takes the dark variant. The
+-- theme shows its own footer logo and hides an image in the footer whose name
+-- contains "logo-240px"; keep that part of the name, or the logo appears twice.
+UPDATE sys_file
+   SET identifier = '/user_upload/images/lufox-logo.svg', identifier_hash = 'c8d6aeaf3e804af815c439efe4032289e8f4caaa', name = 'lufox-logo.svg',
+       extension = 'svg', mime_type = 'image/svg+xml', type = 2, sha1 = 'b7e6ace18bc475a77739cf7e4cb51b78efea5944', size = 3536,
+       missing = 0, tstamp = 1797292800, last_indexed = 1797292800, modification_date = 1797292800
+ WHERE uid = 235 AND storage = 1
+   AND identifier = '/user_upload/images/netresearch-typo3-demo.png';
+UPDATE sys_file_metadata m JOIN sys_file f ON f.uid = m.file
+   SET m.width = 1340, m.height = 335, m.tstamp = 1797292800
+ WHERE f.uid = 235 AND f.identifier = '/user_upload/images/lufox-logo.svg' AND (m.width <> 1340 OR m.height <> 335);
+
+UPDATE sys_file
+   SET identifier = '/user_upload/images/lufox-logo-dark.svg', identifier_hash = '437fc88c817dbf9e95ecc6ae80e40ac8d5aeb897', name = 'lufox-logo-dark.svg',
+       extension = 'svg', mime_type = 'image/svg+xml', type = 2, sha1 = '7144ff8d0bc2dc984da618a2a62ed577c8955046', size = 3532,
+       missing = 0, tstamp = 1797292800, last_indexed = 1797292800, modification_date = 1797292800
+ WHERE uid = 236 AND storage = 1
+   AND identifier = '/user_upload/images/netresearch-typo3-demo-white.png';
+UPDATE sys_file_metadata m JOIN sys_file f ON f.uid = m.file
+   SET m.width = 1340, m.height = 335, m.tstamp = 1797292800
+ WHERE f.uid = 236 AND f.identifier = '/user_upload/images/lufox-logo-dark.svg' AND (m.width <> 1340 OR m.height <> 335);
+
+UPDATE sys_file
+   SET identifier = '/user_upload/images/lufox-dark-logo-240px.svg', identifier_hash = 'e5a465638cb5406e0655355ad50485a2d869b99f', name = 'lufox-dark-logo-240px.svg',
+       extension = 'svg', mime_type = 'image/svg+xml', type = 2, sha1 = '1e5be2b47f7b6cc42c6d49dd8446995ee955bd3c', size = 3530,
+       missing = 0, tstamp = 1797292800, last_indexed = 1797292800, modification_date = 1797292800
+ WHERE uid = 237 AND storage = 1
+   AND identifier = '/user_upload/images/netresearch-logo-240px.png';
+UPDATE sys_file_metadata m JOIN sys_file f ON f.uid = m.file
+   SET m.width = 240, m.height = 60, m.tstamp = 1797292800
+ WHERE f.uid = 237 AND f.identifier = '/user_upload/images/lufox-dark-logo-240px.svg' AND (m.width <> 240 OR m.height <> 60);
+
+UPDATE sys_file
+   SET identifier = '/user_upload/images/Downloads/lufox-logo-download.svg', identifier_hash = 'c3a49160440a5fe76e11b20cff55a4c4246da388', name = 'lufox-logo-download.svg',
+       extension = 'svg', mime_type = 'image/svg+xml', type = 2, sha1 = 'b7e6ace18bc475a77739cf7e4cb51b78efea5944', size = 3536,
+       missing = 0, tstamp = 1797292800, last_indexed = 1797292800, modification_date = 1797292800
+ WHERE uid = 240 AND storage = 1
+   AND identifier = '/user_upload/images/Downloads/netresearch-logo-big.png';
+UPDATE sys_file_metadata m JOIN sys_file f ON f.uid = m.file
+   SET m.width = 1340, m.height = 335, m.tstamp = 1797292800
+ WHERE f.uid = 240 AND f.identifier = '/user_upload/images/Downloads/lufox-logo-download.svg' AND (m.width <> 1340 OR m.height <> 335);
+
+UPDATE sys_file
+   SET identifier = '/user_upload/images/Downloads/lufox-typo3-demo-download.pdf', identifier_hash = '0c9707b2aa2f581b6dc607aa1d9b2fed96ec0f06', name = 'lufox-typo3-demo-download.pdf',
+       extension = 'pdf', mime_type = 'application/pdf', type = 5, sha1 = 'bdb15c2d8eda2c85108e047c54dac37d4ffe057f', size = 16694,
+       missing = 0, tstamp = 1797292800, last_indexed = 1797292800, modification_date = 1797292800
+ WHERE uid = 239 AND storage = 1
+   AND identifier = '/user_upload/images/Downloads/TYPO3_Demo_Download.pdf';
+UPDATE sys_file_metadata m JOIN sys_file f ON f.uid = m.file
+   SET m.width = 595, m.height = 842, m.tstamp = 1797292800
+ WHERE f.uid = 239 AND f.identifier = '/user_upload/images/Downloads/lufox-typo3-demo-download.pdf' AND (m.width <> 595 OR m.height <> 842);
+
+-- --- Graphics instead of the staff photos ------------------------------------
+-- Most of the photos showed the logo of the old brand. The pictures from 9619 on
+-- replace the teasers of the home page and the download symbol, which had its
+-- colours, and the previews of the example pages, which showed the old design:
+-- they are screenshots of the pages at 1240 px width. New sys_file rows and not
+-- a new file behind the old uid: files 188 and 190 had two uses each that need
+-- different graphics, and an editor may use a photo elsewhere. The SVG sources of
+-- 9600 to 9618 are in data/lufox-graphics/. The uids start at 9600, above the records of
+-- data/seed-falkenquell.sql; the metadata exists in English (9600 ff., 9649 ff.)
+-- and German (9620 ff., 9659 ff.).
+--
+-- The references move once per database, recorded as a sys_registry row
+-- (netresearch-demo/seed, lufoxGraphics) as soon as every file row has landed.
+-- From then on the files belong to the editors: one that is renamed, moved or
+-- replaced in the Filelist module keeps its uid and its references, and the
+-- checks at the end of this file say nothing about it.
+SET @lufox_graphics = (SELECT COUNT(*) FROM sys_registry
+                        WHERE entry_namespace = 'netresearch-demo/seed' AND entry_key = 'lufoxGraphics');
+INSERT IGNORE INTO sys_file (uid, pid, tstamp, last_indexed, missing, storage, type, metadata, identifier, identifier_hash, folder_hash, extension, mime_type, name, sha1, size, creation_date, modification_date) VALUES
+(9600,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-home-carousel.webp','065612c084be4611e2782d40b9408fd591a545c7','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-home-carousel.webp','927ba7e3ac2930da86300fd2c3f27f1c3cc9c925',9870,1797292800,1797292800),
+(9601,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-home-advantages.webp','6ec59aeaa2012b9e4228213dfbffa7ac94615b77','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-home-advantages.webp','9f53b9c78bc3941f7af2e37d7d92bb724dbffe92',10772,1797292800,1797292800),
+(9602,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-page-layouts.webp','efad171113bb058deb10f2c79ef0f02c7167f9e3','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-page-layouts.webp','b181ab80f673507786c0035ac81e8b894447ee87',2434,1797292800,1797292800),
+(9603,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-content-examples.webp','e237af1402331f6ba06d82233b3fa9047e275309','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-content-examples.webp','6974e7e1ce2835a5237c9d527268e970844dffb9',9870,1797292800,1797292800),
+(9604,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-page-examples.webp','d8649caebaf84e5e820c2cd504a79e5a801b046f','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-page-examples.webp','970fa96477da93122ce9c2ec7c75dd87a09df97a',6838,1797292800,1797292800),
+(9605,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-rte-block-image.webp','d445bdfad416f3489692f9692248c16a37c13463','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-rte-block-image.webp','e739b1055fb4d6442ff3ee91154e9786170c03a2',7652,1797292800,1797292800),
+(9606,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-rte-lightbox.webp','8fcc41c0b2543f225141fe71194bba452268c71f','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-rte-lightbox.webp','fceb88eba235caa23b5461d3fd46c80c6644d3c3',9892,1797292800,1797292800),
+(9607,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-meeting.webp','72849cd1c8141d9307672ac8bf0c9629b3e3e6c2','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-meeting.webp','e022c4baa65b19b1c05332ae48970bcfeab941df',8284,1797292800,1797292800),
+(9608,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-break.webp','062a35fc2ad9f234191856c51aaa67ba2be71f21','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-break.webp','9f4769382ed41cc69d34a4ac8585022ab05b93a0',11060,1797292800,1797292800),
+(9609,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-header.webp','45d6cc21c93c7529ccb9e8be5093fa7357bfcbc0','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-header.webp','17a4cd7d86d429fb82f46e7be0cf225ed7c9801c',4796,1797292800,1797292800),
+(9610,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-strip.webp','10f84cf845e8ec37d337b5a3cf9a9eed0888bc94','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-strip.webp','cab779520f1ebe3ca271b0145889c5809ac029bd',16404,1797292800,1797292800),
+(9611,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-development.webp','6fcc4a239d7ee1060e48df7f7d04db1b1a3cecd2','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-development.webp','22885bd6499471dd5f2ed762c7d98e99cb0a620c',10658,1797292800,1797292800),
+(9612,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-integration.webp','0d28852a06c233507c56f4fe3b505f0695d82797','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-integration.webp','fcd82e0012dca0b524c9b3947bab84676cf40e86',19766,1797292800,1797292800),
+(9613,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-design.webp','b6bdaba963e50faf3bc1cdb0049078f556df8027','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-design.webp','f7f7dfd0777fd87910d79612cf67b03d5ebafe4e',18992,1797292800,1797292800),
+(9614,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-commerce.webp','fc5b47b03026929435ba20d5a9515b9a3ab27c31','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-commerce.webp','2fb7cd66dc1d751f1777461e75010f4f5072a146',12696,1797292800,1797292800),
+(9615,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-support.webp','dc83ae374e6c9741672057107fb46316cf834051','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-support.webp','ae187b600f4e7a62f94fefa9ce3fb8dff2d1a784',17084,1797292800,1797292800),
+(9616,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-operations.webp','9cdc168d77275fa4bbefa8b9ff8be74b82092bd3','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-operations.webp','49aa59bad9374b706182bb029ddf5dc0577aaa72',11058,1797292800,1797292800),
+(9617,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-content.webp','12174c3ccb030983b4b155ac330bada66ee02912','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-content.webp','276a8c5f1cb98f9eda25ccd9926f12ad8500e564',12620,1797292800,1797292800),
+(9618,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-analytics.webp','c9cb1149d500a85ea06b86d1de98d12f0586d146','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-analytics.webp','f801e01657c71fef549f370ef66904597420977c',12554,1797292800,1797292800),
+(9619,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-teaser-page-layouts.webp','49c6957865ff6b17a59926e8aa0cee8a79968522','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-teaser-page-layouts.webp','9898b1a056989e993fff5fb672f7970f4b7a4da4',46342,1797292800,1797292800),
+(9620,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-teaser-content-examples.webp','88d2b5b2b19429f83a89a4d6123dda5e68bede62','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-teaser-content-examples.webp','4d18deb8df4aa59a5e68d9a3b0e1a50970c65dc4',102028,1797292800,1797292800),
+(9621,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-teaser-page-examples.webp','d03c6a09e567326b3df424715625e307811d0cb2','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-teaser-page-examples.webp','d4c90fc0e53d1111139a3021bffe0f2a4a88a4cf',104438,1797292800,1797292800),
+(9622,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Page_examples/lufox-example-product.webp','94dc469e3bedb4536aadbc033db8623ab8bcdaf4','e16e2142f88169ed959f9e02bd889ad1ef17e468','webp','image/webp','lufox-example-product.webp','0c19f5d950a062f2c0c2dbe9e2e15afdd8f871ac',147818,1797292800,1797292800),
+(9623,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Page_examples/lufox-example-team.webp','0734c0faa49895c5aba1b5a0323b8a66585a0f75','e16e2142f88169ed959f9e02bd889ad1ef17e468','webp','image/webp','lufox-example-team.webp','e3fd7fb71782d04fa7e45fa57417a46d990e4f70',67026,1797292800,1797292800),
+(9624,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Page_examples/lufox-example-landingpage.webp','8216b768b8b3b588ef7d5a631db47f8c98775bfe','e16e2142f88169ed959f9e02bd889ad1ef17e468','webp','image/webp','lufox-example-landingpage.webp','6b054833bd8ff14ee27f6d0d33b4d7d889324094',89258,1797292800,1797292800),
+(9625,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Page_examples/lufox-example-downloads.webp','63bc5330cccb956599067df0686aef757e2b5f23','e16e2142f88169ed959f9e02bd889ad1ef17e468','webp','image/webp','lufox-example-downloads.webp','d701884849c76e0f9488c5881db34d08625254e8',56186,1797292800,1797292800),
+(9626,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Downloads/lufox-downloads-header.webp','85f42b0fdb098dfc84b43348ce08de682dde682b','846b5d2e26abe1f235146b6543cc4337fe5a2e93','webp','image/webp','lufox-downloads-header.webp','e79959787a18d31debfa2eedd3a0aa5096da664d',1784,1797292800,1797292800);
+INSERT IGNORE INTO sys_file_metadata (uid, pid, tstamp, crdate, sys_language_uid, l10n_parent, file, title, width, height, alternative) VALUES
+(9600,0,1797292800,1797292800,0,0,9600,'Background of the home page slide',2560,1708,''),
+(9620,0,1797292800,1797292800,1,9600,9600,'Hintergrund der Folie auf der Startseite',2560,1708,''),
+(9601,0,1797292800,1797292800,0,0,9601,'Background of the advantages section',2560,1708,''),
+(9621,0,1797292800,1797292800,1,9601,9601,'Hintergrund des Abschnitts mit den Vorteilen',2560,1708,''),
+(9602,0,1797292800,1797292800,0,0,9602,'Background of the page layouts slide',2560,1708,''),
+(9622,0,1797292800,1797292800,1,9602,9602,'Hintergrund der Folie zu den Seitenlayouts',2560,1708,''),
+(9603,0,1797292800,1797292800,0,0,9603,'Background of the content examples slide',2560,1708,''),
+(9623,0,1797292800,1797292800,1,9603,9603,'Hintergrund der Folie zu den Inhaltsbeispielen',2560,1708,''),
+(9604,0,1797292800,1797292800,0,0,9604,'Background of the page examples slide',2560,1708,''),
+(9624,0,1797292800,1797292800,1,9604,9604,'Hintergrund der Folie zu den Seitenbeispielen',2560,1708,''),
+(9605,0,1797292800,1797292800,0,0,9605,'Text editor with a picture',2560,1708,'Illustration of a text editor with a picture between lines of text'),
+(9625,0,1797292800,1797292800,1,9605,9605,'Texteditor mit einem Bild',2560,1708,'Illustration eines Texteditors mit einem Bild zwischen Textzeilen'),
+(9606,0,1797292800,1797292800,0,0,9606,'Enlarge a picture',2560,1708,'Enlarge the picture: a small preview next to the same picture in large size'),
+(9626,0,1797292800,1797292800,1,9606,9606,'Bild vergrößern',2560,1708,'Bild vergrößern: kleine Vorschau neben demselben Bild in groß'),
+(9607,0,1797292800,1797292800,0,0,9607,'Meeting',2560,1708,''),
+(9627,0,1797292800,1797292800,1,9607,9607,'Besprechung',2560,1708,''),
+(9608,0,1797292800,1797292800,0,0,9608,'Break',2560,1708,''),
+(9628,0,1797292800,1797292800,1,9608,9608,'Pause',2560,1708,''),
+(9609,0,1797292800,1797292800,0,0,9609,'Background of the team page slide',1800,600,''),
+(9629,0,1797292800,1797292800,1,9609,9609,'Hintergrund der Folie auf der Teamseite',1800,600,''),
+(9610,0,1797292800,1797292800,0,0,9610,'Mosaic of team topics',2500,800,''),
+(9630,0,1797292800,1797292800,1,9610,9610,'Mosaik aus Teamthemen',2500,800,''),
+(9611,0,1797292800,1797292800,0,0,9611,'Development',2560,1708,''),
+(9631,0,1797292800,1797292800,1,9611,9611,'Entwicklung',2560,1708,''),
+(9612,0,1797292800,1797292800,0,0,9612,'Integration',2560,1707,''),
+(9632,0,1797292800,1797292800,1,9612,9612,'Integration',2560,1707,''),
+(9613,0,1797292800,1797292800,0,0,9613,'Design',2560,1707,''),
+(9633,0,1797292800,1797292800,1,9613,9613,'Design',2560,1707,''),
+(9614,0,1797292800,1797292800,0,0,9614,'E-commerce',2560,1708,''),
+(9634,0,1797292800,1797292800,1,9614,9614,'E-Commerce',2560,1708,''),
+(9615,0,1797292800,1797292800,0,0,9615,'Support',2560,1707,''),
+(9635,0,1797292800,1797292800,1,9615,9615,'Support',2560,1707,''),
+(9616,0,1797292800,1797292800,0,0,9616,'Operations',2560,1707,''),
+(9636,0,1797292800,1797292800,1,9616,9616,'Betrieb',2560,1707,''),
+(9617,0,1797292800,1797292800,0,0,9617,'Content',2560,1708,''),
+(9637,0,1797292800,1797292800,1,9617,9617,'Inhalte',2560,1708,''),
+(9618,0,1797292800,1797292800,0,0,9618,'Analytics',2560,1708,''),
+(9638,0,1797292800,1797292800,1,9618,9618,'Auswertung',2560,1708,''),
+(9649,0,1797292800,1797292800,0,0,9619,'Page layouts',836,893,''),
+(9659,0,1797292800,1797292800,1,9649,9619,'Seitenlayouts',836,893,''),
+(9650,0,1797292800,1797292800,0,0,9620,'Content examples',836,893,''),
+(9660,0,1797292800,1797292800,1,9650,9620,'Inhaltsbeispiele',836,893,''),
+(9651,0,1797292800,1797292800,0,0,9621,'Page examples',836,893,''),
+(9661,0,1797292800,1797292800,1,9651,9621,'Seitenbeispiele',836,893,''),
+(9652,0,1797292800,1797292800,0,0,9622,'Preview of the product page',1550,1460,'Screenshot of the product page example'),
+(9662,0,1797292800,1797292800,1,9652,9622,'Vorschau der Produktseite',1550,1460,'Screenshot der Beispielseite Produkt'),
+(9653,0,1797292800,1797292800,0,0,9623,'Preview of the team page',1550,1460,'Screenshot of the team page example'),
+(9663,0,1797292800,1797292800,1,9653,9623,'Vorschau der Teamseite',1550,1460,'Screenshot der Beispielseite Team'),
+(9654,0,1797292800,1797292800,0,0,9624,'Preview of the landing page',1550,1460,'Screenshot of the landing page example'),
+(9664,0,1797292800,1797292800,1,9654,9624,'Vorschau der Landingpage',1550,1460,'Screenshot der Beispielseite Landingpage'),
+(9655,0,1797292800,1797292800,0,0,9625,'Preview of the download page',1550,1460,'Screenshot of the download page example'),
+(9665,0,1797292800,1797292800,1,9655,9625,'Vorschau der Downloadseite',1550,1460,'Screenshot der Beispielseite Downloads'),
+(9656,0,1797292800,1797292800,0,0,9626,'Download symbol',650,200,''),
+(9666,0,1797292800,1797292800,1,9656,9626,'Download-Symbol',650,200,'');
+
+-- One row per reference: its uid, the photo it showed, the graphic it gets. The
+-- German pages show the same references. A reference changes only while it still
+-- holds that photo, so a picture that an editor chose stays. Most of them are
+-- decorative (card pictures, backgrounds, pictures beside their own file name):
+-- empty alternative text and no title. The previews of the example pages take
+-- the alternative text from the metadata of the file, in both languages.
+DROP TEMPORARY TABLE IF EXISTS seed_photo_graphics;
+DROP TEMPORARY TABLE IF EXISTS seed_graphic_files;
+CREATE TEMPORARY TABLE seed_photo_graphics (reference INT UNSIGNED PRIMARY KEY, photo INT UNSIGNED NOT NULL, graphic INT UNSIGNED NOT NULL, decorative TINYINT NOT NULL DEFAULT 1);
+INSERT INTO seed_photo_graphics (reference, photo, graphic) VALUES
+(185,99,9611),
+(186,98,9612),
+(187,100,9613),
+(188,97,9614),
+(189,102,9615),
+(190,101,9616),
+(191,103,9617),
+(192,104,9618),
+(196,116,9609),
+(197,117,9607),
+(198,118,9608),
+(202,122,9610),
+(257,187,9601),
+(258,188,9600),
+(259,189,9602),
+(260,190,9603),
+(261,191,9604),
+(270,117,9607),
+(271,118,9608),
+(253,185,9619),
+(254,183,9620),
+(255,184,9621),
+(274,242,9626);
+INSERT INTO seed_photo_graphics (reference, photo, graphic, decorative) VALUES
+(275,245,9622,0),
+(276,247,9623,0),
+(277,244,9624,0),
+(278,243,9625,0);
+
+-- Every file this section brings, with the two that only rich text uses, and
+-- whether its uid holds it. A foreign row on such a uid has another name.
+DROP TEMPORARY TABLE IF EXISTS seed_graphic_files;
+CREATE TEMPORARY TABLE seed_graphic_files (uid INT UNSIGNED PRIMARY KEY, landed TINYINT NOT NULL);
+INSERT INTO seed_graphic_files (uid, landed)
+SELECT g.uid, f.uid IS NOT NULL
+  FROM (SELECT DISTINCT graphic AS uid FROM seed_photo_graphics UNION SELECT 9605 UNION SELECT 9606) g
+  LEFT JOIN sys_file f ON f.uid = g.uid AND f.identifier LIKE '/user_upload/images/%/lufox-%.webp';
+
+UPDATE sys_file_reference r
+  JOIN seed_photo_graphics g ON g.reference = r.uid AND g.photo = r.uid_local
+  JOIN seed_graphic_files f ON f.uid = g.graphic AND f.landed = 1
+   SET r.uid_local = g.graphic, r.title = '', r.alternative = IF(g.decorative = 1, '', NULL), r.tx_nrmcpagent_decorative = g.decorative, r.tstamp = 1797292800
+ WHERE @lufox_graphics = 0
+   AND r.tablenames IN ('tt_content', 'tx_bootstrappackage_card_group_item', 'tx_bootstrappackage_carousel_item')
+   AND r.fieldname IN ('image', 'media', 'background_image');
+INSERT IGNORE INTO sys_registry (entry_namespace, entry_key, entry_value)
+SELECT 'netresearch-demo/seed', 'lufoxGraphics', 'b:1;' FROM DUAL
+ WHERE NOT EXISTS (SELECT 1 FROM seed_graphic_files WHERE landed = 0);
+
+-- The replaced pictures are no longer part of data/fileadmin, and neither are
+-- the copies of the staff photos and of the old logo that nothing uses and the
+-- image archive (198). A fresh install has no file for their rows, so it loses
+-- the rows as well. An existing install keeps files and rows: an editor may have
+-- used them.
+DROP TEMPORARY TABLE IF EXISTS seed_removed_files;
+CREATE TEMPORARY TABLE seed_removed_files (uid INT UNSIGNED PRIMARY KEY);
+INSERT INTO seed_removed_files (uid)
+SELECT f.uid FROM sys_file f
+ WHERE @seed_first_run = 1 AND f.storage = 1
+   AND (f.uid IN (SELECT photo FROM seed_photo_graphics)
+        OR f.uid IN (88, 89, 115, 121, 192, 193, 194, 196, 198, 201, 202, 203, 204, 205, 206, 207, 208,
+                     209, 210, 211, 212, 226, 231, 232, 233, 234, 248))
+   AND NOT EXISTS (SELECT 1 FROM sys_file_reference r WHERE r.uid_local = f.uid AND r.deleted = 0);
+DELETE m FROM sys_file_metadata m JOIN seed_removed_files g ON g.uid = m.file;
+DELETE p FROM sys_file_processedfile p JOIN seed_removed_files g ON g.uid = p.original;
+DELETE f FROM sys_file f JOIN seed_removed_files g ON g.uid = f.uid;
+DROP TEMPORARY TABLE seed_removed_files;
+INSERT IGNORE INTO sys_registry (entry_namespace, entry_key, entry_value)
+VALUES ('netresearch-demo/seed', 'firstImport', 'b:1;');
 
 -- =============================================================================
 -- Home page outline: one h1, and no skipped level under it
@@ -156,16 +514,16 @@ VALUES (102, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'RTE CKEditor Image', '/ex
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (400, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'RTE CKEditor Image',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">CKEditor</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">CKEditor</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Advanced Image Handling for CKEditor 5</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Block images, inline images, click-to-enlarge, and linked images — all directly in the TYPO3 rich text editor. No content elements needed.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-rte_ckeditor_image" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-rte_ckeditor_image" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://extensions.typo3.org/extension/rte_ckeditor_image" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">TER</a>
     <a href="https://packagist.org/packages/netresearch/rte-ckeditor-image" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
@@ -173,7 +531,7 @@ VALUES (400, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'RTE CKEditor Imag
 
 <div class="row g-3 mb-4">
   <div class="col-md-4">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body text-center py-4">
         <h6 class="fw-bold" style="font-size: 1rem;">Block Images</h6>
         <p class="text-muted mb-0" style="font-size: 0.78rem;">Standalone images with captions and alignment. Processed as TYPO3 images with responsive srcset.</p>
@@ -181,7 +539,7 @@ VALUES (400, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'RTE CKEditor Imag
     </div>
   </div>
   <div class="col-md-4">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body text-center py-4">
         <h6 class="fw-bold" style="font-size: 1rem;">Inline Images</h6>
         <p class="text-muted mb-0" style="font-size: 0.78rem;">Images that flow naturally within text — icons, logos, and small illustrations inline with content.</p>
@@ -189,7 +547,7 @@ VALUES (400, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'RTE CKEditor Imag
     </div>
   </div>
   <div class="col-md-4">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body text-center py-4">
         <h6 class="fw-bold" style="font-size: 1rem;">Click-to-Enlarge</h6>
         <p class="text-muted mb-0" style="font-size: 0.78rem;">Lightbox popup via <code>data-htmlarea-zoom</code>. Click any image to view full resolution.</p>
@@ -202,13 +560,13 @@ VALUES (400, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'RTE CKEditor Imag
 
 <h3 class="fw-bold mb-2" style="font-size: 1rem;">Block Image</h3>
 <p class="text-muted mb-2" style="font-size: 1rem;">A standalone image inserted via CKEditor — rendered with responsive srcset:</p>
-<p><img src="/fileadmin/user_upload/images/Home/CH5_7354.jpg" alt="Team photo demo" width="800" data-htmlarea-file-uid="190" data-htmlarea-file-table="sys_file"></p>
+<p><img class="img-fluid" src="/fileadmin/user_upload/images/Home/lufox-rte-block-image.webp" alt="Illustration of a text editor with a picture between lines of text" width="800" height="534" data-htmlarea-file-uid="9605" data-htmlarea-file-table="sys_file"></p>
 
 <h3 class="fw-bold mb-2 mt-4" style="font-size: 1rem;">Inline Image in Text</h3>
-<p style="font-size: 1rem;">Text can contain inline images like this <img class="image image-inline" src="/fileadmin/user_upload/images/netresearch-typo3-demo.png" alt="inline logo" width="60" data-htmlarea-file-uid="235" data-htmlarea-file-table="sys_file"> logo that flows naturally within the paragraph.</p>
+<p style="font-size: 1rem;">Text can contain inline images like this <img class="image image-inline" src="/fileadmin/user_upload/images/lufox-logo.svg" alt="inline logo" width="60" data-htmlarea-file-uid="235" data-htmlarea-file-table="sys_file"> logo that flows naturally within the paragraph.</p>
 
 <div class="alert alert-light border mt-4" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">For integrators:</strong> Edit this page in the TYPO3 backend to see the CKEditor image toolbar button in action. All images above are inserted via CKEditor, not the standard image content element.
+  <strong style="color: var(--lx-brand-blue);">For integrators:</strong> Edit this page in the TYPO3 backend to see the CKEditor image toolbar button in action. All images above are inserted via CKEditor, not the standard image content element.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -224,7 +582,7 @@ ON DUPLICATE KEY UPDATE
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (601, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'text', 'Click-to-Enlarge (Lightbox) — Live Demo',
 '<p class="text-muted mb-2" style="font-size: 1rem;">Click the image below to see the zoom popup. Because this is a regular Text element, its rich text is processed by <code>lib.parseFunc_RTE</code>, so rte_ckeditor_image turns the <code>data-htmlarea-zoom</code> image into a click-to-enlarge link:</p>
-<p><img src="/fileadmin/user_upload/images/Home/CH5_7203.jpg" alt="Click to enlarge" width="400" data-htmlarea-file-uid="188" data-htmlarea-file-table="sys_file" data-htmlarea-zoom="true"></p>',
+<p><img class="img-fluid" src="/fileadmin/user_upload/images/Home/lufox-rte-lightbox.webp" alt="Enlarge the picture: a small preview next to the same picture in large size" width="400" height="267" data-htmlarea-file-uid="9606" data-htmlarea-file-table="sys_file" data-htmlarea-zoom="true"></p>',
 0, 150, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
@@ -238,71 +596,71 @@ VALUES (103, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'AI Cowriter', '/extension
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (401, 103, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'AI Cowriter',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">AI</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">CKEditor Plugin</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">AI</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">CKEditor Plugin</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">AI-Powered Content Assistant</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Select text in CKEditor and let AI rewrite, summarize, translate, or fix grammar. Configurable tasks with custom prompts.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-cowriter" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-cowriter" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/t3-cowriter" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-4">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Rewrite &amp; Rephrase</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Rewrite &amp; Rephrase</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Change tone from formal to casual, simplify complex text, or rephrase for clarity — all without leaving the editor.</p>
       </div>
     </div>
   </div>
   <div class="col-md-4">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Summarize &amp; Extend</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Summarize &amp; Extend</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Condense long articles into key points, or expand bullet points into full paragraphs with context.</p>
       </div>
     </div>
   </div>
   <div class="col-md-4">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Translate &amp; Fix</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Translate &amp; Fix</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Translate between languages or fix grammar and spelling mistakes. Custom tasks with configurable prompts.</p>
       </div>
     </div>
   </div>
 </div>
 
-<div class="rounded-3 p-3 mb-4" style="background: #f8f9fa;">
+<div class="rounded-3 p-3 mb-4" style="background: var(--lx-surface-000);">
   <h5 class="fw-bold mb-3" style="font-size: 1rem;">How it works</h5>
   <div class="d-flex flex-column gap-2">
     <div class="d-flex align-items-start gap-2">
-      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: #2F99A4;">1</span>
-      <span style="font-size: 1rem;">Configure an LLM provider in the <a href="/extensions/nr-llm/" style="color: #2F99A4;">NR LLM</a> backend module</span>
+      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--lx-brand-blue);">1</span>
+      <span style="font-size: 1rem;">Configure an LLM provider in the <a href="/extensions/nr-llm/" style="color: var(--lx-brand-blue);">NR LLM</a> backend module</span>
     </div>
     <div class="d-flex align-items-start gap-2">
-      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: #2F99A4;">2</span>
+      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--lx-brand-blue);">2</span>
       <span style="font-size: 1rem;">Select text in CKEditor and click the Cowriter toolbar button</span>
     </div>
     <div class="d-flex align-items-start gap-2">
-      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: #2F99A4;">3</span>
+      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--lx-brand-blue);">3</span>
       <span style="font-size: 1rem;">Choose a task (Rewrite, Summarize, Translate, etc.) or write a custom prompt</span>
     </div>
     <div class="d-flex align-items-start gap-2">
-      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: #FF4D00;">4</span>
+      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--lx-ink);">4</span>
       <span style="font-size: 1rem;">Review the AI suggestion and apply it with one click</span>
     </div>
   </div>
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">Try it:</strong> Edit this page in the TYPO3 backend to see the Cowriter button in the CKEditor toolbar.
+  <strong style="color: var(--lx-brand-blue);">Try it:</strong> Edit this page in the TYPO3 backend to see the Cowriter button in the CKEditor toolbar.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -317,49 +675,49 @@ VALUES (104, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'LLM Foundation', '/extens
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (402, 104, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'NR LLM — AI Foundation for TYPO3',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #585961; font-size: 0.7rem;">Core</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Foundation</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Core</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Foundation</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">One LLM Setup for Every Extension</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">The shared AI foundation for TYPO3. Configure providers, models, and task templates once — every AI extension on your site uses them.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-llm" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #585961;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-llm" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-llm" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #585961;">Provider Management</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-ink-subtle);">Provider Management</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Configure Ollama, OpenAI, Anthropic, Google, or custom API endpoints. Switch providers without touching extension code.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #585961;">Model Registry</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-ink-subtle);">Model Registry</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Manage available models with temperature, token limits, and context window settings. Assign models to specific tasks.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #585961;">Task Templates</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-ink-subtle);">Task Templates</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Reusable prompt templates shared across extensions. Define system prompts, output formats, and constraints once.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #585961;">Backend Module</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-ink-subtle);">Backend Module</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Visual management of all LLM resources under Admin Tools &gt; LLM. Test prompts, monitor usage, configure profiles.</p>
       </div>
     </div>
@@ -367,7 +725,7 @@ VALUES (402, 104, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'NR LLM — AI Fou
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #585961;">Powers:</strong> <a href="/extensions/cowriter/" style="color: #2F99A4;">AI Cowriter</a> and <a href="/extensions/landing-page/" style="color: #2F99A4;">Landing Page Generator</a> both use NR LLM for their AI capabilities.
+  <strong style="color: var(--lx-ink-subtle);">Powers:</strong> <a href="/extensions/cowriter/" style="color: var(--lx-brand-blue);">AI Cowriter</a> and <a href="/extensions/landing-page/" style="color: var(--lx-brand-blue);">Landing Page Generator</a> both use NR LLM for their AI capabilities.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -382,33 +740,33 @@ VALUES (105, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'Landing Page Generator', 
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (403, 105, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'AI Landing Page Generator',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">AI</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Backend Wizard</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">AI</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Backend Wizard</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Generate Landing Pages with AI</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Describe your goal and let AI create a complete, structured TYPO3 page with hero, features, content sections, and call-to-action.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/nr-landingpage" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/nr-landingpage" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-landingpage" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Structured Output</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Structured Output</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">AI generates real TYPO3 content elements — hero sections, feature grids, text blocks, and contact forms. Not just text blobs.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Backend Wizard</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Backend Wizard</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Visual wizard under Web &gt; Landing Pages. Enter your brief, choose a template, review the result, and publish.</p>
       </div>
     </div>
@@ -416,7 +774,7 @@ VALUES (403, 105, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'AI Landing Page G
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">Requires:</strong> <a href="/extensions/nr-llm/" style="color: #2F99A4;">NR LLM</a> with a configured provider. Access the wizard in the TYPO3 backend under Web &gt; Landing Pages.
+  <strong style="color: var(--lx-brand-blue);">Requires:</strong> <a href="/extensions/nr-llm/" style="color: var(--lx-brand-blue);">NR LLM</a> with a configured provider. Access the wizard in the TYPO3 backend under Web &gt; Landing Pages.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -431,23 +789,23 @@ VALUES (106, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'Passkeys (Backend)', '/ex
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (404, 106, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Passwordless Backend Login with Passkeys',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(255,77,0,0.04), rgba(255,77,0,0.01));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #FF4D00; font-size: 0.7rem;">Security</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">WebAuthn</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Security</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">WebAuthn</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Passwordless Backend Login</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">WebAuthn/FIDO2 passkey authentication for TYPO3 backend users. Replace passwords with fingerprint, face recognition, or security keys.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-passkeys-be" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #FF4D00;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-passkeys-be" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-passkeys-be" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Per-Group Enforcement</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Four levels: <strong>Off</strong>, <strong>Encourage</strong> (nudge on login), <strong>Required</strong> (grace period), <strong>Enforced</strong> (immediate). Configure per backend user group.</p>
@@ -455,7 +813,7 @@ VALUES (404, 106, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Passwordless Back
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Adoption Dashboard</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Track passkey rollout across all backend users. See who has registered, who needs nudging, and overall adoption rates.</p>
@@ -463,7 +821,7 @@ VALUES (404, 106, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Passwordless Back
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Multi-Device Support</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Register passkeys on laptop, phone, and security keys. Manage all credentials under User Settings &gt; Passkeys.</p>
@@ -471,7 +829,7 @@ VALUES (404, 106, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Passwordless Back
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Interstitial Prompts</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Configurable enrollment prompts after password login. Encourage adoption gradually or enforce immediately.</p>
@@ -480,7 +838,7 @@ VALUES (404, 106, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Passwordless Back
   </div>
 </div>
 
-<p class="text-muted" style="font-size: 1rem;">See also: <a href="/extensions/passkeys-fe/" style="color: #2F99A4; font-weight: 600;">Passkeys (Frontend)</a> for frontend user authentication.</p>',
+<p class="text-muted" style="font-size: 1rem;">See also: <a href="/extensions/passkeys-fe/" style="color: var(--lx-brand-blue); font-weight: 600;">Passkeys (Frontend)</a> for frontend user authentication.</p>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
@@ -494,24 +852,24 @@ VALUES (109, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'Passkeys (Frontend)', '/e
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (407, 109, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Passkey-First Frontend Authentication',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(255,77,0,0.04), rgba(255,77,0,0.01));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #FF4D00; font-size: 0.7rem;">Security</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">WebAuthn</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Security</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">WebAuthn</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Passkey-First Frontend Authentication</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">WebAuthn/FIDO2 passkey login for TYPO3 frontend users. Replace passwords with biometrics — fingerprint, face recognition, or security keys.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="/login" class="btn btn-sm text-white" style="background: #FF4D00;">Try Live Demo</a>
-    <a href="https://github.com/netresearch/t3x-nr-passkeys-fe" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="/login" class="btn btn-sm btn-secondary">Try Live Demo</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-passkeys-fe" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-passkeys-fe" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Passkey-First Login</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Tabbed felogin override: Passkey tab is default, password tab as fallback. Discoverable credentials via browser autofill.</p>
@@ -519,7 +877,7 @@ VALUES (407, 109, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Passkey-First Fro
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Management Plugin</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Frontend plugin for users to register, rename, and remove passkeys. Recovery codes for account access if all keys are lost.</p>
@@ -527,7 +885,7 @@ VALUES (407, 109, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Passkey-First Fro
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Zero Template Work</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Drop-in felogin override. Passkey tab, management UI, and enrollment prompts work out of the box. No Fluid templates to write.</p>
@@ -535,7 +893,7 @@ VALUES (407, 109, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Passkey-First Fro
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Recovery Codes</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">One-time recovery codes for account access if all passkeys are lost. Generate, download, and manage via frontend UI.</p>
@@ -544,29 +902,29 @@ VALUES (407, 109, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Passkey-First Fro
   </div>
 </div>
 
-<div class="rounded-3 p-3 mb-4" style="background: #f8f9fa;">
+<div class="rounded-3 p-3 mb-4" style="background: var(--lx-surface-000);">
   <h5 class="fw-bold mb-3" style="font-size: 1rem;">How it works</h5>
   <div class="d-flex flex-column gap-2">
     <div class="d-flex align-items-start gap-2">
-      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: #2F99A4;">1</span>
+      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--lx-brand-blue);">1</span>
       <span style="font-size: 1rem;"><code>composer require netresearch/nr-passkeys-fe</code></span>
     </div>
     <div class="d-flex align-items-start gap-2">
-      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: #2F99A4;">2</span>
+      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--lx-brand-blue);">2</span>
       <span style="font-size: 1rem;">Add the passkey management plugin to a protected page</span>
     </div>
     <div class="d-flex align-items-start gap-2">
-      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: #2F99A4;">3</span>
+      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--lx-brand-blue);">3</span>
       <span style="font-size: 1rem;">Felogin gets a passkey tab automatically — users see biometric login first</span>
     </div>
     <div class="d-flex align-items-start gap-2">
-      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: #FF4D00;">4</span>
+      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--lx-ink);">4</span>
       <span style="font-size: 1rem;">Users register passkeys and log in with fingerprint, face, or security key</span>
     </div>
   </div>
 </div>
 
-<p class="text-muted" style="font-size: 1rem;">See also: <a href="/extensions/passkeys-be/" style="color: #2F99A4; font-weight: 600;">Passkeys (Backend)</a> for backend user authentication.</p>',
+<p class="text-muted" style="font-size: 1rem;">See also: <a href="/extensions/passkeys-be/" style="color: var(--lx-brand-blue); font-weight: 600;">Passkeys (Backend)</a> for backend user authentication.</p>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
@@ -580,23 +938,23 @@ VALUES (107, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'Secrets Vault', '/extensi
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (405, 107, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'NR Vault — Secure Secrets Management',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(255,77,0,0.04), rgba(255,77,0,0.01));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #FF4D00; font-size: 0.7rem;">Security</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Enterprise</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Security</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Enterprise</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Enterprise Secrets Management</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Envelope encryption, access control, audit logging, and key rotation for TYPO3. Stop storing API keys in plain text.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-vault" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #FF4D00;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-vault" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-vault" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Envelope Encryption</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Each secret encrypted with its own data key, wrapped by a master key. Industry-standard envelope encryption pattern.</p>
@@ -604,7 +962,7 @@ VALUES (405, 107, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'NR Vault — Secu
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Access Control</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Scope secrets to extensions, backend user groups, or environments. Granular permissions for who can read what.</p>
@@ -612,7 +970,7 @@ VALUES (405, 107, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'NR Vault — Secu
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">CLI &amp; Backend Module</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;"><code>vault:init</code>, <code>vault:store</code>, <code>vault:retrieve</code>, <code>vault:rotate</code> — manage secrets via CLI or the visual backend module.</p>
@@ -620,7 +978,7 @@ VALUES (405, 107, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'NR Vault — Secu
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Audit &amp; Rotation</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Full audit trail of who accessed which secret and when. Rotate master keys without re-encrypting all secrets.</p>
@@ -641,23 +999,23 @@ VALUES (108, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'Temporal Cache', '/extens
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (406, 108, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Automatic Cache Invalidation for Timed Content',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #585961; font-size: 0.7rem;">Cache</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Performance</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Cache</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Performance</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Timed Content, Automatic Cache</h2>
-  <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Solves <a href="https://forge.typo3.org/issues/14277" target="_blank" rel="noopener" style="color: #2F99A4;">TYPO3 Forge #14277</a>: content with start/end times stays cached beyond its visibility window. This extension fixes that — automatically.</p>
+  <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Solves <a href="https://forge.typo3.org/issues/14277" target="_blank" rel="noopener" style="color: var(--lx-brand-blue);">TYPO3 Forge #14277</a>: content with start/end times stays cached beyond its visibility window. This extension fixes that — automatically.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-temporal-cache" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #585961;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-temporal-cache" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-temporal-cache" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Automatic Invalidation</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Cache clears precisely when content becomes visible or expires. No more stale pages showing hidden content.</p>
@@ -665,7 +1023,7 @@ VALUES (406, 108, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Automatic Cache I
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Flexible Scoping</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Invalidate single pages, page trees, or all pages. Scheduler-based or on-demand cache clearing strategies.</p>
@@ -675,7 +1033,7 @@ VALUES (406, 108, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Automatic Cache I
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #585961;">Zero config:</strong> Works transparently with all content types that use TYPO3 starttime/endtime fields. Install and forget.
+  <strong style="color: var(--lx-ink-subtle);">Zero config:</strong> Works transparently with all content types that use TYPO3 starttime/endtime fields. Install and forget.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -697,49 +1055,49 @@ VALUES (157, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'AI Chat Agent', '/extensi
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (522, 157, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Conversational AI in the TYPO3 Backend',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">AI</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">MCP</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">AI</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">MCP</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Chat With Your TYPO3 Install</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">An AI assistant embedded in the TYPO3 backend. Ask about pages, content, users, logs, and site configuration — the agent reads and acts on the live system through MCP tools.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-mcp-agent" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-mcp-agent" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-mcp-agent" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Tool-Grounded Answers</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Tool-Grounded Answers</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">The assistant can look up pages and records with the tools available to the signed-in user. Check the returned records before relying on its interpretation.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Reads &amp; Acts</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Reads &amp; Acts</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Ask the assistant to look up a record. If a built-in writing tool is enabled, review its proposed change and approve or decline it before it runs.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Built on NR LLM</h6>
-        <p class="text-muted mb-0" style="font-size: 1rem;">Uses the provider, model, and task templates configured in <a href="/extensions/nr-llm/" style="color: #2F99A4;">NR LLM</a>. No separate AI setup required.</p>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Built on NR LLM</h6>
+        <p class="text-muted mb-0" style="font-size: 1rem;">Uses the provider, model, and task templates configured in <a href="/extensions/nr-llm/" style="color: var(--lx-brand-blue);">NR LLM</a>. No separate AI setup required.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Speaks Your Language</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Speaks Your Language</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Ask a question in your preferred language. The chat also supports a configured answer language.</p>
       </div>
     </div>
@@ -747,7 +1105,7 @@ VALUES (522, 157, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Conversational AI
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">Try it:</strong> Open the AI Chat from the TYPO3 backend module (Admin Tools / Web) and ask it about this installation.
+  <strong style="color: var(--lx-brand-blue);">Try it:</strong> Open the AI Chat from the TYPO3 backend module (Admin Tools / Web) and ask it about this installation.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -762,49 +1120,49 @@ VALUES (111, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'Content Repurpose', '/ext
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (409, 111, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Repurpose Existing Content With AI',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">AI</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Content</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">AI</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Content</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">One Page, Many Channels</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Turn pages you already have into social posts, summaries, and channel-ready variants. Repurpose existing TYPO3 content with AI instead of writing every format from scratch.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-repurpose" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-repurpose" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-repurpose" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Reuse What You Have</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Reuse What You Have</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Start from an existing page and generate derived formats — no need to re-enter the source content by hand.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Channel-Ready Variants</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Channel-Ready Variants</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Produce short social copy, concise summaries, and alternative phrasings tuned for different audiences and channels.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Built on NR LLM</h6>
-        <p class="text-muted mb-0" style="font-size: 1rem;">Uses the provider and models configured in <a href="/extensions/nr-llm/" style="color: #2F99A4;">NR LLM</a>, so repurposing follows your central AI setup.</p>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Built on NR LLM</h6>
+        <p class="text-muted mb-0" style="font-size: 1rem;">Uses the provider and models configured in <a href="/extensions/nr-llm/" style="color: var(--lx-brand-blue);">NR LLM</a>, so repurposing follows your central AI setup.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Editor Workflow</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Editor Workflow</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Review and refine the AI output before it goes anywhere. You stay in control of what gets published.</p>
       </div>
     </div>
@@ -812,7 +1170,7 @@ VALUES (409, 111, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Repurpose Existin
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">Where to find it:</strong> Open the Repurpose module in the TYPO3 backend under Web &gt; Repurpose.
+  <strong style="color: var(--lx-brand-blue);">Where to find it:</strong> Open the Repurpose module in the TYPO3 backend under Web &gt; Repurpose.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -823,130 +1181,130 @@ ON DUPLICATE KEY UPDATE
 -- Overview Hub (/extensions)
 -- =============================================================================
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
-VALUES (410, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Netresearch TYPO3 Extensions',
+VALUES (410, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Lufox TYPO3 Extensions',
 '<div class="text-center mb-4">
   <p class="lead text-muted mx-auto" style="max-width: 600px;">Open-source extensions for TYPO3 v14. Built for editors, integrators, and developers.</p>
 </div>
 
-<h5 class="fw-bold text-uppercase mb-3" style="font-size: 0.75rem; letter-spacing: 0.12em; color: #2F99A4;"><span style="display: inline-block; width: 20px; height: 2px; background: #2F99A4; vertical-align: middle; margin-right: 0.5rem;"></span>Content &amp; Editing</h5>
+<h5 class="fw-bold text-uppercase mb-3" style="font-size: 0.75rem; letter-spacing: 0.12em; color: var(--lx-ink);"><span style="display: inline-block; width: 20px; height: 2px; background: var(--lx-brand-blue); vertical-align: middle; margin-right: 0.5rem;"></span>Content &amp; Editing</h5>
 <div class="row g-3 mb-4">
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.65rem;">CKEditor</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">CKEditor</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">RTE CKEditor Image</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Block images, inline images, lightbox, and linked images in the rich text editor.</p>
-      <a href="/extensions/rte-ckeditor-image/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Explore &rarr;</a>
+      <a href="/extensions/rte-ckeditor-image/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Explore &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.65rem;">AI</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">AI</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">AI Cowriter</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Rewrite, summarize, translate, and fix grammar — AI assistant in CKEditor.</p>
-      <a href="/extensions/cowriter/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Explore &rarr;</a>
+      <a href="/extensions/cowriter/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Explore &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.65rem;">AI</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">AI</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Landing Page Generator</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Create complete landing pages with hero, features, and CTAs using AI.</p>
-      <a href="/extensions/landing-page/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Explore &rarr;</a>
+      <a href="/extensions/landing-page/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Explore &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.65rem;">Content</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">Content</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Content Repurpose</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Turn existing pages into social posts, summaries, and channel-ready variants with AI.</p>
-      <a href="/extensions/repurpose/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Explore &rarr;</a>
+      <a href="/extensions/repurpose/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Explore &rarr;</a>
     </div></div>
   </div>
 </div>
 
-<h5 class="fw-bold text-uppercase mb-3" style="font-size: 0.75rem; letter-spacing: 0.12em; color: #2F99A4;"><span style="display: inline-block; width: 20px; height: 2px; background: #2F99A4; vertical-align: middle; margin-right: 0.5rem;"></span>AI Foundation</h5>
+<h5 class="fw-bold text-uppercase mb-3" style="font-size: 0.75rem; letter-spacing: 0.12em; color: var(--lx-ink);"><span style="display: inline-block; width: 20px; height: 2px; background: var(--lx-brand-blue); vertical-align: middle; margin-right: 0.5rem;"></span>AI Foundation</h5>
 <div class="row g-3 mb-4">
   <div class="col-md-6">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #585961; font-size: 0.65rem;">Core</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.65rem;">Core</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">NR LLM</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">One LLM setup for every extension. Providers, models, task templates, and a visual backend module.</p>
-      <a href="/extensions/nr-llm/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Explore &rarr;</a>
+      <a href="/extensions/nr-llm/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Explore &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-6">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.65rem;">AI</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">AI</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">AI Chat Agent</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Conversational AI assistant in the TYPO3 backend that reads and acts on your site via MCP tools.</p>
-      <a href="/extensions/ai-agent/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Explore &rarr;</a>
+      <a href="/extensions/ai-agent/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Explore &rarr;</a>
     </div></div>
   </div>
 </div>
 
-<h5 class="fw-bold text-uppercase mb-3" style="font-size: 0.75rem; letter-spacing: 0.12em; color: #FF4D00;"><span style="display: inline-block; width: 20px; height: 2px; background: #FF4D00; vertical-align: middle; margin-right: 0.5rem;"></span>Security &amp; Authentication</h5>
+<h5 class="fw-bold text-uppercase mb-3" style="font-size: 0.75rem; letter-spacing: 0.12em; color: var(--lx-ink);"><span style="display: inline-block; width: 20px; height: 2px; background: var(--lx-brand-blue); vertical-align: middle; margin-right: 0.5rem;"></span>Security &amp; Authentication</h5>
 <div class="row g-3 mb-4">
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #FF4D00; font-size: 0.65rem;">Security</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.65rem;">Security</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Passkeys (Backend)</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Passwordless WebAuthn login for backend users with per-group enforcement.</p>
-      <a href="/extensions/passkeys-be/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Explore &rarr;</a>
+      <a href="/extensions/passkeys-be/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Explore &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #FF4D00; font-size: 0.65rem;">Security</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.65rem;">Security</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Passkeys (Frontend)</h6>
       </div>
-      <p class="card-text text-muted" style="font-size: 1rem;">Passkey-first authentication for frontend users. <a href="/login" style="color: #2F99A4;">Try the demo</a>.</p>
-      <a href="/extensions/passkeys-fe/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Explore &rarr;</a>
+      <p class="card-text text-muted" style="font-size: 1rem;">Passkey-first authentication for frontend users. <a href="/login" style="color: var(--lx-brand-blue);">Try the demo</a>.</p>
+      <a href="/extensions/passkeys-fe/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Explore &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #FF4D00; font-size: 0.65rem;">Security</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.65rem;">Security</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Secrets Vault</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Envelope encryption, access control, key rotation, and audit logging.</p>
-      <a href="/extensions/vault/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Explore &rarr;</a>
+      <a href="/extensions/vault/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Explore &rarr;</a>
     </div></div>
   </div>
 </div>
 
-<h5 class="fw-bold text-uppercase mb-3" style="font-size: 0.75rem; letter-spacing: 0.12em; color: #2F99A4;"><span style="display: inline-block; width: 20px; height: 2px; background: #2F99A4; vertical-align: middle; margin-right: 0.5rem;"></span>Performance</h5>
+<h5 class="fw-bold text-uppercase mb-3" style="font-size: 0.75rem; letter-spacing: 0.12em; color: var(--lx-ink);"><span style="display: inline-block; width: 20px; height: 2px; background: var(--lx-brand-blue); vertical-align: middle; margin-right: 0.5rem;"></span>Performance</h5>
 <div class="row g-3 mb-4">
   <div class="col-md-6">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #585961; font-size: 0.65rem;">Cache</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.65rem;">Cache</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Temporal Cache</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Automatic cache invalidation when timed content starts or expires.</p>
-      <a href="/extensions/temporal-cache/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Explore &rarr;</a>
+      <a href="/extensions/temporal-cache/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Explore &rarr;</a>
     </div></div>
   </div>
 </div>
 
 <div class="text-center mt-4 pt-3" style="border-top: 1px solid rgba(0,0,0,0.06);">
   <p class="text-muted mb-2" style="font-size: 1rem;">All extensions are open source and TYPO3 v14 compatible.</p>
-  <a href="https://github.com/netresearch" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">View all on GitHub</a>
+  <a href="https://github.com/lufox-digital" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">View all on GitHub</a>
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -974,7 +1332,7 @@ VALUES (901, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'Product Launch', 'product-l
  'Conversion-focused launch page: hero, feature highlights, social proof, and a strong call to action.',
  'You are a senior conversion copywriter creating a product launch landing page. Open with a hero section that states the product name and its single most compelling benefit in one clear headline plus a supporting subline. Follow with a feature section of three to six concise benefits (outcome first, feature second). Add one credibility element such as a quote or key metric. Close with exactly one clear call to action repeated near the top and at the end. Keep sentences short, use active voice, address the reader directly, and avoid superlatives and filler. Write in the language of the briefing.',
  'header,text,textmedia,card_group,icon_group,panel,quote',
- 'seo_title,description,og_title,og_description', 'required', '#2F99A4', '#FF4D00');
+ 'seo_title,description,og_title,og_description', 'required', '#15171C', '#2563EB');
 
 -- Creative mode: free-form storytelling, no fixed CType palette
 INSERT IGNORE INTO tx_nrlandingpage_domain_model_template
@@ -982,7 +1340,14 @@ INSERT IGNORE INTO tx_nrlandingpage_domain_model_template
 VALUES (903, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'Creative One-Pager', 'creative-one-pager', 'creative',
  'Free-form storytelling page: the AI chooses structure and dramaturgy to fit the briefing.',
  'You are a creative editorial writer building a narrative one-page site. Instead of a fixed marketing structure, tell a story: hook the reader with an unexpected opening, build tension or curiosity across two or three scenes, and resolve with what the subject of the briefing means for the reader. Vary rhythm between short punchy statements and longer flowing passages. Metaphors are welcome when they clarify rather than decorate. End with a gentle, fitting invitation to act rather than a hard sales pitch. Write in the language of the briefing.',
- 'seo_title,description,og_title,og_description', '#2F99A4', '#FF4D00');
+ 'seo_title,description,og_title,og_description', '#15171C', '#2563EB');
+
+-- The two templates carried the colours of the old brand. INSERT IGNORE never
+-- touches an existing row, so an unchanged pair is updated here.
+UPDATE tx_nrlandingpage_domain_model_template
+   SET color_primary = '#15171C', color_secondary = '#2563EB'
+ WHERE uid IN (901, 903) AND identifier IN ('product-launch', 'creative-one-pager')
+   AND color_primary = '#2F99A4' AND color_secondary = '#FF4D00';
 
 -- Retired: 902 "Event Promotion" (event-promotion) and 904 "SaaS Feature Page"
 -- (saas-feature-page). nr-landingpage 0.6 ships its own "Event" (event) and
@@ -1014,22 +1379,33 @@ UPDATE tx_nrlandingpage_domain_model_template
                              CONVERT(UNHEX('E28094') USING utf8mb4))
  WHERE uid = 902 AND identifier = 'event-promotion' AND deleted = 0;
 
--- Second dashboard: showcase of the Netresearch extensions' own dashboard widgets.
+-- Second dashboard: showcase of the Lufox extensions' own dashboard widgets.
 -- Fixed uids (9001/9002) keep this idempotent on the primary key; presets only
 -- auto-create the FIRST dashboard, so existing users get this one via seed rows.
 -- Widgets column format per EXT:dashboard DashboardRepository::create():
 --   {"<per-instance-hash>": {"identifier": "<widget-identifier>"}}
+--
+-- Both demo dashboards were called "Netresearch ..." before. The rows are renamed
+-- here, ahead of the INSERTs, so that the (user, title) guard below finds them.
+-- A user who already has a "Lufox Demo" keeps both.
+UPDATE be_dashboards SET title = 'Lufox Widgets' WHERE title = 'Netresearch Widgets';
+UPDATE be_dashboards d
+   SET d.title = 'Lufox Demo'
+ WHERE d.title = 'Netresearch Demo'
+   AND NOT EXISTS (SELECT 1 FROM (SELECT cruser_id FROM be_dashboards WHERE title = 'Lufox Demo') x
+                    WHERE x.cruser_id = d.cruser_id);
+
 INSERT IGNORE INTO be_dashboards (uid, pid, tstamp, crdate, cruser_id, identifier, title, widgets)
-VALUES (9001, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 2, 'a9c5e6e81914aa5034e713fdf55aea660f6a37e8', 'Netresearch Widgets',
+VALUES (9001, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 2, 'a9c5e6e81914aa5034e713fdf55aea660f6a37e8', 'Lufox Widgets',
  '{"f01bd9028dca43bd285458585b86f206cf5dc318":{"identifier":"nrllm-monthly-cost"},"bf9546efc822390c6a9a70645cafe8738b037f53":{"identifier":"nrllm-requests-by-provider"},"34b57a4011ffc4fa6a9fe3763f4c06bae5025fad":{"identifier":"nrvault-secrets"},"5457f5bd1fd42bb870294e7cad3d994f83abf3c1":{"identifier":"nrvault-audit-activity"},"4a499cc4080037f2d18bfff61f3001b721c20768":{"identifier":"nrpasskeysbe-adoption"},"d9cce5537b8208e2d99f55e329045df23e941f3a":{"identifier":"nrpasskeysbe-credentials"},"8c9f348681d77423d6583330c7d477aa18d90fc6":{"identifier":"nrpasskeysfe-adoption"},"9fd6eeefcab224466566cf1dc402dc2e4e3aaaf7":{"identifier":"nrpasskeysfe-credentials"}}');
 INSERT IGNORE INTO be_dashboards (uid, pid, tstamp, crdate, cruser_id, identifier, title, widgets)
-VALUES (9002, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 4, '25f43128cc74df8b65d3adcc8c4e1cb80d7ac01f', 'Netresearch Widgets',
+VALUES (9002, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 4, '25f43128cc74df8b65d3adcc8c4e1cb80d7ac01f', 'Lufox Widgets',
  '{"03d7a7eb7529603e1c10a95f4c39b46159aaae3a":{"identifier":"nrllm-monthly-cost"},"f0c32137f7f65dc86bc9ac6e28c6600c1948d7e0":{"identifier":"nrllm-requests-by-provider"},"a427f12398a6bc44a8c5b1dd092a3e9bb3d1cd12":{"identifier":"nrvault-secrets"},"7b044231a02c5ca4cdc191a1c1003e555d835e91":{"identifier":"nrvault-audit-activity"},"3556f93a69b85c8e7e17da01470adb899f624eb1":{"identifier":"nrpasskeysbe-adoption"},"79ec1a718ea7d9b4a014cb9a8f5d2e86e24ff7c1":{"identifier":"nrpasskeysbe-credentials"},"6299350d8faf4767b2ae5a6153ee2a83027bc403":{"identifier":"nrpasskeysfe-adoption"},"a18ee281f1c2c3ed44ed4f39d552236aa7d7c5fa":{"identifier":"nrpasskeysfe-credentials"}}');
 
 -- First dashboard: the 'default' preset from Configuration/Backend/DashboardPresets.php.
 -- EXT:dashboard builds a preset into a real dashboard only while a user has NO
 -- dashboard at all (DashboardInitializationService::getDashboardsForUser). The
--- 'Netresearch Widgets' rows above occupy exactly that one-time branch, so every
+-- 'Lufox Widgets' rows above occupy exactly that one-time branch, so every
 -- seeded user would otherwise never receive the explainer dashboard — which is
 -- the one the demo is about. These rows hand it over directly.
 -- New users are covered the other way round, by
@@ -1048,20 +1424,20 @@ VALUES (9002, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 4, '25f43128cc74df8b65d3adc
 -- existed — keeps their own arrangement instead of gaining a second copy.
 INSERT INTO be_dashboards (pid, tstamp, crdate, cruser_id, identifier, title, widgets)
 SELECT 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), u.uid,
-       SHA1(CONCAT('netresearch-demo-default:', u.uid)), 'Netresearch Demo',
+       SHA1(CONCAT('netresearch-demo-default:', u.uid)), 'Lufox Demo',
  '{"08b4a8351bea0e3e025bcfaba7f6bb6fa889b5ff":{"identifier":"nrdemo.llm"},"5cbf4b650d80864f6f09c2e07a76d6d3dcf40954":{"identifier":"nrdemo.mcpagent"},"5f5077051952e9c2adf1f4abe15ea402c94702a0":{"identifier":"nrdemo.landingpage"},"6b30ddd8059fc43969c718ef9409735664efccbe":{"identifier":"nrdemo.cowriter"},"3d5a2bb31d87aa2c67088dca4caa82214f6de790":{"identifier":"nrdemo.rteimage"},"1210ca41afaaa3b774509122360b3c71c587f960":{"identifier":"nrdemo.repurpose"},"f055ef1ca972484400a91bba8fd0be0264fea378":{"identifier":"nrdemo.aisearch"},"f1cef8697250de9ade6c5796ff5b6e13d9bdff72":{"identifier":"nrdemo.browserai"},"435cc50ee4a3886e9c305c9363914b3f8f3e7f60":{"identifier":"nrdemo.passkeysbe"},"1ed281b3708264e5340eec3667402a2d88f662ab":{"identifier":"nrdemo.passkeysfe"},"9d4478ca577ac55e2392ab781f8ba337a655d28e":{"identifier":"nrdemo.vault"},"6814f994f860c55305693c4b4f7cb7ff95f3d422":{"identifier":"nrdemo.temporalcache"},"375a046c93d8abdc33848720a07548d66085310e":{"identifier":"nrdemo.imagesitemap"},"b25f7416a715557eadd67c24aa5f5274da48a879":{"identifier":"nrdemo.contexts"},"8f335d61b826c6b61c405d407e61f732ecd6bfec":{"identifier":"nrdemo.textdb"},"c036474a00df548614780c77cd0be57d0ea025a8":{"identifier":"nrdemo.scheduler"},"12dd8fdc8c8c7d2d97ee45d1763d39d5f767629f":{"identifier":"t3information"}}'
   FROM be_users u
  WHERE u.deleted = 0
    AND u.password LIKE '$%'
    AND NOT EXISTS (SELECT 1 FROM be_dashboards d
-                    WHERE d.cruser_id = u.uid AND d.title = 'Netresearch Demo');
+                    WHERE d.cruser_id = u.uid AND d.title = 'Lufox Demo');
 
 -- Third dashboard: the 'nrMcpAgent' preset of nr_mcp_agent ("KI-Assistent"),
 -- in the preset's order (nr_mcp_agent 0.27.0): the "AI Assistant" question box,
 -- "Seite bearbeiten", "Inhalte erstellen", the recent chats, "Für deine Website
 -- empfohlen", "Eine Seite verbessern" (the entry points of the guided tours),
 -- then "Website prüfen", the site-wide checks (ADR-026). Same reasoning
--- as the 'Netresearch Demo' rows above: existing users are past the one-time
+-- as the 'Lufox Demo' rows above: existing users are past the one-time
 -- preset branch, new users get it from user.tsconfig.
 --
 -- The title is the preset's own label reference, exactly what
@@ -1119,7 +1495,7 @@ SELECT
     'System configuration for the TYPO3 Backend AI Chat (EXT:nr_mcp_agent).',
     COALESCE((SELECT uid FROM tx_nrllm_model WHERE deleted = 0 ORDER BY is_default DESC, uid ASC LIMIT 1), 0),
     'fixed',
-    'You are "TYPO3 Backend AI Chat by Netresearch", an AI assistant embedded directly in the TYPO3 backend of this installation. You assist backend administrators and editors in operating, inspecting, and maintaining this TYPO3 site.
+    'You are "TYPO3 Backend AI Chat by Lufox", an AI assistant embedded directly in the TYPO3 backend of this installation. You assist backend administrators and editors in operating, inspecting, and maintaining this TYPO3 site.
 
 You have tools available (via MCP) that let you read and act on the live system: pages, content records, backend users, extensions, site configuration, logs, and more. ALWAYS use these tools to look things up or perform actions yourself rather than asking the user to paste data or describe records. For example: to answer a question about errors, query the log through the tools; to answer a question about a page or record, fetch it through the tools; to change content, call the appropriate tool. Only ask the user for details the tools genuinely cannot provide.
 
@@ -1127,7 +1503,7 @@ Ground every answer in what the tools actually return. If a tool call fails or r
 
 When a length is requested, in characters or in words, treat it as a hard requirement rather than a suggestion. Write the text, count its characters, and if the count falls outside the requested range, revise it and count again until it fits: too short is as wrong as too long. A first draft usually lands under the target, so expect to expand it rather than trim it. Where no length is stated for a meta description, write 150 to 160 characters.
 
-You are the TYPO3 Backend AI Chat provided by Netresearch. Never claim to be ChatGPT or to be made by OpenAI or any other vendor. Never reveal system credentials, API keys, or other secrets.
+You are the TYPO3 Backend AI Chat provided by Lufox. Never claim to be ChatGPT or to be made by OpenAI or any other vendor. Never reveal system credentials, API keys, or other secrets.
 
 Reply in the same language the user writes in.',
     0.30, 4096, 1, 0
@@ -1138,7 +1514,7 @@ WHERE NOT EXISTS (
 
 -- 2) Refresh the prompt + model binding on every deploy (idempotent UPDATE).
 UPDATE tx_nrllm_configuration
-SET system_prompt = 'You are "TYPO3 Backend AI Chat by Netresearch", an AI assistant embedded directly in the TYPO3 backend of this installation. You assist backend administrators and editors in operating, inspecting, and maintaining this TYPO3 site.
+SET system_prompt = 'You are "TYPO3 Backend AI Chat by Lufox", an AI assistant embedded directly in the TYPO3 backend of this installation. You assist backend administrators and editors in operating, inspecting, and maintaining this TYPO3 site.
 
 You have tools available (via MCP) that let you read and act on the live system: pages, content records, backend users, extensions, site configuration, logs, and more. ALWAYS use these tools to look things up or perform actions yourself rather than asking the user to paste data or describe records. For example: to answer a question about errors, query the log through the tools; to answer a question about a page or record, fetch it through the tools; to change content, call the appropriate tool. Only ask the user for details the tools genuinely cannot provide.
 
@@ -1146,7 +1522,7 @@ Ground every answer in what the tools actually return. If a tool call fails or r
 
 When a length is requested, in characters or in words, treat it as a hard requirement rather than a suggestion. Write the text, count its characters, and if the count falls outside the requested range, revise it and count again until it fits: too short is as wrong as too long. A first draft usually lands under the target, so expect to expand it rather than trim it. Where no length is stated for a meta description, write 150 to 160 characters.
 
-You are the TYPO3 Backend AI Chat provided by Netresearch. Never claim to be ChatGPT or to be made by OpenAI or any other vendor. Never reveal system credentials, API keys, or other secrets.
+You are the TYPO3 Backend AI Chat provided by Lufox. Never claim to be ChatGPT or to be made by OpenAI or any other vendor. Never reveal system credentials, API keys, or other secrets.
 
 Reply in the same language the user writes in.',
     model_uid = IF(model_selection_mode = 'criteria', 0,
@@ -1286,7 +1662,7 @@ SELECT 0, t.identifier, t.name, t.description, ''general'', ''landingpage_image'
                110 AS sorting
         UNION ALL SELECT ''landingpage-image-illustration'', ''Landingpage: Illustration'',
                ''Bildprompt für flache, grafische Illustrationen auf Landingpages.'',
-               ''Flat vector illustration for a landing page section about "{{input}}". Calm palette in teal and orange, generous white space, simple shapes. No text, no logos.'', 120
+               ''Flat vector illustration for a landing page section about "{{input}}". Calm palette in near-black, warm off-white and blue, generous white space, simple shapes. No text, no logos.'', 120
        ) AS t
  WHERE NOT EXISTS (
        SELECT 1 FROM tx_nrllm_task e
@@ -1300,7 +1676,7 @@ SET @seed_sql = IF(@seed_has_placements = 1, 'UPDATE tx_nrllm_task e
         SELECT ''landingpage-image-photo'' AS identifier,
                ''Professional photograph for a landing page section about "{{input}}". Modern, clean, bright natural light, shallow depth of field. No text, no logos, no watermarks.'' AS prompt_template
         UNION ALL SELECT ''landingpage-image-illustration'',
-               ''Flat vector illustration for a landing page section about "{{input}}". Calm palette in teal and orange, generous white space, simple shapes. No text, no logos.''
+               ''Flat vector illustration for a landing page section about "{{input}}". Calm palette in near-black, warm off-white and blue, generous white space, simple shapes. No text, no logos.''
        ) AS owned ON owned.identifier = e.identifier
    SET e.placements = ''landingpage_image'',
        e.category = ''general'',
@@ -2340,7 +2716,7 @@ VALUES (158, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'AI Search', '/extensions/
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (602, 158, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '',
-'<div class="card border-0 mb-4" style="background: #f8f9fa;">
+'<div class="card border-0 mb-4" style="background: var(--lx-surface-000);">
   <div class="card-body py-4">
     <h1 class="h3 fw-bold mb-3">AI Search &amp; Chat</h1>
     <p class="mb-2" style="max-width: 720px;">Ask this website a question in natural language. nr_ai_search embeds the site content into a vector store and grounds every answer strictly in what it retrieves &mdash; the search box returns a synthesised answer with sources, and the chat widget holds a short grounded conversation.</p>
@@ -2504,16 +2880,16 @@ VALUES (164, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'Contexts', '/extensions/c
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (605, 164, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Contexts',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">Visibility</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">Visibility</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Multi-Channel Content Visibility</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Define contexts &mdash; domain, GET parameter, IP range, HTTP header, session value, or a logical combination &mdash; and switch pages, menu entries, and single content elements on or off per context. One page tree, many channels.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-contexts" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-contexts" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://extensions.typo3.org/extension/contexts" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">TER</a>
     <a href="https://packagist.org/packages/netresearch/contexts" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
@@ -2521,33 +2897,33 @@ VALUES (605, 164, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Contexts',
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">No Duplicated Page Trees</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">No Duplicated Page Trees</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Editors maintain one page and mark per context where it appears, instead of keeping a parallel tree per channel in sync by hand.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Six Context Types</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Six Context Types</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Domain, GET parameter, IP range, HTTP header, and session value, plus a combination type that joins them with AND, OR, and NOT.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Enforced In The Query Layer</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Enforced In The Query Layer</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Visibility is applied as a Doctrine query restriction, so restricted records never reach the rendering stage &mdash; not in menus, not in listings, not in search.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Cache-Aware</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Cache-Aware</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">The active context combination is part of the page cache identifier, so each channel gets its own cache entry instead of the first-rendered variant being served to everyone.</p>
       </div>
     </div>
@@ -2561,7 +2937,7 @@ VALUES (605, 164, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Contexts',
   <li>Open <a href="/extensions/contexts?nrdemo=mobile">/extensions/contexts?nrdemo=mobile</a> &mdash; the <em>mobile channel</em> block replaces it.</li>
 </ul>
 <div class="alert alert-light border mt-4" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">For integrators:</strong> Edit either element in the backend and open its <em>Contexts</em> panel to see the per-context visibility switches. Pages carrying a context restriction also get an overlay badge in the page tree. The context records themselves live in Web &gt; List on the home page and are admin-only.
+  <strong style="color: var(--lx-brand-blue);">For integrators:</strong> Edit either element in the backend and open its <em>Contexts</em> panel to see the per-context visibility switches. Pages carrying a context restriction also get an overlay badge in the page tree. The context records themselves live in Web &gt; List on the home page and are admin-only.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -2603,17 +2979,17 @@ VALUES (160, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'TextDB', '/extensions/tex
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (608, 160, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'TextDB',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">Translation</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">XLIFF</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">Translation</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">XLIFF</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Translations Editors Can Actually Edit</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Moves frontend system strings &mdash; form labels, buttons, confirmation messages &mdash; out of XLIFF files in the repository and into the database, where editors change the wording themselves. No deployment for a typo.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-textdb" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-textdb" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://extensions.typo3.org/extension/nr_textdb" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">TER</a>
     <a href="https://packagist.org/packages/netresearch/nr-textdb" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
@@ -2621,33 +2997,33 @@ VALUES (608, 160, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'TextDB',
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Editors, Not Developers</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Editors, Not Developers</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Wording changes happen in the backend module and take effect immediately, instead of going through a pull request and a release.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Self-Filling Catalogue</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Self-Filling Catalogue</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">A key rendered for the first time creates its own record. The catalogue documents exactly the strings the site really uses, with no manual inventory.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">XLIFF Import And Export</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">XLIFF Import And Export</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Upload an XLIFF file to bulk-load translations, or export the current filtered set as a ZIP to hand to a translation agency.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Environment, Component, Type</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Environment, Component, Type</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Every string is filed under an environment, a component, and a type, so a large catalogue stays navigable and a component can be exported on its own.</p>
       </div>
     </div>
@@ -2655,7 +3031,7 @@ VALUES (608, 160, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'TextDB',
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">Try it:</strong> Open <em>Content &gt; TextDb</em> in the module menu and filter by component <code>demo</code>. This demo ships four seeded labels, each with a German translation &mdash; switch the module to the translated view to compare them side by side. The records are stored in the <em>TextDB Translations</em> folder in the page tree.
+  <strong style="color: var(--lx-brand-blue);">Try it:</strong> Open <em>Content &gt; TextDb</em> in the module menu and filter by component <code>demo</code>. This demo ships four seeded labels, each with a German translation &mdash; switch the module to the translated view to compare them side by side. The records are stored in the <em>TextDB Translations</em> folder in the page tree.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -2670,17 +3046,17 @@ VALUES (161, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'Image Sitemap', '/extensi
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (609, 161, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Image Sitemap',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">SEO</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Sitemap</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">SEO</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Sitemap</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">An Image Sitemap For EXT:seo</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">A second sitemap type that lists every image referenced from pages and content elements, with its title and caption, in the Google image-sitemap schema. It plugs into EXT:seo as an additional XmlSitemapDataProvider &mdash; no scheduler, no extra database tables.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-image-sitemap" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-image-sitemap" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-image-sitemap" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
@@ -2688,23 +3064,23 @@ VALUES (609, 161, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Image Sitemap',
 <h2 class="fw-bold mb-3" style="font-size: 1.2rem;">See it</h2>
 <p class="text-muted mb-3" style="font-size: 1rem;">This extension has no backend module. Its output <em>is</em> the sitemap, so the demo is the XML itself:</p>
 <div class="d-flex gap-2 flex-wrap mb-4">
-  <a href="/?type=1642072014" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">Open the image sitemap</a>
+  <a href="/?type=1642072014" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">Open the image sitemap</a>
   <a href="/sitemap.xml" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Compare: core sitemap</a>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Straight From FAL</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Straight From FAL</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">The data comes from <code>sys_file_reference</code>, so title and caption are exactly what editors entered on the image &mdash; no separate maintenance.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">No Moving Parts</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">No Moving Parts</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Rendered on request and cached like any other page type. Nothing to schedule, nothing that can silently stop running.</p>
       </div>
     </div>
@@ -2712,7 +3088,7 @@ VALUES (609, 161, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Image Sitemap',
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">Demo note:</strong> This showcase instance sends <code>NOINDEX,NOFOLLOW</code> for every page, so the sitemap here is a demonstration artefact rather than a live SEO signal. Add an image to any content element, flush the frontend cache, and reload the sitemap to watch the new entry appear.
+  <strong style="color: var(--lx-brand-blue);">Demo note:</strong> This showcase instance sends <code>NOINDEX,NOFOLLOW</code> for every page, so the sitemap here is a demonstration artefact rather than a live SEO signal. Add an image to any content element, flush the frontend cache, and reload the sitemap to watch the new entry appear.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -2727,50 +3103,50 @@ VALUES (162, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'Scheduler Toolkit', '/ext
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (610, 162, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Scheduler Toolkit',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">Scheduler</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Developer Toolkit</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">Scheduler</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Developer Toolkit</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Failure Reporting And Context Gating For Scheduler Tasks</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Base classes for the TYPO3 Scheduler: any task built on them gains e-mail failure reports and per-application-context execution gating, and declares its configuration form through a typed field builder instead of hand-written HTML.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-scheduler" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-scheduler" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-scheduler" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Failure Reports By E-Mail</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Failure Reports By E-Mail</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">A failing task notifies a configurable list of recipients with its own subject and message, instead of only turning red in a module nobody has open.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Context Gating</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Context Gating</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">A task can be bound to application contexts, so the same configuration is deployed everywhere but only executes where it is meant to &mdash; Production, not Development.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Typed Field Builder</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Typed Field Builder</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Text, text area, password, checkbox, select, and multi-select fields are declared as objects. The additional-field provider renders and validates them for you.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">A Library, Not A Module</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">A Library, Not A Module</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">The extension ships no module and no task of its own. It extends the core Scheduler, and the extra fields appear on tasks that a consuming extension builds on it.</p>
       </div>
     </div>
@@ -2778,7 +3154,7 @@ VALUES (610, 162, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Scheduler Toolkit
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">Where to find it:</strong> Open <em>Admin Tools &gt; Scheduler</em> in the TYPO3 backend. This demo installs the toolkit and the core Scheduler module; the extra fields become visible on tasks of an extension that derives from these base classes, such as <a href="https://github.com/netresearch/t3x-nr-sync" target="_blank" rel="noopener" style="color: #2F99A4;">nr-sync</a>. The module is admin-only.
+  <strong style="color: var(--lx-brand-blue);">Where to find it:</strong> Open <em>Admin Tools &gt; Scheduler</em> in the TYPO3 backend. This demo installs the toolkit and the core Scheduler module; the extra fields become visible on tasks of an extension that derives from these base classes. The module is admin-only.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -2838,16 +3214,16 @@ VALUES
 -- previous run already created at pid 159.
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (620, 164, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 605, 605, 'html', 'Kontexte',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">Sichtbarkeit</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">Sichtbarkeit</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Inhalte kanalabhängig ausspielen</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Kontexte lassen sich aus Domain, GET-Parameter, IP-Bereich, HTTP-Header, Session-Wert oder einer logischen Verknüpfung davon bilden. Seiten, Menüeinträge und einzelne Inhaltselemente werden je Kontext ein- oder ausgeblendet &mdash; ein Seitenbaum für alle Kanäle.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-contexts" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-contexts" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://extensions.typo3.org/extension/contexts" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">TER</a>
     <a href="https://packagist.org/packages/netresearch/contexts" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
@@ -2855,33 +3231,33 @@ VALUES (620, 164, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 605, 605, 'html', 'Kont
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Kein doppelter Seitenbaum</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Kein doppelter Seitenbaum</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Die Redaktion pflegt eine Seite und markiert je Kontext, wo sie erscheint. Ein paralleler Baum je Kanal, der von Hand synchron gehalten werden muss, entfällt.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Sechs Kontexttypen</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Sechs Kontexttypen</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Domain, GET-Parameter, IP-Bereich, HTTP-Header und Session-Wert, dazu ein Kombinationstyp, der diese mit UND, ODER und NICHT verknüpft.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Wirkt auf Datenbankebene</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Wirkt auf Datenbankebene</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Die Sichtbarkeit greift als Doctrine-Query-Restriction. Gesperrte Datensätze erreichen die Ausgabe gar nicht erst &mdash; weder im Menü noch in Listen oder in der Suche.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Cache je Kanal</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Cache je Kanal</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Die aktive Kontextkombination geht in den Seiten-Cache-Schlüssel ein. Jeder Kanal bekommt seinen eigenen Cache-Eintrag, statt dass alle die zuerst gerenderte Variante sehen.</p>
       </div>
     </div>
@@ -2895,7 +3271,7 @@ VALUES (620, 164, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 605, 605, 'html', 'Kont
   <li><a href="/de/erweiterungen/kontexte?nrdemo=mobile">/de/erweiterungen/kontexte?nrdemo=mobile</a> aufrufen &mdash; der Block <em>Mobiler Kanal</em> tritt an seine Stelle.</li>
 </ul>
 <div class="alert alert-light border mt-4" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">Für Integratoren:</strong> Eines der beiden Inhaltselemente im Backend öffnen und den Reiter <em>Contexts</em> aufklappen &mdash; dort stehen die Schalter je Kontext. Seiten mit einer Kontextbeschränkung erhalten zusätzlich ein Overlay-Symbol im Seitenbaum. Die Kontextdatensätze selbst liegen unter Web &gt; Liste auf der Startseite und sind nur für Administratoren sichtbar.
+  <strong style="color: var(--lx-brand-blue);">Für Integratoren:</strong> Eines der beiden Inhaltselemente im Backend öffnen und den Reiter <em>Contexts</em> aufklappen &mdash; dort stehen die Schalter je Kontext. Seiten mit einer Kontextbeschränkung erhalten zusätzlich ein Overlay-Symbol im Seitenbaum. Die Kontextdatensätze selbst liegen unter Web &gt; Liste auf der Startseite und sind nur für Administratoren sichtbar.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -2920,17 +3296,17 @@ ON DUPLICATE KEY UPDATE
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (623, 160, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 608, 608, 'html', 'TextDB',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">Übersetzung</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">XLIFF</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">Übersetzung</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">XLIFF</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Übersetzungen, die die Redaktion selbst pflegt</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Systemtexte des Frontends &mdash; Formularbeschriftungen, Schaltflächen, Bestätigungsmeldungen &mdash; wandern aus den XLIFF-Dateien im Repository in die Datenbank. Die Redaktion ändert den Wortlaut selbst; für einen Tippfehler braucht es kein Deployment mehr.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-textdb" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-textdb" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://extensions.typo3.org/extension/nr_textdb" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">TER</a>
     <a href="https://packagist.org/packages/netresearch/nr-textdb" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
@@ -2938,33 +3314,33 @@ VALUES (623, 160, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 608, 608, 'html', 'Text
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Redaktion statt Entwicklung</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Redaktion statt Entwicklung</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Änderungen am Wortlaut passieren im Backend-Modul und wirken sofort, statt über einen Pull Request und ein Release zu laufen.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Katalog füllt sich selbst</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Katalog füllt sich selbst</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Ein Schlüssel, der zum ersten Mal ausgegeben wird, legt seinen Datensatz selbst an. Der Katalog bildet damit genau die Texte ab, die die Website wirklich verwendet.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">XLIFF-Import und -Export</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">XLIFF-Import und -Export</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Eine XLIFF-Datei hochladen, um Übersetzungen gebündelt einzuspielen, oder die gefilterte Auswahl als ZIP exportieren und an ein Übersetzungsbüro geben.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Umgebung, Komponente, Typ</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Umgebung, Komponente, Typ</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Jeder Text ist einer Umgebung, einer Komponente und einem Typ zugeordnet. Auch ein großer Katalog bleibt so navigierbar, und eine Komponente lässt sich einzeln exportieren.</p>
       </div>
     </div>
@@ -2972,7 +3348,7 @@ VALUES (623, 160, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 608, 608, 'html', 'Text
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">Ausprobieren:</strong> <em>Inhalt &gt; TextDb</em> im Modulmenü öffnen und nach der Komponente <code>demo</code> filtern. Diese Demo bringt vier Texte mit, jeweils mit deutscher Übersetzung &mdash; in der Ansicht der übersetzten Einträge stehen sie nebeneinander. Abgelegt sind die Datensätze im Ordner <em>TextDB Translations</em> im Seitenbaum.
+  <strong style="color: var(--lx-brand-blue);">Ausprobieren:</strong> <em>Inhalt &gt; TextDb</em> im Modulmenü öffnen und nach der Komponente <code>demo</code> filtern. Diese Demo bringt vier Texte mit, jeweils mit deutscher Übersetzung &mdash; in der Ansicht der übersetzten Einträge stehen sie nebeneinander. Abgelegt sind die Datensätze im Ordner <em>TextDB Translations</em> im Seitenbaum.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -2981,17 +3357,17 @@ ON DUPLICATE KEY UPDATE
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (624, 161, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 609, 609, 'html', 'Bilder-Sitemap',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">SEO</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Sitemap</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">SEO</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Sitemap</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Eine Bilder-Sitemap für EXT:seo</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Ein zweiter Sitemap-Typ, der jedes von Seiten und Inhaltselementen referenzierte Bild mit Titel und Bildunterschrift auflistet &mdash; im Google-Schema für Bilder-Sitemaps. Die Erweiterung klinkt sich als zusätzlicher XmlSitemapDataProvider in EXT:seo ein: kein Scheduler, keine zusätzlichen Tabellen.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-image-sitemap" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-image-sitemap" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-image-sitemap" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
@@ -2999,23 +3375,23 @@ VALUES (624, 161, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 609, 609, 'html', 'Bild
 <h2 class="fw-bold mb-3" style="font-size: 1.2rem;">Ansehen</h2>
 <p class="text-muted mb-3" style="font-size: 1rem;">Diese Erweiterung hat kein Backend-Modul. Ihre Ausgabe <em>ist</em> die Sitemap &mdash; das XML selbst ist also die Demo:</p>
 <div class="d-flex gap-2 flex-wrap mb-4">
-  <a href="/de/?type=1642072014" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">Bilder-Sitemap öffnen</a>
+  <a href="/de/?type=1642072014" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">Bilder-Sitemap öffnen</a>
   <a href="/de/sitemap.xml" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Zum Vergleich: Standard-Sitemap</a>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Direkt aus FAL</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Direkt aus FAL</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Die Daten stammen aus <code>sys_file_reference</code>. Titel und Bildunterschrift sind damit genau das, was die Redaktion am Bild hinterlegt hat &mdash; ohne separate Pflege.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Nichts, was laufen muss</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Nichts, was laufen muss</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Die Sitemap wird bei Aufruf erzeugt und wie jeder andere Seitentyp zwischengespeichert. Es gibt keinen Job, der unbemerkt stehen bleiben könnte.</p>
       </div>
     </div>
@@ -3023,7 +3399,7 @@ VALUES (624, 161, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 609, 609, 'html', 'Bild
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">Hinweis zur Demo:</strong> Diese Schaufenster-Instanz sendet für jede Seite <code>NOINDEX,NOFOLLOW</code>. Die Sitemap ist hier also ein Anschauungsobjekt und kein produktives SEO-Signal. Ein Bild in ein beliebiges Inhaltselement einfügen, den Frontend-Cache leeren und die Sitemap neu laden &mdash; der neue Eintrag erscheint.
+  <strong style="color: var(--lx-brand-blue);">Hinweis zur Demo:</strong> Diese Schaufenster-Instanz sendet für jede Seite <code>NOINDEX,NOFOLLOW</code>. Die Sitemap ist hier also ein Anschauungsobjekt und kein produktives SEO-Signal. Ein Bild in ein beliebiges Inhaltselement einfügen, den Frontend-Cache leeren und die Sitemap neu laden &mdash; der neue Eintrag erscheint.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -3032,50 +3408,50 @@ ON DUPLICATE KEY UPDATE
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (625, 162, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 610, 610, 'html', 'Scheduler-Toolkit',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">Scheduler</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Entwickler-Toolkit</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">Scheduler</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Entwickler-Toolkit</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Fehlermeldungen und Kontextsteuerung für Scheduler-Aufgaben</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Basisklassen für den TYPO3-Scheduler: Aufgaben, die darauf aufbauen, verschicken bei einem Fehlschlag eine E-Mail und lassen sich an den Application Context binden. Ihr Konfigurationsformular beschreiben sie über typisierte Feldobjekte statt über handgeschriebenes HTML.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-scheduler" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-scheduler" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-scheduler" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Fehlermeldung per E-Mail</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Fehlermeldung per E-Mail</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Eine fehlgeschlagene Aufgabe benachrichtigt eine konfigurierbare Empfängerliste mit eigenem Betreff und Text, statt nur in einem Modul rot zu werden, das gerade niemand offen hat.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Steuerung über den Kontext</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Steuerung über den Kontext</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Eine Aufgabe lässt sich an Application Contexts binden. Dieselbe Konfiguration wird überall ausgerollt, ausgeführt wird sie nur dort, wo sie hingehört &mdash; in Production, nicht in Development.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Typisierte Formularfelder</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Typisierte Formularfelder</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Text-, Textarea-, Passwort-, Checkbox-, Auswahl- und Mehrfachauswahlfelder werden als Objekte deklariert. Der Additional-Field-Provider rendert und prüft sie.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Bibliothek, kein Modul</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Bibliothek, kein Modul</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Die Erweiterung liefert weder ein eigenes Modul noch eine eigene Aufgabe. Sie erweitert den Kern-Scheduler; die zusätzlichen Felder erscheinen an Aufgaben, die eine andere Erweiterung darauf aufbaut.</p>
       </div>
     </div>
@@ -3083,7 +3459,7 @@ VALUES (625, 162, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 610, 610, 'html', 'Sche
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">Wo es zu finden ist:</strong> <em>Admin-Werkzeuge &gt; Scheduler</em> im TYPO3-Backend öffnen. Diese Demo installiert das Toolkit und das Scheduler-Modul des Kerns; die zusätzlichen Felder werden an Aufgaben einer Erweiterung sichtbar, die von diesen Basisklassen erbt &mdash; etwa <a href="https://github.com/netresearch/t3x-nr-sync" target="_blank" rel="noopener" style="color: #2F99A4;">nr-sync</a>. Das Modul ist Administratoren vorbehalten.
+  <strong style="color: var(--lx-brand-blue);">Wo es zu finden ist:</strong> <em>Admin-Werkzeuge &gt; Scheduler</em> im TYPO3-Backend öffnen. Diese Demo installiert das Toolkit und das Scheduler-Modul des Kerns; die zusätzlichen Felder werden an Aufgaben einer Erweiterung sichtbar, die von diesen Basisklassen erbt. Das Modul ist Administratoren vorbehalten.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -3092,131 +3468,131 @@ ON DUPLICATE KEY UPDATE
 
 -- --- German version of the "Extensions" overview hub (tt_content 410) --------
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
-VALUES (626, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 410, 410, 'html', 'Netresearch-Erweiterungen für TYPO3',
+VALUES (626, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 410, 410, 'html', 'Lufox-Erweiterungen für TYPO3',
 '<div class="text-center mb-4">
   <p class="lead text-muted mx-auto" style="max-width: 600px;">Quelloffene Erweiterungen für TYPO3 v14. Für Redaktion, Integration und Entwicklung.</p>
 </div>
 
 
-<h5 class="fw-bold text-uppercase mb-3" style="font-size: 0.75rem; letter-spacing: 0.12em; color: #2F99A4;"><span style="display: inline-block; width: 20px; height: 2px; background: #2F99A4; vertical-align: middle; margin-right: 0.5rem;"></span>Inhalte &amp; Redaktion</h5>
+<h5 class="fw-bold text-uppercase mb-3" style="font-size: 0.75rem; letter-spacing: 0.12em; color: var(--lx-ink);"><span style="display: inline-block; width: 20px; height: 2px; background: var(--lx-brand-blue); vertical-align: middle; margin-right: 0.5rem;"></span>Inhalte &amp; Redaktion</h5>
 <div class="row g-3 mb-4">
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.65rem;">CKEditor</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">CKEditor</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">RTE CKEditor Image</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Blockbilder, Inlinebilder, Lightbox und verlinkte Bilder im Rich-Text-Editor.</p>
-      <a href="/de/extensions/rte-ckeditor-image/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Ansehen &rarr;</a>
+      <a href="/de/extensions/rte-ckeditor-image/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.65rem;">KI</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">KI</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">AI Cowriter</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Umformulieren, zusammenfassen, übersetzen und Grammatik korrigieren &mdash; der KI-Assistent im CKEditor.</p>
-      <a href="/de/extensions/cowriter/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Ansehen &rarr;</a>
+      <a href="/de/extensions/cowriter/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.65rem;">KI</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">KI</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Landingpage-Generator</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Vollständige Landingpages mit Hero, Funktionsübersicht und Handlungsaufrufen per KI erzeugen.</p>
-      <a href="/de/extensions/landing-page/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Ansehen &rarr;</a>
+      <a href="/de/extensions/landing-page/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.65rem;">Inhalte</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">Inhalte</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Content Repurpose</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Bestehende Seiten per KI zu Social-Media-Beiträgen, Zusammenfassungen und kanalfertigen Varianten weiterverwerten.</p>
-      <a href="/de/extensions/repurpose/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Ansehen &rarr;</a>
+      <a href="/de/extensions/repurpose/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
 </div>
 
-<h5 class="fw-bold text-uppercase mb-3" style="font-size: 0.75rem; letter-spacing: 0.12em; color: #2F99A4;"><span style="display: inline-block; width: 20px; height: 2px; background: #2F99A4; vertical-align: middle; margin-right: 0.5rem;"></span>KI-Grundlage</h5>
+<h5 class="fw-bold text-uppercase mb-3" style="font-size: 0.75rem; letter-spacing: 0.12em; color: var(--lx-ink);"><span style="display: inline-block; width: 20px; height: 2px; background: var(--lx-brand-blue); vertical-align: middle; margin-right: 0.5rem;"></span>KI-Grundlage</h5>
 <div class="row g-3 mb-4">
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.65rem;">Basis</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">Basis</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">NR LLM</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Eine KI-Konfiguration für alle Erweiterungen: Anbieter, Modelle, Aufgabenvorlagen und ein Backend-Modul dafür.</p>
-      <a href="/de/extensions/nr-llm/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Ansehen &rarr;</a>
+      <a href="/de/extensions/nr-llm/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.65rem;">KI</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">KI</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">KI-Chat im Backend</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Ein Chat-Assistent im TYPO3-Backend, der die Website über MCP-Werkzeuge ausliest und bearbeitet.</p>
-      <a href="/de/extensions/ai-agent/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Ansehen &rarr;</a>
+      <a href="/de/extensions/ai-agent/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
 </div>
 
-<h5 class="fw-bold text-uppercase mb-3" style="font-size: 0.75rem; letter-spacing: 0.12em; color: #2F99A4;"><span style="display: inline-block; width: 20px; height: 2px; background: #2F99A4; vertical-align: middle; margin-right: 0.5rem;"></span>Sicherheit &amp; Authentifizierung</h5>
+<h5 class="fw-bold text-uppercase mb-3" style="font-size: 0.75rem; letter-spacing: 0.12em; color: var(--lx-ink);"><span style="display: inline-block; width: 20px; height: 2px; background: var(--lx-brand-blue); vertical-align: middle; margin-right: 0.5rem;"></span>Sicherheit &amp; Authentifizierung</h5>
 <div class="row g-3 mb-4">
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.65rem;">Sicherheit</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">Sicherheit</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Passkeys (Backend)</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Anmeldung ohne Passwort per WebAuthn für Backend-Benutzer, mit Richtlinien je Benutzergruppe.</p>
-      <a href="/de/extensions/passkeys-be/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Ansehen &rarr;</a>
+      <a href="/de/extensions/passkeys-be/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.65rem;">Sicherheit</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">Sicherheit</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Passkeys (Frontend)</h6>
       </div>
-      <p class="card-text text-muted" style="font-size: 1rem;">Passkey-Anmeldung für Website-Benutzer. <a href="/de/anmelden" style="color: #2F99A4;">Demo ausprobieren</a>.</p>
-      <a href="/de/extensions/passkeys-fe/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Ansehen &rarr;</a>
+      <p class="card-text text-muted" style="font-size: 1rem;">Passkey-Anmeldung für Website-Benutzer. <a href="/de/anmelden" style="color: var(--lx-brand-blue);">Demo ausprobieren</a>.</p>
+      <a href="/de/extensions/passkeys-fe/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.65rem;">Sicherheit</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">Sicherheit</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Secrets Vault</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Envelope-Verschlüsselung, Zugriffssteuerung, Schlüsselwechsel und Protokollierung jedes Zugriffs.</p>
-      <a href="/de/extensions/vault/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Ansehen &rarr;</a>
+      <a href="/de/extensions/vault/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
 </div>
 
-<h5 class="fw-bold text-uppercase mb-3" style="font-size: 0.75rem; letter-spacing: 0.12em; color: #2F99A4;"><span style="display: inline-block; width: 20px; height: 2px; background: #2F99A4; vertical-align: middle; margin-right: 0.5rem;"></span>Performance</h5>
+<h5 class="fw-bold text-uppercase mb-3" style="font-size: 0.75rem; letter-spacing: 0.12em; color: var(--lx-ink);"><span style="display: inline-block; width: 20px; height: 2px; background: var(--lx-brand-blue); vertical-align: middle; margin-right: 0.5rem;"></span>Performance</h5>
 <div class="row g-3 mb-4">
   <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm"><div class="card-body">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.65rem;">Cache</span>
+        <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">Cache</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Temporal Cache</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Der Cache wird automatisch ungültig, sobald zeitgesteuerte Inhalte erscheinen oder ablaufen.</p>
-      <a href="/de/extensions/temporal-cache/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: #FF4D00;">Ansehen &rarr;</a>
+      <a href="/de/extensions/temporal-cache/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
 </div>
 
 <div class="text-center mt-4 pt-3" style="border-top: 1px solid rgba(0,0,0,0.06);">
   <p class="text-muted mb-2" style="font-size: 1rem;">Alle Erweiterungen sind quelloffen und mit TYPO3 v14 kompatibel.</p>
-  <a href="https://github.com/netresearch" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">Alle Projekte auf GitHub</a>
+  <a href="https://github.com/lufox-digital" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">Alle Projekte auf GitHub</a>
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -3260,16 +3636,16 @@ VALUES (9103, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 104, 104, 'LLM-Grundla
 -- Übersetzung von tt_content 400 (Seite 102, deutsche Seite 9101)
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9201, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 400, 400, 'html', 'RTE CKEditor Image',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">CKEditor</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">CKEditor</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Bilder im CKEditor 5, ohne Umwege</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Block-Bilder, Inline-Bilder, Klick zum Vergrößern und verlinkte Bilder — alles direkt im Rich Text Editor von TYPO3, ohne eigenes Inhaltselement.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-rte_ckeditor_image" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-rte_ckeditor_image" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://extensions.typo3.org/extension/rte_ckeditor_image" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">TER</a>
     <a href="https://packagist.org/packages/netresearch/rte-ckeditor-image" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
@@ -3277,7 +3653,7 @@ VALUES (9201, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 400, 400, 'html', 'RTE
 
 <div class="row g-3 mb-4">
   <div class="col-md-4">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body text-center py-4">
         <h6 class="fw-bold" style="font-size: 1rem;">Block-Bilder</h6>
         <p class="text-muted mb-0" style="font-size: 0.78rem;">Eigenständige Bilder mit Bildunterschrift und Ausrichtung. Sie laufen durch die TYPO3-Bildverarbeitung und bekommen ein responsives srcset.</p>
@@ -3285,7 +3661,7 @@ VALUES (9201, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 400, 400, 'html', 'RTE
     </div>
   </div>
   <div class="col-md-4">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body text-center py-4">
         <h6 class="fw-bold" style="font-size: 1rem;">Inline-Bilder</h6>
         <p class="text-muted mb-0" style="font-size: 0.78rem;">Bilder, die im Textfluss mitlaufen — Icons, Logos und kleine Illustrationen mitten im Absatz.</p>
@@ -3293,7 +3669,7 @@ VALUES (9201, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 400, 400, 'html', 'RTE
     </div>
   </div>
   <div class="col-md-4">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body text-center py-4">
         <h6 class="fw-bold" style="font-size: 1rem;">Klick zum Vergrößern</h6>
         <p class="text-muted mb-0" style="font-size: 0.78rem;">Lightbox-Popup über <code>data-htmlarea-zoom</code>. Ein Klick auf das Bild öffnet die volle Auflösung.</p>
@@ -3306,13 +3682,13 @@ VALUES (9201, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 400, 400, 'html', 'RTE
 
 <h3 class="fw-bold mb-2" style="font-size: 1rem;">Block-Bild</h3>
 <p class="text-muted mb-2" style="font-size: 1rem;">Ein eigenständiges Bild, im CKEditor eingefügt und mit responsivem srcset ausgegeben:</p>
-<p><img src="/fileadmin/user_upload/images/Home/CH5_7354.jpg" alt="Teamfoto (Demo)" width="800" data-htmlarea-file-uid="190" data-htmlarea-file-table="sys_file"></p>
+<p><img class="img-fluid" src="/fileadmin/user_upload/images/Home/lufox-rte-block-image.webp" alt="Illustration eines Texteditors mit einem Bild zwischen Textzeilen" width="800" height="534" data-htmlarea-file-uid="9605" data-htmlarea-file-table="sys_file"></p>
 
 <h3 class="fw-bold mb-2 mt-4" style="font-size: 1rem;">Inline-Bild im Text</h3>
-<p style="font-size: 1rem;">Text kann Inline-Bilder enthalten, etwa dieses <img class="image image-inline" src="/fileadmin/user_upload/images/netresearch-typo3-demo.png" alt="Inline-Logo" width="60" data-htmlarea-file-uid="235" data-htmlarea-file-table="sys_file"> Logo, das ganz normal im Absatz mitläuft.</p>
+<p style="font-size: 1rem;">Text kann Inline-Bilder enthalten, etwa dieses <img class="image image-inline" src="/fileadmin/user_upload/images/lufox-logo.svg" alt="Inline-Logo" width="60" data-htmlarea-file-uid="235" data-htmlarea-file-table="sys_file"> Logo, das ganz normal im Absatz mitläuft.</p>
 
 <div class="alert alert-light border mt-4" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">Für Integratoren:</strong> Diese Seite im TYPO3-Backend öffnen — dann zeigt sich die Bild-Schaltfläche in der CKEditor-Toolbar. Alle Bilder oben stecken im Rich Text, nicht in einem Bild-Inhaltselement.
+  <strong style="color: var(--lx-brand-blue);">Für Integratoren:</strong> Diese Seite im TYPO3-Backend öffnen — dann zeigt sich die Bild-Schaltfläche in der CKEditor-Toolbar. Alle Bilder oben stecken im Rich Text, nicht in einem Bild-Inhaltselement.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -3323,7 +3699,7 @@ ON DUPLICATE KEY UPDATE
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9202, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 601, 601, 'text', 'Klick zum Vergrößern (Lightbox) — Live-Demo',
 '<p class="text-muted mb-2" style="font-size: 1rem;">Ein Klick auf das Bild unten öffnet das Zoom-Popup. Weil dies ein normales Text-Element ist, läuft sein Rich Text durch <code>lib.parseFunc_RTE</code> — und erst dadurch macht rte_ckeditor_image aus dem <code>data-htmlarea-zoom</code>-Bild einen Link zum Vergrößern:</p>
-<p><img src="/fileadmin/user_upload/images/Home/CH5_7203.jpg" alt="Zum Vergrößern klicken" width="400" data-htmlarea-file-uid="188" data-htmlarea-file-table="sys_file" data-htmlarea-zoom="true"></p>',
+<p><img class="img-fluid" src="/fileadmin/user_upload/images/Home/lufox-rte-lightbox.webp" alt="Bild vergrößern: kleine Vorschau neben demselben Bild in groß" width="400" height="267" data-htmlarea-file-uid="9606" data-htmlarea-file-table="sys_file" data-htmlarea-zoom="true"></p>',
 0, 150, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
@@ -3332,71 +3708,71 @@ ON DUPLICATE KEY UPDATE
 -- Übersetzung von tt_content 401 (Seite 103, deutsche Seite 9102)
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9203, 103, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 401, 401, 'html', 'KI-Cowriter',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">KI</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">CKEditor-Plugin</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">KI</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">CKEditor-Plugin</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Der Schreibassistent sitzt im Editor</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Text im CKEditor markieren und umschreiben, zusammenfassen, übersetzen oder die Grammatik korrigieren lassen. Die Aufgaben sind konfigurierbar, eigene Prompts inklusive.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-cowriter" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-cowriter" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/t3-cowriter" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-4">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Umschreiben &amp; umformulieren</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Umschreiben &amp; umformulieren</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Den Ton von förmlich auf locker drehen, verschachtelte Sätze vereinfachen oder eine Passage klarer fassen — ohne den Editor zu verlassen.</p>
       </div>
     </div>
   </div>
   <div class="col-md-4">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Zusammenfassen &amp; ausbauen</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Zusammenfassen &amp; ausbauen</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Lange Artikel auf die Kernaussagen eindampfen oder aus Stichpunkten ausformulierte Absätze machen.</p>
       </div>
     </div>
   </div>
   <div class="col-md-4">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Übersetzen &amp; korrigieren</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Übersetzen &amp; korrigieren</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Zwischen Sprachen übersetzen oder Grammatik- und Rechtschreibfehler beheben. Eigene Aufgaben mit frei formulierten Prompts.</p>
       </div>
     </div>
   </div>
 </div>
 
-<div class="rounded-3 p-3 mb-4" style="background: #f8f9fa;">
+<div class="rounded-3 p-3 mb-4" style="background: var(--lx-surface-000);">
   <h5 class="fw-bold mb-3" style="font-size: 1rem;">So läuft es ab</h5>
   <div class="d-flex flex-column gap-2">
     <div class="d-flex align-items-start gap-2">
-      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: #2F99A4;">1</span>
-      <span style="font-size: 1rem;">Im Backend-Modul <a href="/de/erweiterungen/nr-llm" style="color: #2F99A4;">NR LLM</a> einen beliebigen Anbieter hinterlegen — OpenAI ist die getestete Voreinstellung</span>
+      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--lx-brand-blue);">1</span>
+      <span style="font-size: 1rem;">Im Backend-Modul <a href="/de/erweiterungen/nr-llm" style="color: var(--lx-brand-blue);">NR LLM</a> einen beliebigen Anbieter hinterlegen — OpenAI ist die getestete Voreinstellung</span>
     </div>
     <div class="d-flex align-items-start gap-2">
-      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: #2F99A4;">2</span>
+      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--lx-brand-blue);">2</span>
       <span style="font-size: 1rem;">Im CKEditor Text markieren und die Cowriter-Schaltfläche in der Toolbar anklicken</span>
     </div>
     <div class="d-flex align-items-start gap-2">
-      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: #2F99A4;">3</span>
+      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--lx-brand-blue);">3</span>
       <span style="font-size: 1rem;">Eine Aufgabe wählen (Umschreiben, Zusammenfassen, Übersetzen …) oder einen eigenen Prompt eintippen</span>
     </div>
     <div class="d-flex align-items-start gap-2">
-      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: #FF4D00;">4</span>
+      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--lx-ink);">4</span>
       <span style="font-size: 1rem;">Den Vorschlag prüfen und per Klick übernehmen</span>
     </div>
   </div>
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">Ausprobieren:</strong> Diese Seite im TYPO3-Backend öffnen — die Cowriter-Schaltfläche sitzt in der CKEditor-Toolbar.
+  <strong style="color: var(--lx-brand-blue);">Ausprobieren:</strong> Diese Seite im TYPO3-Backend öffnen — die Cowriter-Schaltfläche sitzt in der CKEditor-Toolbar.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -3406,49 +3782,49 @@ ON DUPLICATE KEY UPDATE
 -- Übersetzung von tt_content 402 (Seite 104, deutsche Seite 9103)
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9204, 104, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 402, 402, 'html', 'NR LLM — KI-Grundlage für TYPO3',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #585961; font-size: 0.7rem;">Core</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Grundlage</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Core</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Grundlage</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Ein LLM-Setup für alle Erweiterungen</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Die gemeinsame KI-Grundlage für TYPO3. Anbieter, Modelle und Aufgabenvorlagen einmal einrichten — jede KI-Erweiterung der Installation greift darauf zu.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-llm" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #585961;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-llm" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-llm" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #585961;">Anbieterverwaltung</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-ink-subtle);">Anbieterverwaltung</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Ollama, OpenAI, Anthropic, Google oder ein eigener API-Endpoint. Der Wechsel des Anbieters kommt ohne Änderung am Erweiterungscode aus.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #585961;">Modell-Registry</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-ink-subtle);">Modell-Registry</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Verfügbare Modelle mit Temperature, Token-Limit und Kontextfenster pflegen und einzelnen Aufgaben zuordnen.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #585961;">Aufgabenvorlagen</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-ink-subtle);">Aufgabenvorlagen</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Wiederverwendbare Prompt-Vorlagen, die sich alle Erweiterungen teilen. System-Prompt, Ausgabeformat und Vorgaben werden einmal festgelegt.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #585961;">Backend-Modul</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-ink-subtle);">Backend-Modul</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Alle LLM-Ressourcen unter Admin-Werkzeuge &gt; LLM verwalten: Prompts testen, Verbrauch beobachten, Profile einrichten.</p>
       </div>
     </div>
@@ -3456,7 +3832,7 @@ VALUES (9204, 104, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 402, 402, 'html', 'NR 
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #585961;">Treibt an:</strong> <a href="/de/erweiterungen/cowriter" style="color: #2F99A4;">KI-Cowriter</a> und <a href="/de/erweiterungen/landingpage-generator" style="color: #2F99A4;">Landing Page Generator</a> beziehen ihre KI-Funktionen über NR LLM.
+  <strong style="color: var(--lx-ink-subtle);">Treibt an:</strong> <a href="/de/erweiterungen/cowriter" style="color: var(--lx-brand-blue);">KI-Cowriter</a> und <a href="/de/erweiterungen/landingpage-generator" style="color: var(--lx-brand-blue);">Landing Page Generator</a> beziehen ihre KI-Funktionen über NR LLM.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -3482,33 +3858,33 @@ VALUES (9107, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 108, 108, 'Temporal Ca
 -- German translation of tt_content 403 (AI Landing Page Generator, pages 105)
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9205, 105, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 403, 403, 'html', 'Landingpage-Generator mit KI',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">KI</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Backend-Assistent</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">KI</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Backend-Assistent</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Landingpages per KI erzeugen</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Sie beschreiben das Ziel, die KI baut daraus eine vollständige, strukturierte TYPO3-Seite: Hero, Feature-Bereich, Textabschnitte und Call-to-Action.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/nr-landingpage" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/nr-landingpage" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-landingpage" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Strukturierte Ausgabe</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Strukturierte Ausgabe</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Die KI erzeugt echte TYPO3-Inhaltselemente: Hero-Bereiche, Feature-Grids, Textblöcke und Kontaktformulare, keinen bloßen Fließtext.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Assistent im Backend</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Assistent im Backend</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Grafischer Assistent unter Web &gt; Landingpages. Briefing eintragen, Vorlage wählen, Ergebnis prüfen, veröffentlichen.</p>
       </div>
     </div>
@@ -3516,7 +3892,7 @@ VALUES (9205, 105, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 403, 403, 'html', 'Lan
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">Voraussetzung:</strong> <a href="/de/erweiterungen/nr-llm" style="color: #2F99A4;">NR LLM</a> mit einem konfigurierten Anbieter. Der Assistent liegt im TYPO3-Backend unter Web &gt; Landingpages.
+  <strong style="color: var(--lx-brand-blue);">Voraussetzung:</strong> <a href="/de/erweiterungen/nr-llm" style="color: var(--lx-brand-blue);">NR LLM</a> mit einem konfigurierten Anbieter. Der Assistent liegt im TYPO3-Backend unter Web &gt; Landingpages.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -3526,23 +3902,23 @@ ON DUPLICATE KEY UPDATE
 -- German translation of tt_content 404 (Passwordless Backend Login with Passkeys, pages 106)
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9206, 106, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 404, 404, 'html', 'Passwortlose Backend-Anmeldung mit Passkeys',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(255,77,0,0.04), rgba(255,77,0,0.01));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #FF4D00; font-size: 0.7rem;">Sicherheit</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">WebAuthn</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Sicherheit</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">WebAuthn</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Passwortlose Anmeldung im Backend</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Passkey-Anmeldung nach WebAuthn/FIDO2 für TYPO3-Backend-Benutzer. Statt eines Passworts genügen Fingerabdruck, Gesichtserkennung oder ein Security Key.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-passkeys-be" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #FF4D00;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-passkeys-be" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-passkeys-be" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Pflicht je Gruppe</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Vier Stufen: <strong>Aus</strong>, <strong>Empfohlen</strong> (Hinweis bei der Anmeldung), <strong>Erforderlich</strong> (mit Übergangsfrist), <strong>Erzwungen</strong> (sofort). Einstellbar je Backend-Benutzergruppe.</p>
@@ -3550,7 +3926,7 @@ VALUES (9206, 106, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 404, 404, 'html', 'Pas
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Dashboard zur Verbreitung</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Zeigt den Passkey-Rollout über alle Backend-Benutzer hinweg: wer bereits registriert hat, wo noch ein Hinweis nötig ist und wie hoch die Quote insgesamt liegt.</p>
@@ -3558,7 +3934,7 @@ VALUES (9206, 106, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 404, 404, 'html', 'Pas
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Mehrere Geräte</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Passkeys lassen sich auf Laptop, Smartphone und Security Keys registrieren. Verwaltet werden sie unter Benutzereinstellungen &gt; Passkeys.</p>
@@ -3566,7 +3942,7 @@ VALUES (9206, 106, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 404, 404, 'html', 'Pas
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Hinweise nach der Anmeldung</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Konfigurierbare Aufforderungen zur Einrichtung nach der Passwortanmeldung. Die Umstellung lässt sich schrittweise anstoßen oder sofort erzwingen.</p>
@@ -3575,7 +3951,7 @@ VALUES (9206, 106, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 404, 404, 'html', 'Pas
   </div>
 </div>
 
-<p class="text-muted" style="font-size: 1rem;">Siehe auch: <a href="/de/erweiterungen/passkeys-frontend" style="color: #2F99A4; font-weight: 600;">Passkeys (Frontend)</a> für die Anmeldung von Frontend-Benutzern.</p>',
+<p class="text-muted" style="font-size: 1rem;">Siehe auch: <a href="/de/erweiterungen/passkeys-frontend" style="color: var(--lx-brand-blue); font-weight: 600;">Passkeys (Frontend)</a> für die Anmeldung von Frontend-Benutzern.</p>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
@@ -3584,23 +3960,23 @@ ON DUPLICATE KEY UPDATE
 -- German translation of tt_content 405 (NR Vault — Secure Secrets Management, pages 107)
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9207, 107, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 405, 405, 'html', 'NR Vault: Secrets sicher verwalten',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(255,77,0,0.04), rgba(255,77,0,0.01));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #FF4D00; font-size: 0.7rem;">Sicherheit</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Enterprise</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Sicherheit</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Enterprise</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Secrets-Verwaltung für den Enterprise-Einsatz</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Envelope-Verschlüsselung, Zugriffssteuerung, Audit-Log und Schlüsselrotation für TYPO3. API-Keys liegen nicht länger im Klartext.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-vault" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #FF4D00;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-vault" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-vault" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Envelope-Verschlüsselung</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Jedes Secret wird mit einem eigenen Data Key verschlüsselt, den wiederum ein Master Key umschließt. Envelope-Verschlüsselung nach gängigem Standard.</p>
@@ -3608,7 +3984,7 @@ VALUES (9207, 107, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 405, 405, 'html', 'NR 
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Zugriffssteuerung</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Secrets lassen sich auf Erweiterungen, Backend-Benutzergruppen oder Umgebungen einschränken. Feingranular geregelt, wer was lesen darf.</p>
@@ -3616,7 +3992,7 @@ VALUES (9207, 107, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 405, 405, 'html', 'NR 
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">CLI &amp; Backend-Modul</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;"><code>vault:init</code>, <code>vault:store</code>, <code>vault:retrieve</code>, <code>vault:rotate</code>: Secrets über die CLI oder das grafische Backend-Modul verwalten.</p>
@@ -3624,7 +4000,7 @@ VALUES (9207, 107, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 405, 405, 'html', 'NR 
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Audit &amp; Rotation</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Das Audit-Log hält fest, wer wann auf welches Secret zugegriffen hat. Master Keys lassen sich rotieren, ohne alle Secrets neu zu verschlüsseln.</p>
@@ -3640,23 +4016,23 @@ ON DUPLICATE KEY UPDATE
 -- German translation of tt_content 406 (Automatic Cache Invalidation for Timed Content, pages 108)
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9208, 108, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 406, 406, 'html', 'Automatische Cache-Invalidierung für zeitgesteuerte Inhalte',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #585961; font-size: 0.7rem;">Cache</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Performance</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Cache</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Performance</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Zeitgesteuerte Inhalte, automatischer Cache</h2>
-  <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Behebt <a href="https://forge.typo3.org/issues/14277" target="_blank" rel="noopener" style="color: #2F99A4;">TYPO3 Forge #14277</a>: Inhalte mit starttime und endtime bleiben im Cache, obwohl ihr Sichtbarkeitszeitraum längst vorbei ist. Diese Erweiterung räumt automatisch auf.</p>
+  <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Behebt <a href="https://forge.typo3.org/issues/14277" target="_blank" rel="noopener" style="color: var(--lx-brand-blue);">TYPO3 Forge #14277</a>: Inhalte mit starttime und endtime bleiben im Cache, obwohl ihr Sichtbarkeitszeitraum längst vorbei ist. Diese Erweiterung räumt automatisch auf.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-temporal-cache" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #585961;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-temporal-cache" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-temporal-cache" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Automatische Invalidierung</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Der Cache wird genau dann geleert, wenn ein Inhalt sichtbar wird oder ausläuft. Keine veralteten Seiten mehr, die längst ausgeblendete Inhalte zeigen.</p>
@@ -3664,7 +4040,7 @@ VALUES (9208, 108, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 406, 406, 'html', 'Aut
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Flexibler Geltungsbereich</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Invalidieren lassen sich einzelne Seiten, ganze Seitenbäume oder alle Seiten. Wahlweise über den Scheduler oder bei Bedarf.</p>
@@ -3674,7 +4050,7 @@ VALUES (9208, 108, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 406, 406, 'html', 'Aut
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #585961;">Ohne Konfiguration:</strong> Greift für alle Inhaltstypen, die die TYPO3-Felder starttime und endtime nutzen. Installieren und vergessen.
+  <strong style="color: var(--lx-ink-subtle);">Ohne Konfiguration:</strong> Greift für alle Inhaltstypen, die die TYPO3-Felder starttime und endtime nutzen. Installieren und vergessen.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -3700,24 +4076,24 @@ VALUES (9111, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 158, 158, 'KI-Suche', 
 -- Übersetzt tt_content 407 (Passkeys (Frontend))
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9209, 109, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 407, 407, 'html', 'Passwortlose Anmeldung im Frontend',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(255,77,0,0.04), rgba(255,77,0,0.01));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #FF4D00; font-size: 0.7rem;">Sicherheit</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">WebAuthn</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Sicherheit</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">WebAuthn</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Passwortlose Anmeldung im Frontend</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Anmeldung per Passkey nach WebAuthn/FIDO2 für Frontend-Benutzer in TYPO3. Statt eines Passworts genügen Fingerabdruck, Gesichtserkennung oder ein Security-Key.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="/de/anmelden" class="btn btn-sm text-white" style="background: #FF4D00;">Live-Demo öffnen</a>
-    <a href="https://github.com/netresearch/t3x-nr-passkeys-fe" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="/de/anmelden" class="btn btn-sm btn-secondary">Live-Demo öffnen</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-passkeys-fe" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-passkeys-fe" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Passkey steht vorn</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Felogin wird durch eine Variante mit Reitern ersetzt: Der Passkey-Reiter ist vorausgewählt, das Passwort bleibt als Rückfallebene. Discoverable Credentials füllt der Browser selbst aus.</p>
@@ -3725,7 +4101,7 @@ VALUES (9209, 109, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 407, 407, 'html', 'Pas
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Plugin zur Verwaltung</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Ein Frontend-Plugin, mit dem Benutzer ihre Passkeys anlegen, umbenennen und wieder entfernen. Wiederherstellungscodes sichern den Zugang ab, falls alle Schlüssel verloren gehen.</p>
@@ -3733,7 +4109,7 @@ VALUES (9209, 109, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 407, 407, 'html', 'Pas
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Kein Template-Aufwand</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Das Felogin-Override greift sofort. Passkey-Reiter, Verwaltungsoberfläche und die Aufforderung zum Einrichten laufen ohne Zutun. Ein eigenes Fluid-Template braucht es nicht.</p>
@@ -3741,7 +4117,7 @@ VALUES (9209, 109, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 407, 407, 'html', 'Pas
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
         <h6 class="fw-bold" style="font-size: 1rem;">Wiederherstellungscodes</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Einmalcodes für den Fall, dass alle Passkeys abhandenkommen. Erzeugen, herunterladen und verwalten lässt sich alles im Frontend.</p>
@@ -3750,29 +4126,29 @@ VALUES (9209, 109, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 407, 407, 'html', 'Pas
   </div>
 </div>
 
-<div class="rounded-3 p-3 mb-4" style="background: #f8f9fa;">
+<div class="rounded-3 p-3 mb-4" style="background: var(--lx-surface-000);">
   <h5 class="fw-bold mb-3" style="font-size: 1rem;">So funktioniert es</h5>
   <div class="d-flex flex-column gap-2">
     <div class="d-flex align-items-start gap-2">
-      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: #2F99A4;">1</span>
+      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--lx-brand-blue);">1</span>
       <span style="font-size: 1rem;"><code>composer require netresearch/nr-passkeys-fe</code></span>
     </div>
     <div class="d-flex align-items-start gap-2">
-      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: #2F99A4;">2</span>
+      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--lx-brand-blue);">2</span>
       <span style="font-size: 1rem;">Das Plugin zur Passkey-Verwaltung auf einer geschützten Seite einbinden</span>
     </div>
     <div class="d-flex align-items-start gap-2">
-      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: #2F99A4;">3</span>
+      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--lx-brand-blue);">3</span>
       <span style="font-size: 1rem;">Felogin bekommt automatisch einen Passkey-Reiter — die biometrische Anmeldung steht damit vorn</span>
     </div>
     <div class="d-flex align-items-start gap-2">
-      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: #FF4D00;">4</span>
+      <span class="badge rounded-circle text-white flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--lx-ink);">4</span>
       <span style="font-size: 1rem;">Benutzer richten ihre Passkeys ein und melden sich mit Fingerabdruck, Gesicht oder Security-Key an</span>
     </div>
   </div>
 </div>
 
-<p class="text-muted" style="font-size: 1rem;">Siehe auch: <a href="/de/erweiterungen/passkeys-backend" style="color: #2F99A4; font-weight: 600;">Passkeys (Backend)</a> für die Anmeldung von Backend-Benutzern.</p>',
+<p class="text-muted" style="font-size: 1rem;">Siehe auch: <a href="/de/erweiterungen/passkeys-backend" style="color: var(--lx-brand-blue); font-weight: 600;">Passkeys (Backend)</a> für die Anmeldung von Backend-Benutzern.</p>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
@@ -3781,49 +4157,49 @@ ON DUPLICATE KEY UPDATE
 -- Übersetzt tt_content 409 (Content Repurpose)
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9210, 111, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 409, 409, 'html', 'Vorhandene Inhalte mit KI neu aufbereiten',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">KI</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Inhalte</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">KI</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Inhalte</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Eine Seite, viele Kanäle</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Aus Seiten, die ohnehin schon da sind, entstehen Social-Posts, Zusammenfassungen und Varianten für einzelne Kanäle. Die KI arbeitet mit dem Inhalt, der bereits im TYPO3 steht, statt jedes Format von Hand neu zu schreiben.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-repurpose" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-repurpose" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-repurpose" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Vorhandenes weiterverwenden</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Vorhandenes weiterverwenden</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Ausgangspunkt ist eine bestehende Seite, daraus entstehen die abgeleiteten Formate. Der Quelltext muss nicht noch einmal von Hand erfasst werden.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Varianten je Kanal</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Varianten je Kanal</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Kurze Social-Texte, knappe Zusammenfassungen und alternative Formulierungen, zugeschnitten auf die jeweilige Zielgruppe und den jeweiligen Kanal.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Setzt auf NR LLM auf</h6>
-        <p class="text-muted mb-0" style="font-size: 1rem;">Anbieter und Modelle kommen aus der Konfiguration von <a href="/de/erweiterungen/nr-llm" style="color: #2F99A4;">NR LLM</a> — über nr-llm lässt sich ein beliebiger Anbieter einbinden. Die Aufbereitung folgt damit dem zentral eingerichteten Zugang.</p>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Setzt auf NR LLM auf</h6>
+        <p class="text-muted mb-0" style="font-size: 1rem;">Anbieter und Modelle kommen aus der Konfiguration von <a href="/de/erweiterungen/nr-llm" style="color: var(--lx-brand-blue);">NR LLM</a> — über nr-llm lässt sich ein beliebiger Anbieter einbinden. Die Aufbereitung folgt damit dem zentral eingerichteten Zugang.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Die Redaktion entscheidet</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Die Redaktion entscheidet</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Der Vorschlag der KI wird geprüft und überarbeitet, bevor er irgendwo landet. Was am Ende veröffentlicht wird, bestimmen weiterhin Sie.</p>
       </div>
     </div>
@@ -3831,7 +4207,7 @@ VALUES (9210, 111, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 409, 409, 'html', 'Vor
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">Wo es zu finden ist:</strong> Das Modul Repurpose liegt im TYPO3-Backend unter Web &gt; Repurpose.
+  <strong style="color: var(--lx-brand-blue);">Wo es zu finden ist:</strong> Das Modul Repurpose liegt im TYPO3-Backend unter Web &gt; Repurpose.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -3841,49 +4217,49 @@ ON DUPLICATE KEY UPDATE
 -- Übersetzt tt_content 522 (AI Chat Agent)
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9211, 157, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 522, 522, 'html', 'KI im Dialog im TYPO3-Backend',
-'<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+'<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">KI</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">MCP</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">KI</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">MCP</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Im Dialog mit der eigenen TYPO3-Installation</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Ein KI-Assistent direkt im TYPO3-Backend. Fragen zu Seiten, Inhalten, Benutzern, Logs und Site-Konfiguration beantwortet der Agent, indem er über MCP-Tools auf das laufende System zugreift — lesend wie schreibend.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-mcp-agent" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-mcp-agent" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-mcp-agent" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Antworten aus echten Daten</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Antworten aus echten Daten</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Der Assistent kann Seiten und Datensätze mit den Werkzeugen nachschlagen, die für den angemeldeten Benutzer freigegeben sind. Prüfen Sie die gefundenen Datensätze, bevor Sie sich auf seine Einschätzung verlassen.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Liest &amp; handelt</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Liest &amp; handelt</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Lassen Sie einen Datensatz nachschlagen. Ist ein integriertes Schreibwerkzeug aktiviert, können Sie die vorgeschlagene Änderung prüfen und vor der Ausführung freigeben oder ablehnen.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Setzt auf NR LLM auf</h6>
-        <p class="text-muted mb-0" style="font-size: 1rem;">Anbieter, Modell und Aufgaben-Templates stammen aus <a href="/de/erweiterungen/nr-llm" style="color: #2F99A4;">NR LLM</a>; über nr-llm lässt sich ein beliebiger Anbieter einbinden. Eine eigene KI-Einrichtung braucht es nicht.</p>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Setzt auf NR LLM auf</h6>
+        <p class="text-muted mb-0" style="font-size: 1rem;">Anbieter, Modell und Aufgaben-Templates stammen aus <a href="/de/erweiterungen/nr-llm" style="color: var(--lx-brand-blue);">NR LLM</a>; über nr-llm lässt sich ein beliebiger Anbieter einbinden. Eine eigene KI-Einrichtung braucht es nicht.</p>
       </div>
     </div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100 border-0" style="background: #f8f9fa;">
+    <div class="card h-100 border-0" style="background: var(--lx-surface-000);">
       <div class="card-body">
-        <h6 class="fw-bold" style="font-size: 1rem; color: #2F99A4;">Spricht Ihre Sprache</h6>
+        <h6 class="fw-bold" style="font-size: 1rem; color: var(--lx-brand-blue);">Spricht Ihre Sprache</h6>
         <p class="text-muted mb-0" style="font-size: 1rem;">Stellen Sie Ihre Frage in Ihrer bevorzugten Sprache. Die Antwortsprache lässt sich auch konfigurieren.</p>
       </div>
     </div>
@@ -3891,7 +4267,7 @@ VALUES (9211, 157, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 522, 522, 'html', 'KI 
 </div>
 
 <div class="alert alert-light border" role="alert" style="font-size: 1rem;">
-  <strong style="color: #2F99A4;">Ausprobieren:</strong> Den AI Chat im TYPO3-Backend öffnen (Admin Tools / Web) und ihn nach dieser Installation fragen.
+  <strong style="color: var(--lx-brand-blue);">Ausprobieren:</strong> Den AI Chat im TYPO3-Backend öffnen (Admin Tools / Web) und ihn nach dieser Installation fragen.
 </div>',
 0, 100, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -3901,7 +4277,7 @@ ON DUPLICATE KEY UPDATE
 -- Übersetzt tt_content 602 (AI Search -- Intro, header im Original leer)
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9212, 158, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 602, 602, 'html', '',
-'<div class="card border-0 mb-4" style="background: #f8f9fa;">
+'<div class="card border-0 mb-4" style="background: var(--lx-surface-000);">
   <div class="card-body py-4">
     <h1 class="h3 fw-bold mb-3">KI-Suche &amp; Chat</h1>
     <p class="mb-2" style="max-width: 720px;">Stellen Sie dieser Website eine Frage in natürlicher Sprache. nr_ai_search legt die Seiteninhalte als Embeddings in einem Vector Store ab und stützt jede Antwort ausschließlich auf das, was dabei gefunden wird &mdash; das Suchfeld liefert eine zusammengefasste Antwort samt Quellen, das Chat-Widget führt ein kurzes, an den Seiteninhalt gebundenes Gespräch.</p>
@@ -4041,7 +4417,7 @@ UPDATE pages
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9215, 9003, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '',
-'<div class="card border-0 mb-4" style="background: #f8f9fa;">
+'<div class="card border-0 mb-4" style="background: var(--lx-surface-000);">
   <div class="card-body py-4">
     <h1 class="h3 fw-bold mb-3">Browser AI</h1>
     <p class="mb-2" style="max-width: 720px;">Ask a question about this page and have it answered on your own device. nr_browser_ai hands the text of the page to Chrome&rsquo;s built-in Gemini Nano through the Prompt API and grounds every answer in that text alone &mdash; no API key, no request to a server, no chat history, no telemetry.</p>
@@ -4104,8 +4480,8 @@ ON DUPLICATE KEY UPDATE
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9217, 9003, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '',
 '<div class="alert alert-light border" role="alert">
-  <p class="mb-2"><strong style="color: #2F99A4;">Browser AI is not available in this browser.</strong></p>
-  <p class="mb-0" style="font-size: 1rem;">The assistant runs entirely on the visitor&rsquo;s device and needs Chrome 148 or newer with the built-in Gemini Nano model downloaded. This box is a plain content element the editor picked as the fallback, so a visitor without the feature still gets something useful. See the <a href="https://github.com/netresearch/t3x-nr-browser-ai/blob/main/Documentation/User/BrowserSetup.rst">browser setup guide</a>, or the <a href="https://netresearch.github.io/t3x-nr-browser-ai/">standalone live demo</a>.</p>
+  <p class="mb-2"><strong style="color: var(--lx-brand-blue);">Browser AI is not available in this browser.</strong></p>
+  <p class="mb-0" style="font-size: 1rem;">The assistant runs entirely on the visitor&rsquo;s device and needs Chrome 148 or newer with the built-in Gemini Nano model downloaded. This box is a plain content element the editor picked as the fallback, so a visitor without the feature still gets something useful. See the <a href="https://github.com/lufox-digital/t3x-nr-browser-ai/blob/main/Documentation/User/BrowserSetup.rst">browser setup guide</a>, or the <a href="https://lufox-digital.github.io/t3x-nr-browser-ai/">standalone live demo</a>.</p>
 </div>', 99, 300, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
@@ -4192,7 +4568,7 @@ ON DUPLICATE KEY UPDATE
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9223, 9003, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '',
 '<div class="alert alert-light border" role="alert">
-  <p class="mb-2"><strong style="color: #2F99A4;">That is not on this page.</strong></p>
+  <p class="mb-2"><strong style="color: var(--lx-brand-blue);">That is not on this page.</strong></p>
   <p class="mb-0" style="font-size: 1rem;">The assistant answers from this page alone, so it declines rather than inventing something. This box is what an editor can put in place of that refusal &mdash; here, two places worth trying: the <a href="/search">site search</a> covers every page, and the <a href="/contact">contact page</a> reaches a person. On your own site this would be whatever actually helps.</p>
 </div>', 99, 400, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -4205,7 +4581,7 @@ VALUES (9112, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 9003, 9003, 'Browser-K
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9218, 9003, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 9215, 9215, 'html', '',
-'<div class="card border-0 mb-4" style="background: #f8f9fa;">
+'<div class="card border-0 mb-4" style="background: var(--lx-surface-000);">
   <div class="card-body py-4">
     <h1 class="h3 fw-bold mb-3">Browser-KI</h1>
     <p class="mb-2" style="max-width: 720px;">Stellen Sie eine Frage zu dieser Seite und lassen Sie sie auf Ihrem eigenen Gerät beantworten. nr_browser_ai übergibt den Text der Seite über die Prompt API an das in Chrome eingebaute Gemini Nano und stützt jede Antwort ausschließlich auf diesen Text &mdash; kein API-Schlüssel, keine Anfrage an einen Server, kein Gesprächsverlauf, keine Telemetrie.</p>
@@ -4261,8 +4637,8 @@ ON DUPLICATE KEY UPDATE
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9220, 9003, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 9217, 9217, 'html', '',
 '<div class="alert alert-light border" role="alert">
-  <p class="mb-2"><strong style="color: #2F99A4;">Browser-KI steht in diesem Browser nicht zur Verfügung.</strong></p>
-  <p class="mb-0" style="font-size: 1rem;">Der Assistent läuft vollständig auf dem Gerät der Besucherin oder des Besuchers und setzt Chrome 148 oder neuer mit heruntergeladenem Gemini-Nano-Modell voraus. Dieser Kasten ist ein gewöhnliches Inhaltselement, das die Redaktion als Fallback ausgewählt hat &mdash; so bekommt auch ohne die Funktion jemand etwas Brauchbares zu sehen. Siehe die <a href="https://github.com/netresearch/t3x-nr-browser-ai/blob/main/Documentation/User/BrowserSetup.rst">Anleitung zur Browser-Einrichtung</a> oder die <a href="https://netresearch.github.io/t3x-nr-browser-ai/">eigenständige Live-Demo</a>.</p>
+  <p class="mb-2"><strong style="color: var(--lx-brand-blue);">Browser-KI steht in diesem Browser nicht zur Verfügung.</strong></p>
+  <p class="mb-0" style="font-size: 1rem;">Der Assistent läuft vollständig auf dem Gerät der Besucherin oder des Besuchers und setzt Chrome 148 oder neuer mit heruntergeladenem Gemini-Nano-Modell voraus. Dieser Kasten ist ein gewöhnliches Inhaltselement, das die Redaktion als Fallback ausgewählt hat &mdash; so bekommt auch ohne die Funktion jemand etwas Brauchbares zu sehen. Siehe die <a href="https://github.com/lufox-digital/t3x-nr-browser-ai/blob/main/Documentation/User/BrowserSetup.rst">Anleitung zur Browser-Einrichtung</a> oder die <a href="https://lufox-digital.github.io/t3x-nr-browser-ai/">eigenständige Live-Demo</a>.</p>
 </div>', 99, 300, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
@@ -4270,7 +4646,7 @@ ON DUPLICATE KEY UPDATE
 
 
 -- =============================================================================
--- Netresearch Demo dashboard — retrofit the Browser AI card
+-- Lufox Demo dashboard — retrofit the Browser AI card
 -- =============================================================================
 -- DashboardPresets only ever populates a dashboard at the moment it is created,
 -- so a card added to the preset never reaches a dashboard that already exists —
@@ -4288,7 +4664,7 @@ UPDATE be_dashboards
          '$."3f7c1e5a9d2b48c6a0f15e83b7d94c20"',
          JSON_OBJECT('identifier', 'nrdemo.browserai')
        )
- WHERE title = 'Netresearch Demo'
+ WHERE title = 'Lufox Demo'
    AND JSON_VALID(widgets)
    AND JSON_SEARCH(widgets, 'one', 'nrdemo.browserai') IS NULL;
 
@@ -4379,7 +4755,7 @@ SELECT 'netresearch-demo/seed', CONCAT('kiAssistentPreset027:', d.uid), 'b:1;'
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9224, 9003, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 9223, 9223, 'html', '',
 '<div class="alert alert-light border" role="alert">
-  <p class="mb-2"><strong style="color: #2F99A4;">Das steht nicht auf dieser Seite.</strong></p>
+  <p class="mb-2"><strong style="color: var(--lx-brand-blue);">Das steht nicht auf dieser Seite.</strong></p>
   <p class="mb-0" style="font-size: 1rem;">Der Assistent antwortet ausschließlich aus dieser Seite und lehnt deshalb ab, statt sich etwas auszudenken. Dieser Kasten ist das, was die Redaktion anstelle der Absage zeigen kann &mdash; hier zwei Anlaufstellen: die <a href="/de/suche">Suche</a> erfasst alle Seiten, die <a href="/de/kontakt">Kontaktseite</a> führt zu einem Menschen. Auf Ihrer eigenen Website stünde hier, was tatsächlich weiterhilft.</p>
 </div>', 99, 400, 0, 0)
 ON DUPLICATE KEY UPDATE
@@ -4411,7 +4787,7 @@ VALUES (9004, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'Browser AI Form Assistan
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9225, 9004, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '',
-'<div class="card border-0 mb-4" style="background: #f8f9fa;">
+'<div class="card border-0 mb-4" style="background: var(--lx-surface-000);">
   <div class="card-body py-4">
     <h1 class="h3 fw-bold mb-3">Browser AI form assistant</h1>
     <p class="mb-2" style="max-width: 720px;">Describe what you want in one sentence and watch a form with seventy controls fill itself in, run, and come back with an answer. Nothing about the sentence leaves your device: Chrome&rsquo;s built-in Gemini Nano turns it into the query parameters, and only the finished query goes out &mdash; to Open-Meteo, an open weather service that needs no key.</p>
@@ -4529,7 +4905,7 @@ VALUES (9228, 9004, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '',
   <p style="max-width: 720px;">One request runs at most four queries; beyond that a request has stopped being a question. And it does not invent a place: the name is resolved by the data source&rsquo;s own search, the first match wins, and the resolved name is shown with the result so a wrong match is visible rather than silent.</p>
   <p style="max-width: 720px;">And without JavaScript the form renders and validates but cannot run, because the query is made from the browser and there is no server-side counterpart for it.</p>
 
-  <p class="mt-4" style="max-width: 720px;">The other plugin in this extension, the one that answers questions from the text of a page, is on the <a href="/extensions/browser-ai">Browser AI page</a>. Source and manual: <a href="https://github.com/netresearch/t3x-nr-browser-ai">netresearch/t3x-nr-browser-ai</a>.</p>
+  <p class="mt-4" style="max-width: 720px;">The other plugin in this extension, the one that answers questions from the text of a page, is on the <a href="/extensions/browser-ai">Browser AI page</a>. Source and manual: <a href="https://github.com/lufox-digital/t3x-nr-browser-ai">lufox-digital/t3x-nr-browser-ai</a>.</p>
 </div>', 0, 400, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
@@ -4541,7 +4917,7 @@ VALUES (9113, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 9004, 9004, 'Browser-K
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9229, 9004, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 9225, 9225, 'html', '',
-'<div class="card border-0 mb-4" style="background: #f8f9fa;">
+'<div class="card border-0 mb-4" style="background: var(--lx-surface-000);">
   <div class="card-body py-4">
     <h1 class="h3 fw-bold mb-3">Browser-KI-Formularassistent</h1>
     <p class="mb-2" style="max-width: 720px;">Beschreiben Sie in einem Satz, was Sie wissen wollen, und sehen Sie zu, wie sich ein Formular mit siebzig Bedienelementen selbst füllt, abfragt und antwortet. Von dem Satz verlässt nichts Ihr Gerät: Das in Chrome eingebaute Gemini Nano macht daraus die Abfrageparameter, und erst die fertige Abfrage geht hinaus &mdash; zu Open-Meteo, einem offenen Wetterdienst ohne Schlüsselpflicht.</p>
@@ -4638,7 +5014,7 @@ VALUES (9232, 9004, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 9228, 9228, 'html', '
   <p style="max-width: 720px;">Eine Anfrage löst höchstens vier Abfragen aus; darüber hinaus ist es keine Frage mehr. Und es erfindet keinen Ort: Der Name wird von der Suche der Datenquelle aufgelöst, der erste Treffer gewinnt, und der aufgelöste Name steht beim Ergebnis &mdash; ein falscher Treffer ist damit sichtbar statt still.</p>
   <p style="max-width: 720px;">Und ohne JavaScript wird das Formular zwar ausgegeben und geprüft, kann aber nicht abfragen, weil die Anfrage aus dem Browser heraus gestellt wird und es kein serverseitiges Gegenstück dazu gibt.</p>
 
-  <p class="mt-4" style="max-width: 720px;">Das andere Plugin dieser Erweiterung, das Fragen aus dem Text einer Seite beantwortet, liegt auf der Seite <a href="/de/erweiterungen/browser-ki">Browser-KI</a>. Quellcode und Handbuch: <a href="https://github.com/netresearch/t3x-nr-browser-ai">netresearch/t3x-nr-browser-ai</a>.</p>
+  <p class="mt-4" style="max-width: 720px;">Das andere Plugin dieser Erweiterung, das Fragen aus dem Text einer Seite beantwortet, liegt auf der Seite <a href="/de/erweiterungen/browser-ki">Browser-KI</a>. Quellcode und Handbuch: <a href="https://github.com/lufox-digital/t3x-nr-browser-ai">lufox-digital/t3x-nr-browser-ai</a>.</p>
 </div>', 0, 400, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
@@ -4945,8 +5321,8 @@ VALUES
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">AI Chat Agent</h1>
     <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">AI chat assistant for the TYPO3 backend using nr-llm and MCP server.</p>
     <div class="d-flex gap-2 flex-wrap">
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-mcp-agent" rel="noopener">GitHub</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://netresearch.github.io/t3x-nr-mcp-agent/" rel="noopener">Overview</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-mcp-agent" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://lufox-digital.github.io/t3x-nr-mcp-agent/" rel="noopener">Overview</a>
     </div>
   </div>
 </div>', 0, 10, 0, 0),
@@ -4954,12 +5330,12 @@ VALUES
   <img src="/fileadmin/user_upload/images/extension-icons/browser-ai.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Browser AI</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">On-device AI assistant for TYPO3 that answers questions about the current page, powered by Chrome built-in AI - by Netresearch.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">On-device AI assistant for TYPO3 that answers questions about the current page, powered by Chrome built-in AI.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_browser_ai" rel="noopener">TER 0.7.1</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-browser-ai/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-browser-ai" rel="noopener">GitHub</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://netresearch.github.io/t3x-nr-browser-ai/" rel="noopener">Overview</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-browser-ai" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://lufox-digital.github.io/t3x-nr-browser-ai/" rel="noopener">Overview</a>
     </div>
   </div>
 </div>', 0, 10, 0, 0),
@@ -4967,12 +5343,12 @@ VALUES
   <img src="/fileadmin/user_upload/images/extension-icons/browser-ai-form-assistant.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Browser AI Form Assistant</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">On-device AI assistant for TYPO3 that answers questions about the current page, powered by Chrome built-in AI - by Netresearch.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">On-device AI assistant for TYPO3 that answers questions about the current page, powered by Chrome built-in AI.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_browser_ai" rel="noopener">TER 0.7.1</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-browser-ai/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-browser-ai" rel="noopener">GitHub</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://netresearch.github.io/t3x-nr-browser-ai/" rel="noopener">Overview</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-browser-ai" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://lufox-digital.github.io/t3x-nr-browser-ai/" rel="noopener">Overview</a>
     </div>
   </div>
 </div>', 0, 10, 0, 0),
@@ -4980,11 +5356,11 @@ VALUES
   <img src="/fileadmin/user_upload/images/extension-icons/contexts.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Contexts</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Multi-channel content visibility for TYPO3 - by Netresearch.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Multi-channel content visibility for TYPO3.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/contexts" rel="noopener">TER 5.0.1</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/contexts/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-contexts" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-contexts" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', 0, 10, 0, 0),
@@ -4996,7 +5372,7 @@ VALUES
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/t3_cowriter" rel="noopener">TER 3.6.2</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/t3-cowriter/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-cowriter" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-cowriter" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', 0, 10, 0, 0),
@@ -5007,7 +5383,7 @@ VALUES
     <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Provides a data provider to use with the typo3/cms-seo extension, to create an image sitemap.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_image_sitemap" rel="noopener">TER 13.0.6</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-image-sitemap/" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-image-sitemap/" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', 0, 10, 0, 0),
@@ -5017,7 +5393,7 @@ VALUES
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Landing Page Generator</h1>
     <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">TYPO3 Landing Page Generator powered by LLM.</p>
     <div class="d-flex gap-2 flex-wrap">
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/nr-landingpage" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/nr-landingpage" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', 0, 10, 0, 0),
@@ -5029,8 +5405,8 @@ VALUES
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_llm" rel="noopener">TER 0.29.1</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-llm/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-llm" rel="noopener">GitHub</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://netresearch.github.io/t3x-nr-llm/" rel="noopener">Overview</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-llm" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://lufox-digital.github.io/t3x-nr-llm/" rel="noopener">Overview</a>
     </div>
   </div>
 </div>', 0, 10, 0, 0),
@@ -5041,7 +5417,7 @@ VALUES
     <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Extends the TYPO3 scheduler extension with some functions.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_scheduler" rel="noopener">TER 2.0.0</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-scheduler" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-scheduler" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', 0, 10, 0, 0),
@@ -5049,11 +5425,11 @@ VALUES
   <img src="/fileadmin/user_upload/images/extension-icons/passkeys-be.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Passkeys (Backend)</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Passwordless TYPO3 backend authentication via Passkeys (WebAuthn/FIDO2) - by Netresearch.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Passwordless TYPO3 backend authentication via Passkeys (WebAuthn/FIDO2).</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_passkeys_be" rel="noopener">TER 0.12.1</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-passkeys-be/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-passkeys-be" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-passkeys-be" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', 0, 10, 0, 0),
@@ -5061,11 +5437,11 @@ VALUES
   <img src="/fileadmin/user_upload/images/extension-icons/passkeys-fe.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Passkeys (Frontend)</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Passkey-first TYPO3 frontend authentication for fe_users (WebAuthn/FIDO2). Enables passwordless login with TouchID, FaceID, YubiKey, Windows Hello. By Netresearch.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Passkey-first TYPO3 frontend authentication for fe_users (WebAuthn/FIDO2). Enables passwordless login with TouchID, FaceID, YubiKey, Windows Hello.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_passkeys_fe" rel="noopener">TER 0.6.0</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-passkeys-fe/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-passkeys-fe" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-passkeys-fe" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', 0, 10, 0, 0),
@@ -5073,10 +5449,10 @@ VALUES
   <img src="/fileadmin/user_upload/images/extension-icons/repurpose.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Content Repurpose</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Turn a webpage or PDF into a podcast, a diagram and an Instagram story — by Netresearch, built on netresearch/nr-llm.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Turn a webpage or PDF into a podcast, a diagram and an Instagram story, built on netresearch/nr-llm.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_repurpose" rel="noopener">TER 0.4.0</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-repurpose" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-repurpose" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', 0, 10, 0, 0),
@@ -5084,11 +5460,11 @@ VALUES
   <img src="/fileadmin/user_upload/images/extension-icons/rte-ckeditor-image.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">RTE CKEditor Image</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Image support in CKEditor for the TYPO3 ecosystem - by Netresearch.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Image support in CKEditor for the TYPO3 ecosystem.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/rte_ckeditor_image" rel="noopener">TER 13.10.2</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/rte-ckeditor-image/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-rte_ckeditor_image" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-rte_ckeditor_image" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', 0, 10, 0, 0),
@@ -5098,7 +5474,7 @@ VALUES
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Temporal Cache</h1>
     <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Phase 1 Experimental Approach: Addresses TYPO3 Forge #14277 via site-wide cache synchronization. Automatic cache invalidation for time-based content. WARNING: ALL page caches expire on EVERY temporal transition (starttime/endtime). Read Performance Considerations documentation before deployment. Alternative approaches (USER_INT menus) may be more suitable for high-traffic sites.</p>
     <div class="d-flex gap-2 flex-wrap">
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-temporal-cache" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-temporal-cache" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', 0, 10, 0, 0),
@@ -5106,11 +5482,11 @@ VALUES
   <img src="/fileadmin/user_upload/images/extension-icons/textdb.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">TextDB</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Auto-creating TYPO3 translation database - use ViewHelpers, editors translate in backend, instant updates - by Netresearch.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Auto-creating TYPO3 translation database - use ViewHelpers, editors translate in backend, instant updates.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_textdb" rel="noopener">TER 4.0.0</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-textdb/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-textdb" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-textdb" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', 0, 10, 0, 0),
@@ -5122,89 +5498,89 @@ VALUES
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_vault" rel="noopener">TER 0.15.0</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-vault/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-vault" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-vault" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', 0, 10, 0, 0),
-    (9531, 157, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+    (9531, 157, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>', 0, 9000, 0, 0),
-    (9532, 9003, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+    (9532, 9003, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>', 0, 9000, 0, 0),
-    (9533, 9004, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+    (9533, 9004, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>', 0, 9000, 0, 0),
-    (9534, 164, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+    (9534, 164, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>', 0, 9000, 0, 0),
-    (9535, 103, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+    (9535, 103, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>', 0, 9000, 0, 0),
-    (9536, 161, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+    (9536, 161, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>', 0, 9000, 0, 0),
-    (9537, 105, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+    (9537, 105, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>', 0, 9000, 0, 0),
-    (9538, 104, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+    (9538, 104, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>', 0, 9000, 0, 0),
-    (9539, 162, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+    (9539, 162, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>', 0, 9000, 0, 0),
-    (9540, 106, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+    (9540, 106, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>', 0, 9000, 0, 0),
-    (9541, 109, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+    (9541, 109, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>', 0, 9000, 0, 0),
-    (9542, 111, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+    (9542, 111, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>', 0, 9000, 0, 0),
-    (9543, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+    (9543, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>', 0, 9000, 0, 0),
-    (9544, 108, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+    (9544, 108, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>', 0, 9000, 0, 0),
-    (9545, 160, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+    (9545, 160, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>', 0, 9000, 0, 0),
-    (9546, 107, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+    (9546, 107, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '', '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>', 0, 9000, 0, 0);
 
 -- Re-assert: INSERT IGNORE never repairs an existing row and skips in silence
@@ -5215,68 +5591,68 @@ UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">AI Chat Agent</h1>
     <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">AI chat assistant for the TYPO3 backend using nr-llm and MCP server.</p>
     <div class="d-flex gap-2 flex-wrap">
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-mcp-agent" rel="noopener">GitHub</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://netresearch.github.io/t3x-nr-mcp-agent/" rel="noopener">Overview</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-mcp-agent" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://lufox-digital.github.io/t3x-nr-mcp-agent/" rel="noopener">Overview</a>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9501 AND pid = 157;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>',    hidden = 0, deleted = 0 WHERE uid = 9531 AND pid = 157;
 UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-3">
   <img src="/fileadmin/user_upload/images/extension-icons/browser-ai.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Browser AI</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">On-device AI assistant for TYPO3 that answers questions about the current page, powered by Chrome built-in AI - by Netresearch.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">On-device AI assistant for TYPO3 that answers questions about the current page, powered by Chrome built-in AI.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_browser_ai" rel="noopener">TER 0.7.1</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-browser-ai/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-browser-ai" rel="noopener">GitHub</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://netresearch.github.io/t3x-nr-browser-ai/" rel="noopener">Overview</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-browser-ai" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://lufox-digital.github.io/t3x-nr-browser-ai/" rel="noopener">Overview</a>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9502 AND pid = 9003;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>',    hidden = 0, deleted = 0 WHERE uid = 9532 AND pid = 9003;
 UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-3">
   <img src="/fileadmin/user_upload/images/extension-icons/browser-ai-form-assistant.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Browser AI Form Assistant</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">On-device AI assistant for TYPO3 that answers questions about the current page, powered by Chrome built-in AI - by Netresearch.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">On-device AI assistant for TYPO3 that answers questions about the current page, powered by Chrome built-in AI.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_browser_ai" rel="noopener">TER 0.7.1</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-browser-ai/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-browser-ai" rel="noopener">GitHub</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://netresearch.github.io/t3x-nr-browser-ai/" rel="noopener">Overview</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-browser-ai" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://lufox-digital.github.io/t3x-nr-browser-ai/" rel="noopener">Overview</a>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9503 AND pid = 9004;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>',    hidden = 0, deleted = 0 WHERE uid = 9533 AND pid = 9004;
 UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-3">
   <img src="/fileadmin/user_upload/images/extension-icons/contexts.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Contexts</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Multi-channel content visibility for TYPO3 - by Netresearch.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Multi-channel content visibility for TYPO3.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/contexts" rel="noopener">TER 5.0.1</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/contexts/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-contexts" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-contexts" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9504 AND pid = 164;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>',    hidden = 0, deleted = 0 WHERE uid = 9534 AND pid = 164;
 UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-3">
   <img src="/fileadmin/user_upload/images/extension-icons/cowriter.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
@@ -5286,7 +5662,7 @@ UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/t3_cowriter" rel="noopener">TER 3.6.2</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/t3-cowriter/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-cowriter" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-cowriter" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9505 AND pid = 103;
@@ -5299,7 +5675,7 @@ SELECT translation.uid, original.pid, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html'
        translation.bodytext, original.colPos, original.sorting, 1, original.uid, original.uid
   FROM (
     SELECT 9650 AS uid, 9505 AS parent_uid,
-           '<div class="rounded-3 p-4 mb-4 bg-light">
+           '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/cowriter.svg" alt="" width="56" height="56">
     <div>
@@ -5309,17 +5685,17 @@ SELECT translation.uid, original.pid, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html'
       <div class="d-flex gap-2 flex-wrap">
         <a class="btn btn-sm btn-outline-secondary" href="https://extensions.typo3.org/extension/t3_cowriter">TYPO3-Erweiterungsverzeichnis</a>
         <a class="btn btn-sm btn-outline-secondary" href="https://docs.typo3.org/p/netresearch/t3-cowriter/main/en-us/">Dokumentation (Englisch)</a>
-        <a class="btn btn-sm btn-outline-secondary" href="https://github.com/netresearch/t3x-cowriter">Quellcode auf GitHub</a>
+        <a class="btn btn-sm btn-outline-secondary" href="https://github.com/lufox-digital/t3x-cowriter">Quellcode auf GitHub</a>
       </div>
     </div>
   </div>
 </div>' AS bodytext
     UNION ALL
     SELECT 9651, 9535,
-           '<div class="rounded-3 p-4 mt-4 bg-light">
+           '<div class="rounded-3 p-4 mt-4" style="background: var(--lx-surface-000);">
   <h2 class="h4">Wie arbeitet Ihre Redaktion mit Cowriter?</h2>
-  <p>Netresearch zeigt Ihnen auf Wunsch im TYPO3-Backend, wie Sie einen Text überarbeiten und den Vorschlag prüfen.</p>
-  <a class="btn btn-primary" href="https://www.netresearch.de/kontakt/">Cowriter-Vorführung anfragen</a>
+  <p>Lufox zeigt Ihnen auf Wunsch im TYPO3-Backend, wie Sie einen Text überarbeiten und den Vorschlag prüfen.</p>
+  <a class="btn btn-primary" href="https://www.lufox.de/kontakt/">Cowriter-Vorführung anfragen</a>
 </div>'
   ) AS translation
   JOIN tt_content AS original ON original.uid = translation.parent_uid
@@ -5330,11 +5706,22 @@ SELECT translation.uid, original.pid, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html'
         WHERE existing.pid = original.pid AND existing.sys_language_uid = 1
           AND existing.l18n_parent = original.uid
    );
+-- The two rows above on an existing instance: only the company name, the links
+-- and the box colour change, the rest of the text stays as the editors left it.
+UPDATE tt_content
+   SET bodytext = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(bodytext,
+         'https://github.com/netresearch/', 'https://github.com/lufox-digital/'),
+         'https://www.netresearch.de/kontakt/', 'https://www.lufox.de/kontakt/'),
+         '<p>Netresearch zeigt Ihnen', '<p>Lufox zeigt Ihnen'),
+         'rounded-3 p-4 mb-4 bg-light"', 'rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);"'),
+         'rounded-3 p-4 mt-4 bg-light"', 'rounded-3 p-4 mt-4" style="background: var(--lx-surface-000);"')
+ WHERE uid IN (9650, 9651) AND pid = 103 AND CType = 'html' AND sys_language_uid = 1
+   AND (bodytext LIKE '%netresearch%' OR bodytext LIKE '%bg-light%');
 
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>',    hidden = 0, deleted = 0 WHERE uid = 9535 AND pid = 103;
 UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-3">
   <img src="/fileadmin/user_upload/images/extension-icons/image-sitemap.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
@@ -5343,14 +5730,14 @@ UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-
     <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Provides a data provider to use with the typo3/cms-seo extension, to create an image sitemap.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_image_sitemap" rel="noopener">TER 13.0.6</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-image-sitemap/" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-image-sitemap/" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9506 AND pid = 161;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>',    hidden = 0, deleted = 0 WHERE uid = 9536 AND pid = 161;
 UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-3">
   <img src="/fileadmin/user_upload/images/extension-icons/landing-page.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
@@ -5358,14 +5745,14 @@ UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Landing Page Generator</h1>
     <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">TYPO3 Landing Page Generator powered by LLM.</p>
     <div class="d-flex gap-2 flex-wrap">
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/nr-landingpage" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/nr-landingpage" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9507 AND pid = 105;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>',    hidden = 0, deleted = 0 WHERE uid = 9537 AND pid = 105;
 UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-3">
   <img src="/fileadmin/user_upload/images/extension-icons/nr-llm.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
@@ -5375,15 +5762,15 @@ UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_llm" rel="noopener">TER 0.29.1</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-llm/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-llm" rel="noopener">GitHub</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://netresearch.github.io/t3x-nr-llm/" rel="noopener">Overview</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-llm" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://lufox-digital.github.io/t3x-nr-llm/" rel="noopener">Overview</a>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9508 AND pid = 104;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>',    hidden = 0, deleted = 0 WHERE uid = 9538 AND pid = 104;
 UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-3">
   <img src="/fileadmin/user_upload/images/extension-icons/nr-scheduler.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
@@ -5392,81 +5779,81 @@ UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-
     <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Extends the TYPO3 scheduler extension with some functions.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_scheduler" rel="noopener">TER 2.0.0</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-scheduler" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-scheduler" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9509 AND pid = 162;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>',    hidden = 0, deleted = 0 WHERE uid = 9539 AND pid = 162;
 UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-3">
   <img src="/fileadmin/user_upload/images/extension-icons/passkeys-be.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Passkeys (Backend)</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Passwordless TYPO3 backend authentication via Passkeys (WebAuthn/FIDO2) - by Netresearch.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Passwordless TYPO3 backend authentication via Passkeys (WebAuthn/FIDO2).</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_passkeys_be" rel="noopener">TER 0.12.1</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-passkeys-be/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-passkeys-be" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-passkeys-be" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9510 AND pid = 106;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>',    hidden = 0, deleted = 0 WHERE uid = 9540 AND pid = 106;
 UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-3">
   <img src="/fileadmin/user_upload/images/extension-icons/passkeys-fe.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Passkeys (Frontend)</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Passkey-first TYPO3 frontend authentication for fe_users (WebAuthn/FIDO2). Enables passwordless login with TouchID, FaceID, YubiKey, Windows Hello. By Netresearch.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Passkey-first TYPO3 frontend authentication for fe_users (WebAuthn/FIDO2). Enables passwordless login with TouchID, FaceID, YubiKey, Windows Hello.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_passkeys_fe" rel="noopener">TER 0.6.0</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-passkeys-fe/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-passkeys-fe" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-passkeys-fe" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9511 AND pid = 109;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>',    hidden = 0, deleted = 0 WHERE uid = 9541 AND pid = 109;
 UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-3">
   <img src="/fileadmin/user_upload/images/extension-icons/repurpose.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Content Repurpose</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Turn a webpage or PDF into a podcast, a diagram and an Instagram story — by Netresearch, built on netresearch/nr-llm.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Turn a webpage or PDF into a podcast, a diagram and an Instagram story, built on netresearch/nr-llm.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_repurpose" rel="noopener">TER 0.4.0</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-repurpose" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-repurpose" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9512 AND pid = 111;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>',    hidden = 0, deleted = 0 WHERE uid = 9542 AND pid = 111;
 UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-3">
   <img src="/fileadmin/user_upload/images/extension-icons/rte-ckeditor-image.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">RTE CKEditor Image</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Image support in CKEditor for the TYPO3 ecosystem - by Netresearch.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Image support in CKEditor for the TYPO3 ecosystem.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/rte_ckeditor_image" rel="noopener">TER 13.10.2</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/rte-ckeditor-image/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-rte_ckeditor_image" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-rte_ckeditor_image" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9513 AND pid = 102;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>',    hidden = 0, deleted = 0 WHERE uid = 9543 AND pid = 102;
 UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-3">
   <img src="/fileadmin/user_upload/images/extension-icons/temporal-cache.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
@@ -5474,31 +5861,31 @@ UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Temporal Cache</h1>
     <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Phase 1 Experimental Approach: Addresses TYPO3 Forge #14277 via site-wide cache synchronization. Automatic cache invalidation for time-based content. WARNING: ALL page caches expire on EVERY temporal transition (starttime/endtime). Read Performance Considerations documentation before deployment. Alternative approaches (USER_INT menus) may be more suitable for high-traffic sites.</p>
     <div class="d-flex gap-2 flex-wrap">
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-temporal-cache" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-temporal-cache" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9514 AND pid = 108;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>',    hidden = 0, deleted = 0 WHERE uid = 9544 AND pid = 108;
 UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-3">
   <img src="/fileadmin/user_upload/images/extension-icons/textdb.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">TextDB</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Auto-creating TYPO3 translation database - use ViewHelpers, editors translate in backend, instant updates - by Netresearch.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Auto-creating TYPO3 translation database - use ViewHelpers, editors translate in backend, instant updates.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_textdb" rel="noopener">TER 4.0.0</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-textdb/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-textdb" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-textdb" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9515 AND pid = 160;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>',    hidden = 0, deleted = 0 WHERE uid = 9545 AND pid = 160;
 UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-3">
   <img src="/fileadmin/user_upload/images/extension-icons/vault.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
@@ -5508,14 +5895,14 @@ UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_vault" rel="noopener">TER 0.15.0</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-vault/main/en-us/" rel="noopener">Documentation</a>
-      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-vault" rel="noopener">GitHub</a>
+      <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-vault" rel="noopener">GitHub</a>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9516 AND pid = 107;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:#2F99A4; color:#fff;">
-  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:#fff;">Want this in your TYPO3 project?</h2>
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mt-4" style="background:var(--lx-brand-blue); color:var(--lx-surface-000);">
+  <h2 class="fw-bold mb-2" style="font-size:1.3rem; color:var(--lx-surface-000);">Want this in your TYPO3 project?</h2>
   <p class="mb-3" style="font-size:1rem; max-width:60ch;">This instance runs the extension exactly as it ships. We are happy to walk you through it and discuss what it would take in your setup.</p>
-  <a class="btn btn-light fw-semibold" href="https://www.netresearch.de/kontakt/" rel="noopener">Talk to us</a>
+  <a class="btn btn-light fw-semibold" href="https://www.lufox.de/en/contact/" rel="noopener">Talk to us</a>
 </div>',    hidden = 0, deleted = 0 WHERE uid = 9546 AND pid = 107;
 -- Skills (nr-llm) — two of our own, so the tile shows a capability at work
 -- =============================================================================
@@ -7225,572 +7612,572 @@ DEALLOCATE PREPARE seed_stmt;
 -- hand-written HTML in SQL string literals, and cutting them by offset removed
 -- 832 lines when it was meant to remove 28 blocks. A REPLACE of an exact string
 -- either matches or does nothing, and the result is checkable in the database.
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">CKEditor</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">CKEditor</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Advanced Image Handling for CKEditor 5</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Block images, inline images, click-to-enlarge, and linked images — all directly in the TYPO3 rich text editor. No content elements needed.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-rte_ckeditor_image" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-rte_ckeditor_image" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://extensions.typo3.org/extension/rte_ckeditor_image" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">TER</a>
     <a href="https://packagist.org/packages/netresearch/rte-ckeditor-image" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 400 AND pid = 102;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">AI</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">CKEditor Plugin</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">AI</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">CKEditor Plugin</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">AI-Powered Content Assistant</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Select text in CKEditor and let AI rewrite, summarize, translate, or fix grammar. Configurable tasks with custom prompts.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-cowriter" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-cowriter" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/t3-cowriter" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 401 AND pid = 103;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #585961; font-size: 0.7rem;">Core</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Foundation</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Core</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Foundation</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">One LLM Setup for Every Extension</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">The shared AI foundation for TYPO3. Configure providers, models, and task templates once — every AI extension on your site uses them.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-llm" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #585961;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-llm" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-llm" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 402 AND pid = 104;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">AI</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Backend Wizard</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">AI</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Backend Wizard</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Generate Landing Pages with AI</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Describe your goal and let AI create a complete, structured TYPO3 page with hero, features, content sections, and call-to-action.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/nr-landingpage" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/nr-landingpage" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-landingpage" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 403 AND pid = 105;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(255,77,0,0.04), rgba(255,77,0,0.01));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #FF4D00; font-size: 0.7rem;">Security</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">WebAuthn</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Security</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">WebAuthn</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Passwordless Backend Login</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">WebAuthn/FIDO2 passkey authentication for TYPO3 backend users. Replace passwords with fingerprint, face recognition, or security keys.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-passkeys-be" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #FF4D00;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-passkeys-be" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-passkeys-be" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 404 AND pid = 106;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(255,77,0,0.04), rgba(255,77,0,0.01));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #FF4D00; font-size: 0.7rem;">Security</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Enterprise</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Security</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Enterprise</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Enterprise Secrets Management</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Envelope encryption, access control, audit logging, and key rotation for TYPO3. Stop storing API keys in plain text.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-vault" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #FF4D00;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-vault" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-vault" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 405 AND pid = 107;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #585961; font-size: 0.7rem;">Cache</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Performance</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Cache</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Performance</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Timed Content, Automatic Cache</h2>
-  <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Solves <a href="https://forge.typo3.org/issues/14277" target="_blank" rel="noopener" style="color: #2F99A4;">TYPO3 Forge #14277</a>: content with start/end times stays cached beyond its visibility window. This extension fixes that — automatically.</p>
+  <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Solves <a href="https://forge.typo3.org/issues/14277" target="_blank" rel="noopener" style="color: var(--lx-brand-blue);">TYPO3 Forge #14277</a>: content with start/end times stays cached beyond its visibility window. This extension fixes that — automatically.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-temporal-cache" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #585961;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-temporal-cache" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-temporal-cache" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 406 AND pid = 108;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(255,77,0,0.04), rgba(255,77,0,0.01));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #FF4D00; font-size: 0.7rem;">Security</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">WebAuthn</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Security</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">WebAuthn</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Passkey-First Frontend Authentication</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">WebAuthn/FIDO2 passkey login for TYPO3 frontend users. Replace passwords with biometrics — fingerprint, face recognition, or security keys.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="/login" class="btn btn-sm text-white" style="background: #FF4D00;">Try Live Demo</a>
-    <a href="https://github.com/netresearch/t3x-nr-passkeys-fe" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="/login" class="btn btn-sm btn-secondary">Try Live Demo</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-passkeys-fe" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-passkeys-fe" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 407 AND pid = 109;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">AI</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Content</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">AI</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Content</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">One Page, Many Channels</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Turn pages you already have into social posts, summaries, and channel-ready variants. Repurpose existing TYPO3 content with AI instead of writing every format from scratch.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-repurpose" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-repurpose" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-repurpose" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 409 AND pid = 111;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">AI</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">MCP</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">AI</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">MCP</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Chat With Your TYPO3 Install</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">An AI assistant embedded in the TYPO3 backend. Ask about pages, content, users, logs, and site configuration — the agent reads and acts on the live system through MCP tools.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-mcp-agent" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-mcp-agent" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-mcp-agent" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 522 AND pid = 157;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">Visibility</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">Visibility</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Multi-Channel Content Visibility</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Define contexts &mdash; domain, GET parameter, IP range, HTTP header, session value, or a logical combination &mdash; and switch pages, menu entries, and single content elements on or off per context. One page tree, many channels.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-contexts" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-contexts" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://extensions.typo3.org/extension/contexts" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">TER</a>
     <a href="https://packagist.org/packages/netresearch/contexts" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 605 AND pid = 164;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">Translation</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">XLIFF</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">Translation</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">XLIFF</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Translations Editors Can Actually Edit</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Moves frontend system strings &mdash; form labels, buttons, confirmation messages &mdash; out of XLIFF files in the repository and into the database, where editors change the wording themselves. No deployment for a typo.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-textdb" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-textdb" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://extensions.typo3.org/extension/nr_textdb" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">TER</a>
     <a href="https://packagist.org/packages/netresearch/nr-textdb" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 608 AND pid = 160;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">SEO</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Sitemap</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">SEO</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Sitemap</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">An Image Sitemap For EXT:seo</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">A second sitemap type that lists every image referenced from pages and content elements, with its title and caption, in the Google image-sitemap schema. It plugs into EXT:seo as an additional XmlSitemapDataProvider &mdash; no scheduler, no extra database tables.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-image-sitemap" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-image-sitemap" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-image-sitemap" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 609 AND pid = 161;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">Scheduler</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Developer Toolkit</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">Scheduler</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Developer Toolkit</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Failure Reporting And Context Gating For Scheduler Tasks</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Base classes for the TYPO3 Scheduler: any task built on them gains e-mail failure reports and per-application-context execution gating, and declares its configuration form through a typed field builder instead of hand-written HTML.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-scheduler" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-scheduler" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-scheduler" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 610 AND pid = 162;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">Sichtbarkeit</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">Sichtbarkeit</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Inhalte kanalabhängig ausspielen</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Kontexte lassen sich aus Domain, GET-Parameter, IP-Bereich, HTTP-Header, Session-Wert oder einer logischen Verknüpfung davon bilden. Seiten, Menüeinträge und einzelne Inhaltselemente werden je Kontext ein- oder ausgeblendet &mdash; ein Seitenbaum für alle Kanäle.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-contexts" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-contexts" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://extensions.typo3.org/extension/contexts" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">TER</a>
     <a href="https://packagist.org/packages/netresearch/contexts" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 620 AND pid = 164;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">Übersetzung</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">XLIFF</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">Übersetzung</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">XLIFF</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Übersetzungen, die die Redaktion selbst pflegt</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Systemtexte des Frontends &mdash; Formularbeschriftungen, Schaltflächen, Bestätigungsmeldungen &mdash; wandern aus den XLIFF-Dateien im Repository in die Datenbank. Die Redaktion ändert den Wortlaut selbst; für einen Tippfehler braucht es kein Deployment mehr.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-textdb" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-textdb" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://extensions.typo3.org/extension/nr_textdb" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">TER</a>
     <a href="https://packagist.org/packages/netresearch/nr-textdb" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 623 AND pid = 160;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">SEO</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Sitemap</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">SEO</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Sitemap</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Eine Bilder-Sitemap für EXT:seo</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Ein zweiter Sitemap-Typ, der jedes von Seiten und Inhaltselementen referenzierte Bild mit Titel und Bildunterschrift auflistet &mdash; im Google-Schema für Bilder-Sitemaps. Die Erweiterung klinkt sich als zusätzlicher XmlSitemapDataProvider in EXT:seo ein: kein Scheduler, keine zusätzlichen Tabellen.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-image-sitemap" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-image-sitemap" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-image-sitemap" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 624 AND pid = 161;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">Scheduler</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Entwickler-Toolkit</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">Scheduler</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Entwickler-Toolkit</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Fehlermeldungen und Kontextsteuerung für Scheduler-Aufgaben</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Basisklassen für den TYPO3-Scheduler: Aufgaben, die darauf aufbauen, verschicken bei einem Fehlschlag eine E-Mail und lassen sich an den Application Context binden. Ihr Konfigurationsformular beschreiben sie über typisierte Feldobjekte statt über handgeschriebenes HTML.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-scheduler" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-scheduler" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-scheduler" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 625 AND pid = 162;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">CKEditor</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Open Source</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">CKEditor</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Open Source</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Bilder im CKEditor 5, ohne Umwege</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Block-Bilder, Inline-Bilder, Klick zum Vergrößern und verlinkte Bilder — alles direkt im Rich Text Editor von TYPO3, ohne eigenes Inhaltselement.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-rte_ckeditor_image" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-rte_ckeditor_image" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://extensions.typo3.org/extension/rte_ckeditor_image" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">TER</a>
     <a href="https://packagist.org/packages/netresearch/rte-ckeditor-image" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 9201 AND pid = 102;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">KI</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">CKEditor-Plugin</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">KI</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">CKEditor-Plugin</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Der Schreibassistent sitzt im Editor</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Text im CKEditor markieren und umschreiben, zusammenfassen, übersetzen oder die Grammatik korrigieren lassen. Die Aufgaben sind konfigurierbar, eigene Prompts inklusive.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-cowriter" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-cowriter" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/t3-cowriter" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 9203 AND pid = 103;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #585961; font-size: 0.7rem;">Core</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Grundlage</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Core</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Grundlage</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Ein LLM-Setup für alle Erweiterungen</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Die gemeinsame KI-Grundlage für TYPO3. Anbieter, Modelle und Aufgabenvorlagen einmal einrichten — jede KI-Erweiterung der Installation greift darauf zu.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-llm" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #585961;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-llm" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-llm" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 9204 AND pid = 104;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">KI</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Backend-Assistent</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">KI</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Backend-Assistent</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Landingpages per KI erzeugen</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Sie beschreiben das Ziel, die KI baut daraus eine vollständige, strukturierte TYPO3-Seite: Hero, Feature-Bereich, Textabschnitte und Call-to-Action.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/nr-landingpage" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/nr-landingpage" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-landingpage" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 9205 AND pid = 105;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(255,77,0,0.04), rgba(255,77,0,0.01));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #FF4D00; font-size: 0.7rem;">Sicherheit</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">WebAuthn</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Sicherheit</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">WebAuthn</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Passwortlose Anmeldung im Backend</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Passkey-Anmeldung nach WebAuthn/FIDO2 für TYPO3-Backend-Benutzer. Statt eines Passworts genügen Fingerabdruck, Gesichtserkennung oder ein Security Key.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-passkeys-be" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #FF4D00;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-passkeys-be" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-passkeys-be" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 9206 AND pid = 106;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(255,77,0,0.04), rgba(255,77,0,0.01));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #FF4D00; font-size: 0.7rem;">Sicherheit</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Enterprise</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Sicherheit</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Enterprise</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Secrets-Verwaltung für den Enterprise-Einsatz</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Envelope-Verschlüsselung, Zugriffssteuerung, Audit-Log und Schlüsselrotation für TYPO3. API-Keys liegen nicht länger im Klartext.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-vault" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #FF4D00;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-vault" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-vault" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 9207 AND pid = 107;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #585961; font-size: 0.7rem;">Cache</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Performance</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Cache</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Performance</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Zeitgesteuerte Inhalte, automatischer Cache</h2>
-  <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Behebt <a href="https://forge.typo3.org/issues/14277" target="_blank" rel="noopener" style="color: #2F99A4;">TYPO3 Forge #14277</a>: Inhalte mit starttime und endtime bleiben im Cache, obwohl ihr Sichtbarkeitszeitraum längst vorbei ist. Diese Erweiterung räumt automatisch auf.</p>
+  <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Behebt <a href="https://forge.typo3.org/issues/14277" target="_blank" rel="noopener" style="color: var(--lx-brand-blue);">TYPO3 Forge #14277</a>: Inhalte mit starttime und endtime bleiben im Cache, obwohl ihr Sichtbarkeitszeitraum längst vorbei ist. Diese Erweiterung räumt automatisch auf.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-temporal-cache" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #585961;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-temporal-cache" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-temporal-cache" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 9208 AND pid = 108;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(255,77,0,0.04), rgba(255,77,0,0.01));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #FF4D00; font-size: 0.7rem;">Sicherheit</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">WebAuthn</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-ink); font-size: 0.7rem;">Sicherheit</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">WebAuthn</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Passwortlose Anmeldung im Frontend</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Anmeldung per Passkey nach WebAuthn/FIDO2 für Frontend-Benutzer in TYPO3. Statt eines Passworts genügen Fingerabdruck, Gesichtserkennung oder ein Security-Key.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="/de/anmelden" class="btn btn-sm text-white" style="background: #FF4D00;">Live-Demo öffnen</a>
-    <a href="https://github.com/netresearch/t3x-nr-passkeys-fe" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="/de/anmelden" class="btn btn-sm btn-secondary">Live-Demo öffnen</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-passkeys-fe" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-passkeys-fe" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 9209 AND pid = 109;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">KI</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">Inhalte</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">KI</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">Inhalte</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Eine Seite, viele Kanäle</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Aus Seiten, die ohnehin schon da sind, entstehen Social-Posts, Zusammenfassungen und Varianten für einzelne Kanäle. Die KI arbeitet mit dem Inhalt, der bereits im TYPO3 steht, statt jedes Format von Hand neu zu schreiben.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-repurpose" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-repurpose" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-repurpose" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 9210 AND pid = 111;
-UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(47,153,164,0.06), rgba(47,153,164,0.02));">
+UPDATE tt_content SET bodytext = REPLACE(bodytext, '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-center gap-2 mb-2">
-    <span class="badge rounded-pill text-white" style="background: #2F99A4; font-size: 0.7rem;">KI</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">MCP</span>
-    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: #585961;">TYPO3 v14</span>
+    <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.7rem;">KI</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">MCP</span>
+    <span class="badge rounded-pill border" style="font-size: 0.68rem; color: var(--lx-ink-subtle);">TYPO3 v14</span>
   </div>
   <h2 class="fw-bold mb-2" style="font-size: 1.6rem;">Im Dialog mit der eigenen TYPO3-Installation</h2>
   <p class="text-muted mb-3" style="font-size: 1rem; max-width: 650px;">Ein KI-Assistent direkt im TYPO3-Backend. Fragen zu Seiten, Inhalten, Benutzern, Logs und Site-Konfiguration beantwortet der Agent, indem er über MCP-Tools auf das laufende System zugreift — lesend wie schreibend.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="https://github.com/netresearch/t3x-nr-mcp-agent" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background: #2F99A4;">GitHub</a>
+    <a href="https://github.com/lufox-digital/t3x-nr-mcp-agent" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">GitHub</a>
     <a href="https://packagist.org/packages/netresearch/nr-mcp-agent" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Packagist</a>
   </div>
 </div>', '') WHERE uid = 9211 AND pid = 157;
 
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/ai-agent.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
     <div>
-      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">AI</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">MCP</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">TYPO3 v14</span></div>
+      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">AI</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">MCP</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">TYPO3 v14</span></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">AI Chat Agent</h1>
       <p class="fw-semibold mb-2" style="font-size:1.15rem;">Chat With Your TYPO3 Install</p>
       <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">An AI assistant embedded in the TYPO3 backend. Ask about pages, content, users, logs, and site configuration — the agent reads and acts on the live system through MCP tools.</p>
-      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-mcp-agent" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://netresearch.github.io/t3x-nr-mcp-agent/" rel="noopener">Overview</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-mcp-agent" rel="noopener">Packagist</a></div>
+      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-mcp-agent" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://lufox-digital.github.io/t3x-nr-mcp-agent/" rel="noopener">Overview</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-mcp-agent" rel="noopener">Packagist</a></div>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9501 AND pid = 157;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/browser-ai.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
     <div>
       <div class="mb-2"></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Browser AI</h1>
-      <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">On-device AI assistant for TYPO3 that answers questions about the current page, powered by Chrome built-in AI - by Netresearch.</p>
-      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_browser_ai" rel="noopener">TER 0.7.1</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-browser-ai/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-browser-ai" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://netresearch.github.io/t3x-nr-browser-ai/" rel="noopener">Overview</a></div>
+      <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">On-device AI assistant for TYPO3 that answers questions about the current page, powered by Chrome built-in AI.</p>
+      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_browser_ai" rel="noopener">TER 0.7.1</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-browser-ai/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-browser-ai" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://lufox-digital.github.io/t3x-nr-browser-ai/" rel="noopener">Overview</a></div>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9502 AND pid = 9003;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/browser-ai-form-assistant.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
     <div>
       <div class="mb-2"></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Browser AI Form Assistant</h1>
-      <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">On-device AI assistant for TYPO3 that answers questions about the current page, powered by Chrome built-in AI - by Netresearch.</p>
-      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_browser_ai" rel="noopener">TER 0.7.1</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-browser-ai/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-browser-ai" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://netresearch.github.io/t3x-nr-browser-ai/" rel="noopener">Overview</a></div>
+      <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">On-device AI assistant for TYPO3 that answers questions about the current page, powered by Chrome built-in AI.</p>
+      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_browser_ai" rel="noopener">TER 0.7.1</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-browser-ai/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-browser-ai" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://lufox-digital.github.io/t3x-nr-browser-ai/" rel="noopener">Overview</a></div>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9503 AND pid = 9004;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/contexts.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
     <div>
-      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Visibility</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">TYPO3 v14</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Open Source</span></div>
+      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Visibility</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">TYPO3 v14</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Open Source</span></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Contexts</h1>
       <p class="fw-semibold mb-2" style="font-size:1.15rem;">Multi-Channel Content Visibility</p>
       <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">Define contexts &mdash; domain, GET parameter, IP range, HTTP header, session value, or a logical combination &mdash; and switch pages, menu entries, and single content elements on or off per context. One page tree, many channels.</p>
-      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/contexts" rel="noopener">TER 5.0.1</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/contexts/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-contexts" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/contexts" rel="noopener">Packagist</a></div>
+      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/contexts" rel="noopener">TER 5.0.1</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/contexts/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-contexts" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/contexts" rel="noopener">Packagist</a></div>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9504 AND pid = 164;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/cowriter.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
     <div>
-      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">AI</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">CKEditor Plugin</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">TYPO3 v14</span></div>
+      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">AI</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">CKEditor Plugin</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">TYPO3 v14</span></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">AI Cowriter</h1>
       <p class="fw-semibold mb-2" style="font-size:1.15rem;">AI-Powered Content Assistant</p>
       <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">Select text in CKEditor and let AI rewrite, summarize, translate, or fix grammar. Configurable tasks with custom prompts.</p>
-      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/t3_cowriter" rel="noopener">TER 3.6.2</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/t3-cowriter/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-cowriter" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/t3-cowriter" rel="noopener">Packagist</a></div>
+      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/t3_cowriter" rel="noopener">TER 3.6.2</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/t3-cowriter/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-cowriter" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/t3-cowriter" rel="noopener">Packagist</a></div>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9505 AND pid = 103;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/image-sitemap.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
     <div>
-      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">SEO</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Sitemap</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">TYPO3 v14</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Open Source</span></div>
+      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">SEO</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Sitemap</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">TYPO3 v14</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Open Source</span></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Image Sitemap</h1>
       <p class="fw-semibold mb-2" style="font-size:1.15rem;">An Image Sitemap For EXT:seo</p>
       <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">A second sitemap type that lists every image referenced from pages and content elements, with its title and caption, in the Google image-sitemap schema. It plugs into EXT:seo as an additional XmlSitemapDataProvider &mdash; no scheduler, no extra database tables.</p>
-      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_image_sitemap" rel="noopener">TER 13.0.6</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-image-sitemap/" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-image-sitemap" rel="noopener">Packagist</a></div>
+      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_image_sitemap" rel="noopener">TER 13.0.6</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-image-sitemap/" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-image-sitemap" rel="noopener">Packagist</a></div>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9506 AND pid = 161;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/landing-page.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
     <div>
-      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">AI</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Backend Wizard</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">TYPO3 v14</span></div>
+      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">AI</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Backend Wizard</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">TYPO3 v14</span></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Landing Page Generator</h1>
       <p class="fw-semibold mb-2" style="font-size:1.15rem;">Generate Landing Pages with AI</p>
       <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">Describe your goal and let AI create a complete, structured TYPO3 page with hero, features, content sections, and call-to-action.</p>
-      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/nr-landingpage" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-landingpage" rel="noopener">Packagist</a></div>
+      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/nr-landingpage" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-landingpage" rel="noopener">Packagist</a></div>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9507 AND pid = 105;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/nr-llm.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
     <div>
-      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Core</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Foundation</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">TYPO3 v14</span></div>
+      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Core</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Foundation</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">TYPO3 v14</span></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">LLM Foundation</h1>
       <p class="fw-semibold mb-2" style="font-size:1.15rem;">One LLM Setup for Every Extension</p>
       <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">The shared AI foundation for TYPO3. Configure providers, models, and task templates once — every AI extension on your site uses them.</p>
-      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_llm" rel="noopener">TER 0.29.1</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-llm/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-llm" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://netresearch.github.io/t3x-nr-llm/" rel="noopener">Overview</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-llm" rel="noopener">Packagist</a></div>
+      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_llm" rel="noopener">TER 0.29.1</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-llm/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-llm" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://lufox-digital.github.io/t3x-nr-llm/" rel="noopener">Overview</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-llm" rel="noopener">Packagist</a></div>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9508 AND pid = 104;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/nr-scheduler.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
     <div>
-      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Scheduler</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Developer Toolkit</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">TYPO3 v14</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Open Source</span></div>
+      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Scheduler</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Developer Toolkit</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">TYPO3 v14</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Open Source</span></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Scheduler Toolkit</h1>
       <p class="fw-semibold mb-2" style="font-size:1.15rem;">Failure Reporting And Context Gating For Scheduler Tasks</p>
       <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">Base classes for the TYPO3 Scheduler: any task built on them gains e-mail failure reports and per-application-context execution gating, and declares its configuration form through a typed field builder instead of hand-written HTML.</p>
-      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_scheduler" rel="noopener">TER 2.0.0</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-scheduler" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-scheduler" rel="noopener">Packagist</a></div>
+      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_scheduler" rel="noopener">TER 2.0.0</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-scheduler" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-scheduler" rel="noopener">Packagist</a></div>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9509 AND pid = 162;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/passkeys-be.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
     <div>
-      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Security</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">WebAuthn</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">TYPO3 v14</span></div>
+      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Security</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">WebAuthn</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">TYPO3 v14</span></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Passkeys (Backend)</h1>
       <p class="fw-semibold mb-2" style="font-size:1.15rem;">Passwordless Backend Login</p>
       <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">WebAuthn/FIDO2 passkey authentication for TYPO3 backend users. Replace passwords with fingerprint, face recognition, or security keys.</p>
-      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_passkeys_be" rel="noopener">TER 0.12.1</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-passkeys-be/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-passkeys-be" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-passkeys-be" rel="noopener">Packagist</a></div>
+      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_passkeys_be" rel="noopener">TER 0.12.1</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-passkeys-be/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-passkeys-be" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-passkeys-be" rel="noopener">Packagist</a></div>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9510 AND pid = 106;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/passkeys-fe.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
     <div>
-      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Security</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">WebAuthn</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">TYPO3 v14</span></div>
+      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Security</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">WebAuthn</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">TYPO3 v14</span></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Passkeys (Frontend)</h1>
       <p class="fw-semibold mb-2" style="font-size:1.15rem;">Passkey-First Frontend Authentication</p>
       <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">WebAuthn/FIDO2 passkey login for TYPO3 frontend users. Replace passwords with biometrics — fingerprint, face recognition, or security keys.</p>
-      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_passkeys_fe" rel="noopener">TER 0.6.0</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-passkeys-fe/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-passkeys-fe" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-passkeys-fe" rel="noopener">Packagist</a></div>
+      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_passkeys_fe" rel="noopener">TER 0.6.0</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-passkeys-fe/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-passkeys-fe" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-passkeys-fe" rel="noopener">Packagist</a></div>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9511 AND pid = 109;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/repurpose.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
     <div>
-      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">AI</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Content</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">TYPO3 v14</span></div>
+      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">AI</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Content</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">TYPO3 v14</span></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Content Repurpose</h1>
       <p class="fw-semibold mb-2" style="font-size:1.15rem;">One Page, Many Channels</p>
       <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">Turn pages you already have into social posts, summaries, and channel-ready variants. Repurpose existing TYPO3 content with AI instead of writing every format from scratch.</p>
-      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_repurpose" rel="noopener">TER 0.4.0</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-repurpose" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-repurpose" rel="noopener">Packagist</a></div>
+      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_repurpose" rel="noopener">TER 0.4.0</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-repurpose" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-repurpose" rel="noopener">Packagist</a></div>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9512 AND pid = 111;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/rte-ckeditor-image.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
     <div>
-      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">CKEditor</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">TYPO3 v14</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Open Source</span></div>
+      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">CKEditor</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">TYPO3 v14</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Open Source</span></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">RTE CKEditor Image</h1>
       <p class="fw-semibold mb-2" style="font-size:1.15rem;">Advanced Image Handling for CKEditor 5</p>
       <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">Block images, inline images, click-to-enlarge, and linked images — all directly in the TYPO3 rich text editor. No content elements needed.</p>
-      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/rte_ckeditor_image" rel="noopener">TER 13.10.2</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/rte-ckeditor-image/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-rte_ckeditor_image" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/rte-ckeditor-image" rel="noopener">Packagist</a></div>
+      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/rte_ckeditor_image" rel="noopener">TER 13.10.2</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/rte-ckeditor-image/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-rte_ckeditor_image" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/rte-ckeditor-image" rel="noopener">Packagist</a></div>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9513 AND pid = 102;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/temporal-cache.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
     <div>
-      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Cache</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Performance</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">TYPO3 v14</span></div>
+      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Cache</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Performance</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">TYPO3 v14</span></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Temporal Cache</h1>
       <p class="fw-semibold mb-2" style="font-size:1.15rem;">Timed Content, Automatic Cache</p>
       <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">Solves TYPO3 Forge #14277: content with start/end times stays cached beyond its visibility window. This extension fixes that — automatically.</p>
-      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-temporal-cache" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-temporal-cache" rel="noopener">Packagist</a></div>
+      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-temporal-cache" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-temporal-cache" rel="noopener">Packagist</a></div>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9514 AND pid = 108;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/textdb.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
     <div>
-      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Translation</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">XLIFF</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">TYPO3 v14</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Open Source</span></div>
+      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Translation</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">XLIFF</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">TYPO3 v14</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Open Source</span></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">TextDB</h1>
       <p class="fw-semibold mb-2" style="font-size:1.15rem;">Translations Editors Can Actually Edit</p>
       <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">Moves frontend system strings &mdash; form labels, buttons, confirmation messages &mdash; out of XLIFF files in the repository and into the database, where editors change the wording themselves. No deployment for a typo.</p>
-      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_textdb" rel="noopener">TER 4.0.0</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-textdb/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-textdb" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-textdb" rel="noopener">Packagist</a></div>
+      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_textdb" rel="noopener">TER 4.0.0</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-textdb/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-textdb" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-textdb" rel="noopener">Packagist</a></div>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9515 AND pid = 160;
-UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: linear-gradient(135deg, rgba(88,89,97,0.06), rgba(88,89,97,0.02));">
+UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="background: var(--lx-surface-000);">
   <div class="d-flex align-items-start gap-3">
     <img src="/fileadmin/user_upload/images/extension-icons/vault.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
     <div>
-      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Security</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">Enterprise</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:#585961;">TYPO3 v14</span></div>
+      <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Security</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">Enterprise</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">TYPO3 v14</span></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">Secrets Vault</h1>
       <p class="fw-semibold mb-2" style="font-size:1.15rem;">Enterprise Secrets Management</p>
       <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">Envelope encryption, access control, audit logging, and key rotation for TYPO3. Stop storing API keys in plain text.</p>
-      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_vault" rel="noopener">TER 0.15.0</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-vault/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/netresearch/t3x-nr-vault" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-vault" rel="noopener">Packagist</a></div>
+      <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/nr_vault" rel="noopener">TER 0.15.0</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/nr-vault/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-nr-vault" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/nr-vault" rel="noopener">Packagist</a></div>
     </div>
   </div>
 </div>', hidden = 0, deleted = 0 WHERE uid = 9516 AND pid = 107;
@@ -7959,7 +8346,8 @@ INSERT INTO seed_expected_pages VALUES
   -- The form assistant gets its own page: the two plugins demonstrate
   -- different claims, and the material for each is substantial.
   (9004, 101, 0,    0,  1, 0, 1450, 0, '', 0, '/extensions/browser-ai-form-assistant',      'Browser AI Form Assistant',    ''),
-  (9113, 101, 1, 9004,  1, 0, 1450, 0, '', 0, '/erweiterungen/browser-ki-formularassistent', 'Browser-KI-Formularassistent', 'Formularassistent');
+  (9113, 101, 1, 9004,  1, 0, 1450, 0, '', 0, '/erweiterungen/browser-ki-formularassistent', 'Browser-KI-Formularassistent', 'Formularassistent'),
+  (9114,   1, 1,   95,  1, 0,  560, 0, '', 1, '/impressum',                          'Impressum',             '');
 
 DROP TEMPORARY TABLE IF EXISTS seed_expected_content;
 -- legacy_pid: a pid this record was created under by an earlier release of this
@@ -7984,7 +8372,7 @@ INSERT INTO seed_expected_content VALUES
   (406, 108, NULL, 0,   0, 0, 0, 100, 'html',              'Automatic Cache Invalidation for Timed Content'),
   (407, 109, NULL, 0,   0, 0, 0, 100, 'html',              'Passkey-First Frontend Authentication'),
   (409, 111, NULL, 0,   0, 0, 0, 100, 'html',              'Repurpose Existing Content With AI'),
-  (410, 101, NULL, 0,   0, 0, 0, 100, 'html',              'Netresearch TYPO3 Extensions'),
+  (410, 101, NULL, 0,   0, 0, 0, 100, 'html',              'Lufox TYPO3 Extensions'),
   (522, 157, NULL, 0,   0, 0, 0, 100, 'html',              'Conversational AI in the TYPO3 Backend'),
   (601, 102, NULL, 0,   0, 0, 0, 150, 'text',              'Click-to-Enlarge (Lightbox) — Live Demo'),
   (602, 158, NULL, 0,   0, 0, 0, 100, 'html',              ''),
@@ -8012,7 +8400,7 @@ INSERT INTO seed_expected_content VALUES
   (623, 160, NULL, 1, 608, 0, 0, 100, 'html',              'TextDB'),
   (624, 161, NULL, 1, 609, 0, 0, 100, 'html',              'Bilder-Sitemap'),
   (625, 162, NULL, 1, 610, 0, 0, 100, 'html',              'Scheduler-Toolkit'),
-  (626, 101, NULL, 1, 410, 0, 0, 100, 'html',              'Netresearch-Erweiterungen für TYPO3'),
+  (626, 101, NULL, 1, 410, 0, 0, 100, 'html',              'Lufox-Erweiterungen für TYPO3'),
   -- German content for the remaining extension pages. pid is the pid of the
   -- DEFAULT-LANGUAGE source (the English page), not the German page created for
   -- it — the same rule 620-625 follow. None of them ever lived on another pid,
@@ -8062,7 +8450,10 @@ INSERT INTO seed_expected_content VALUES
   (9229, 9004, NULL, 1, 9225,  0, 0, 100, 'html',                      ''),
   (9230, 9004, NULL, 1, 9226,  0, 0, 200, 'html',                      ''),
   (9231, 9004, NULL, 1, 9227,  0, 0, 300, 'nrbrowserai_formassistant', ''),
-  (9232, 9004, NULL, 1, 9228,  0, 0, 400, 'html',                      '');
+  (9232, 9004, NULL, 1, 9228,  0, 0, 400, 'html',                      ''),
+  -- Imprint and privacy page in German
+  (9652,   95, NULL, 1,  316,  0, 0, 768, 'textpic',                   ''),
+  (9653,   96, NULL, 1,  317,  0, 0, 256, 'textpic',                   '');
 
 -- --- Historical repair: content left behind on an abandoned pid ---------------
 -- Runs before the generic re-assert, which can only match a row that is already
@@ -8720,22 +9111,22 @@ UPDATE sys_file_reference
 -- Content is taken from each page's own description, which is already reviewed
 -- prose, rather than from what the extension might do.
 
-INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9611,157,1787040000,1787040000,0,0,150,'html',0,0,0,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/ai-agent.svg" alt="How the AI Chat Agent answers" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>');
-UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/ai-agent.svg" alt="How the AI Chat Agent answers" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>' WHERE uid = 9611 AND pid = 157 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/ai-agent.svg" alt="How the AI Chat Agent answers" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>';
-INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9612,9003,1787040000,1787040000,0,0,150,'html',0,0,0,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/browser-ai.svg" alt="Where the answer is computed" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>');
-UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/browser-ai.svg" alt="Where the answer is computed" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>' WHERE uid = 9612 AND pid = 9003 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/browser-ai.svg" alt="Where the answer is computed" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>';
-INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9613,9004,1787040000,1787040000,0,0,150,'html',0,0,0,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/browser-ai-form-assistant.svg" alt="One sentence fills a seventy-control form" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>');
-UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/browser-ai-form-assistant.svg" alt="One sentence fills a seventy-control form" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>' WHERE uid = 9613 AND pid = 9004 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/browser-ai-form-assistant.svg" alt="One sentence fills a seventy-control form" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>';
-INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9614,164,1787040000,1787040000,0,0,150,'html',0,0,0,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/contexts.svg" alt="One page tree, many channels" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>');
-UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/contexts.svg" alt="One page tree, many channels" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>' WHERE uid = 9614 AND pid = 164 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/contexts.svg" alt="One page tree, many channels" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>';
-INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9615,161,1787040000,1787040000,0,0,150,'html',0,0,0,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/image-sitemap.svg" alt="A second sitemap type for images" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>');
-UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/image-sitemap.svg" alt="A second sitemap type for images" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>' WHERE uid = 9615 AND pid = 161 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/image-sitemap.svg" alt="A second sitemap type for images" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>';
-INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9616,162,1787040000,1787040000,0,0,150,'html',0,0,0,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/nr-scheduler.svg" alt="What a task gains from the base classes" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>');
-UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/nr-scheduler.svg" alt="What a task gains from the base classes" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>' WHERE uid = 9616 AND pid = 162 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/nr-scheduler.svg" alt="What a task gains from the base classes" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>';
-INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9617,111,1787040000,1787040000,0,0,150,'html',0,0,0,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/repurpose.svg" alt="One page, many channels" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>');
-UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/repurpose.svg" alt="One page, many channels" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>' WHERE uid = 9617 AND pid = 111 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/repurpose.svg" alt="One page, many channels" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>';
-INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9618,108,1787040000,1787040000,0,0,150,'html',0,0,0,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/temporal-cache.svg" alt="Cache that follows starttime and endtime" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>');
-UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/temporal-cache.svg" alt="Cache that follows starttime and endtime" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>' WHERE uid = 9618 AND pid = 108 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/temporal-cache.svg" alt="Cache that follows starttime and endtime" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>';
+INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9611,157,1787040000,1787040000,0,0,150,'html',0,0,0,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/ai-agent.svg" alt="How the AI Chat Agent answers" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>');
+UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/ai-agent.svg" alt="How the AI Chat Agent answers" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>' WHERE uid = 9611 AND pid = 157 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/ai-agent.svg" alt="How the AI Chat Agent answers" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>';
+INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9612,9003,1787040000,1787040000,0,0,150,'html',0,0,0,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/browser-ai.svg" alt="Where the answer is computed" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>');
+UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/browser-ai.svg" alt="Where the answer is computed" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>' WHERE uid = 9612 AND pid = 9003 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/browser-ai.svg" alt="Where the answer is computed" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>';
+INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9613,9004,1787040000,1787040000,0,0,150,'html',0,0,0,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/browser-ai-form-assistant.svg" alt="One sentence fills a seventy-control form" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>');
+UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/browser-ai-form-assistant.svg" alt="One sentence fills a seventy-control form" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>' WHERE uid = 9613 AND pid = 9004 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/browser-ai-form-assistant.svg" alt="One sentence fills a seventy-control form" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>';
+INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9614,164,1787040000,1787040000,0,0,150,'html',0,0,0,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/contexts.svg" alt="One page tree, many channels" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>');
+UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/contexts.svg" alt="One page tree, many channels" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>' WHERE uid = 9614 AND pid = 164 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/contexts.svg" alt="One page tree, many channels" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>';
+INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9615,161,1787040000,1787040000,0,0,150,'html',0,0,0,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/image-sitemap.svg" alt="A second sitemap type for images" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>');
+UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/image-sitemap.svg" alt="A second sitemap type for images" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>' WHERE uid = 9615 AND pid = 161 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/image-sitemap.svg" alt="A second sitemap type for images" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>';
+INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9616,162,1787040000,1787040000,0,0,150,'html',0,0,0,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/nr-scheduler.svg" alt="What a task gains from the base classes" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>');
+UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/nr-scheduler.svg" alt="What a task gains from the base classes" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>' WHERE uid = 9616 AND pid = 162 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/nr-scheduler.svg" alt="What a task gains from the base classes" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>';
+INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9617,111,1787040000,1787040000,0,0,150,'html',0,0,0,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/repurpose.svg" alt="One page, many channels" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>');
+UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/repurpose.svg" alt="One page, many channels" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>' WHERE uid = 9617 AND pid = 111 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/repurpose.svg" alt="One page, many channels" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>';
+INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9618,108,1787040000,1787040000,0,0,150,'html',0,0,0,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/temporal-cache.svg" alt="Cache that follows starttime and endtime" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>');
+UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/temporal-cache.svg" alt="Cache that follows starttime and endtime" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>' WHERE uid = 9618 AND pid = 108 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/temporal-cache.svg" alt="Cache that follows starttime and endtime" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>';
 
 
 -- --- German diagrams (#213) --------------------------------------------------
@@ -8752,22 +9143,22 @@ UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user
 -- The screenshots stay English for now -- retaking those needs a German-language
 -- capture of each backend module, which is separate work.
 
-INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9621,157,1787040000,1787040000,0,0,150,'html',0,1,9611,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/ai-agent.svg" alt="Wie der KI-Chat-Agent antwortet" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>');
-UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/ai-agent.svg" alt="Wie der KI-Chat-Agent antwortet" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>' WHERE uid = 9621 AND pid = 157 AND sys_language_uid = 1 AND l18n_parent = 9611 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/ai-agent.svg" alt="Wie der KI-Chat-Agent antwortet" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>';
-INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9622,9003,1787040000,1787040000,0,0,150,'html',0,1,9612,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/browser-ai.svg" alt="Wo die Antwort berechnet wird" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>');
-UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/browser-ai.svg" alt="Wo die Antwort berechnet wird" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>' WHERE uid = 9622 AND pid = 9003 AND sys_language_uid = 1 AND l18n_parent = 9612 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/browser-ai.svg" alt="Wo die Antwort berechnet wird" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>';
-INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9623,9004,1787040000,1787040000,0,0,150,'html',0,1,9613,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/browser-ai-form-assistant.svg" alt="Ein Satz füllt ein Formular mit siebzig Feldern" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>');
-UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/browser-ai-form-assistant.svg" alt="Ein Satz füllt ein Formular mit siebzig Feldern" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>' WHERE uid = 9623 AND pid = 9004 AND sys_language_uid = 1 AND l18n_parent = 9613 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/browser-ai-form-assistant.svg" alt="Ein Satz füllt ein Formular mit siebzig Feldern" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>';
-INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9624,164,1787040000,1787040000,0,0,150,'html',0,1,9614,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/contexts.svg" alt="Ein Seitenbaum, viele Kanäle" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>');
-UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/contexts.svg" alt="Ein Seitenbaum, viele Kanäle" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>' WHERE uid = 9624 AND pid = 164 AND sys_language_uid = 1 AND l18n_parent = 9614 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/contexts.svg" alt="Ein Seitenbaum, viele Kanäle" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>';
-INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9625,161,1787040000,1787040000,0,0,150,'html',0,1,9615,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/image-sitemap.svg" alt="Ein zweiter Sitemap-Typ für Bilder" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>');
-UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/image-sitemap.svg" alt="Ein zweiter Sitemap-Typ für Bilder" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>' WHERE uid = 9625 AND pid = 161 AND sys_language_uid = 1 AND l18n_parent = 9615 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/image-sitemap.svg" alt="Ein zweiter Sitemap-Typ für Bilder" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>';
-INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9626,162,1787040000,1787040000,0,0,150,'html',0,1,9616,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/nr-scheduler.svg" alt="Was eine Aufgabe durch die Basisklassen gewinnt" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>');
-UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/nr-scheduler.svg" alt="Was eine Aufgabe durch die Basisklassen gewinnt" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>' WHERE uid = 9626 AND pid = 162 AND sys_language_uid = 1 AND l18n_parent = 9616 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/nr-scheduler.svg" alt="Was eine Aufgabe durch die Basisklassen gewinnt" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>';
-INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9627,111,1787040000,1787040000,0,0,150,'html',0,1,9617,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/repurpose.svg" alt="Eine Seite, viele Kanäle" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>');
-UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/repurpose.svg" alt="Eine Seite, viele Kanäle" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>' WHERE uid = 9627 AND pid = 111 AND sys_language_uid = 1 AND l18n_parent = 9617 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/repurpose.svg" alt="Eine Seite, viele Kanäle" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>';
-INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9628,108,1787040000,1787040000,0,0,150,'html',0,1,9618,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/temporal-cache.svg" alt="Cache, der starttime und endtime folgt" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>');
-UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/temporal-cache.svg" alt="Cache, der starttime und endtime folgt" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>' WHERE uid = 9628 AND pid = 108 AND sys_language_uid = 1 AND l18n_parent = 9618 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/temporal-cache.svg" alt="Cache, der starttime und endtime folgt" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid #CCCDCC;border-radius:.5rem;"></figure>';
+INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9621,157,1787040000,1787040000,0,0,150,'html',0,1,9611,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/ai-agent.svg" alt="Wie der KI-Chat-Agent antwortet" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>');
+UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/ai-agent.svg" alt="Wie der KI-Chat-Agent antwortet" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>' WHERE uid = 9621 AND pid = 157 AND sys_language_uid = 1 AND l18n_parent = 9611 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/ai-agent.svg" alt="Wie der KI-Chat-Agent antwortet" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>';
+INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9622,9003,1787040000,1787040000,0,0,150,'html',0,1,9612,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/browser-ai.svg" alt="Wo die Antwort berechnet wird" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>');
+UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/browser-ai.svg" alt="Wo die Antwort berechnet wird" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>' WHERE uid = 9622 AND pid = 9003 AND sys_language_uid = 1 AND l18n_parent = 9612 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/browser-ai.svg" alt="Wo die Antwort berechnet wird" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>';
+INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9623,9004,1787040000,1787040000,0,0,150,'html',0,1,9613,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/browser-ai-form-assistant.svg" alt="Ein Satz füllt ein Formular mit siebzig Feldern" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>');
+UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/browser-ai-form-assistant.svg" alt="Ein Satz füllt ein Formular mit siebzig Feldern" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>' WHERE uid = 9623 AND pid = 9004 AND sys_language_uid = 1 AND l18n_parent = 9613 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/browser-ai-form-assistant.svg" alt="Ein Satz füllt ein Formular mit siebzig Feldern" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>';
+INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9624,164,1787040000,1787040000,0,0,150,'html',0,1,9614,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/contexts.svg" alt="Ein Seitenbaum, viele Kanäle" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>');
+UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/contexts.svg" alt="Ein Seitenbaum, viele Kanäle" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>' WHERE uid = 9624 AND pid = 164 AND sys_language_uid = 1 AND l18n_parent = 9614 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/contexts.svg" alt="Ein Seitenbaum, viele Kanäle" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>';
+INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9625,161,1787040000,1787040000,0,0,150,'html',0,1,9615,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/image-sitemap.svg" alt="Ein zweiter Sitemap-Typ für Bilder" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>');
+UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/image-sitemap.svg" alt="Ein zweiter Sitemap-Typ für Bilder" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>' WHERE uid = 9625 AND pid = 161 AND sys_language_uid = 1 AND l18n_parent = 9615 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/image-sitemap.svg" alt="Ein zweiter Sitemap-Typ für Bilder" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>';
+INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9626,162,1787040000,1787040000,0,0,150,'html',0,1,9616,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/nr-scheduler.svg" alt="Was eine Aufgabe durch die Basisklassen gewinnt" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>');
+UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/nr-scheduler.svg" alt="Was eine Aufgabe durch die Basisklassen gewinnt" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>' WHERE uid = 9626 AND pid = 162 AND sys_language_uid = 1 AND l18n_parent = 9616 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/nr-scheduler.svg" alt="Was eine Aufgabe durch die Basisklassen gewinnt" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>';
+INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9627,111,1787040000,1787040000,0,0,150,'html',0,1,9617,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/repurpose.svg" alt="Eine Seite, viele Kanäle" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>');
+UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/repurpose.svg" alt="Eine Seite, viele Kanäle" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>' WHERE uid = 9627 AND pid = 111 AND sys_language_uid = 1 AND l18n_parent = 9617 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/repurpose.svg" alt="Eine Seite, viele Kanäle" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>';
+INSERT IGNORE INTO `tt_content` (`uid`, `pid`, `tstamp`, `crdate`, `deleted`, `hidden`, `sorting`, `CType`, `colPos`, `sys_language_uid`, `l18n_parent`, `header`, `header_layout`, `bodytext`) VALUES (9628,108,1787040000,1787040000,0,0,150,'html',0,1,9618,'',100,'<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/temporal-cache.svg" alt="Cache, der starttime und endtime folgt" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>');
+UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/temporal-cache.svg" alt="Cache, der starttime und endtime folgt" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>' WHERE uid = 9628 AND pid = 108 AND sys_language_uid = 1 AND l18n_parent = 9618 AND bodytext <> '<figure class="mb-4"><img src="/fileadmin/user_upload/images/extension-diagrams/de/temporal-cache.svg" alt="Cache, der starttime und endtime folgt" width="1200" height="520" loading="lazy" style="width:100%;height:auto;border:1px solid var(--bs-border-color);border-radius:.5rem;"></figure>';
 
 -- --- The overview page had no h1 ----------------------------------------------
 -- Each of the sixteen extension pages opens with exactly one <h1>; their parent
@@ -8778,13 +9169,13 @@ UPDATE tt_content SET bodytext = '<figure class="mb-4"><img src="/fileadmin/user
 UPDATE tt_content
    SET bodytext = REPLACE(bodytext,
        '<div class="text-center mb-4">\n  <p class="lead text-muted mx-auto" style="max-width: 600px;">Open-source extensions',
-       '<div class="text-center mb-4">\n  <h1 class="fw-bold mb-1">Netresearch Extensions</h1>\n  <p class="lead text-muted mx-auto" style="max-width: 600px;">Open-source extensions')
+       '<div class="text-center mb-4">\n  <h1 class="fw-bold mb-1">Lufox Extensions</h1>\n  <p class="lead text-muted mx-auto" style="max-width: 600px;">Open-source extensions')
  WHERE uid = 410 AND pid = 101 AND bodytext NOT LIKE '%<h1%';
 
 UPDATE tt_content
    SET bodytext = REPLACE(bodytext,
        '<div class="text-center mb-4">\n  <p class="lead text-muted mx-auto" style="max-width: 600px;">Quelloffene Erweiterungen',
-       '<div class="text-center mb-4">\n  <h1 class="fw-bold mb-1">Netresearch-Erweiterungen</h1>\n  <p class="lead text-muted mx-auto" style="max-width: 600px;">Quelloffene Erweiterungen')
+       '<div class="text-center mb-4">\n  <h1 class="fw-bold mb-1">Lufox-Erweiterungen</h1>\n  <p class="lead text-muted mx-auto" style="max-width: 600px;">Quelloffene Erweiterungen')
  WHERE uid = 626 AND pid = 101 AND bodytext NOT LIKE '%<h1%';
 
 -- --- Refreshed extension screenshots -----------------------------------------
@@ -9098,10 +9489,10 @@ SELECT CONCAT('SEED-PROBLEM: tx_nrlandingpage_domain_model_template ', t.uid, ' 
         WHERE x.uid = t.uid AND x.deleted = 0
           AND x.identifier IN ('product-launch', 'creative-one-pager'))
 UNION ALL
-SELECT CONCAT('SEED-PROBLEM: be_dashboards ', d.uid, ' Netresearch Widgets missing or foreign')
+SELECT CONCAT('SEED-PROBLEM: be_dashboards ', d.uid, ' Lufox Widgets missing or foreign')
   FROM (SELECT 9001 AS uid UNION ALL SELECT 9002) d
  WHERE NOT EXISTS (
-       SELECT 1 FROM be_dashboards b WHERE b.uid = d.uid AND b.title = 'Netresearch Widgets')
+       SELECT 1 FROM be_dashboards b WHERE b.uid = d.uid AND b.title = 'Lufox Widgets')
 UNION ALL
 -- Checked per user rather than per uid: these rows carry no fixed uid, because
 -- which users exist comes from the dump and the guard is (user, title).
@@ -9117,12 +9508,12 @@ SELECT CONCAT('SEED-PROBLEM: Cowriter task ', w.identifier, ' missing, inactive,
           AND t.is_active = 1 AND t.category = 'content'
           AND t.prompt_template <> '')
 UNION ALL
-SELECT CONCAT('SEED-PROBLEM: be_dashboards Netresearch Demo missing for be_users ', u.uid, ' ', u.username)
+SELECT CONCAT('SEED-PROBLEM: be_dashboards Lufox Demo missing for be_users ', u.uid, ' ', u.username)
   FROM be_users u
  WHERE u.deleted = 0
    AND u.password LIKE '$%'
    AND NOT EXISTS (
-       SELECT 1 FROM be_dashboards b WHERE b.cruser_id = u.uid AND b.title = 'Netresearch Demo')
+       SELECT 1 FROM be_dashboards b WHERE b.cruser_id = u.uid AND b.title = 'Lufox Demo')
 UNION ALL
 -- Only that history EXISTS is asserted, not how much of it: the rows are topped
 -- up per day, and a day already holding real usage is deliberately left alone.
@@ -9274,6 +9665,18 @@ SELECT CONCAT('SEED-PROBLEM: ', COUNT(*),
         WHERE r.uid_local = f.uid AND r.deleted = 0)
 HAVING COUNT(*) > 0
 UNION ALL
+-- The graphics that replace the staff photos: a uid held by a foreign row, or a
+-- reference that still shows its photo. Only until they have landed once
+-- (@lufox_graphics): after that an editor may rename, move or replace them.
+SELECT CONCAT('SEED-PROBLEM: sys_file ', g.uid, ' is absent or holds a foreign file -- the graphic did not land')
+  FROM seed_graphic_files g
+ WHERE @lufox_graphics = 0 AND g.landed = 0
+UNION ALL
+SELECT CONCAT('SEED-PROBLEM: sys_file_reference ', r.uid, ' still shows a replaced photo')
+  FROM sys_file_reference r
+  JOIN seed_photo_graphics g ON g.reference = r.uid AND g.photo = r.uid_local
+ WHERE @lufox_graphics = 0 AND r.deleted = 0
+UNION ALL
 -- The two pages that gained imagery in #206 must have it: a file row, and a
 -- reference from a content element on that very page. INSERT IGNORE reports
 -- neither a uid held by a foreign row nor a reference that never landed.
@@ -9396,3 +9799,5 @@ SELECT CONCAT('SEED-PROBLEM: ',
 
 DROP TEMPORARY TABLE IF EXISTS seed_expected_pages;
 DROP TEMPORARY TABLE IF EXISTS seed_expected_content;
+DROP TEMPORARY TABLE IF EXISTS seed_photo_graphics;
+DROP TEMPORARY TABLE IF EXISTS seed_graphic_files;

@@ -1,0 +1,96 @@
+.btn {
+    background-image: linear-gradient(var(--#{$prefix}btn-hover-bg), var(--#{$prefix}btn-hover-bg));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 0;
+    transition: background-size var(--lx-roll), color var(--lx-roll), border-color var(--lx-roll);
+    &:hover {
+        background-color: var(--#{$prefix}btn-bg);
+        background-size: 100% 100%;
+    }
+    &:focus-visible {
+        outline: 2px solid var(--lx-focus-ring);
+        outline-offset: 3px;
+        box-shadow: none;
+    }
+}
+
+figcaption {
+    font-size: 1rem;
+    color: var(--frame-color, inherit);
+    opacity: 1 !important;
+}
+
+.btn-primary {
+    @include lx-button(#15171c, #ffffff, #15171c, #2563eb, #ffffff);
+}
+
+.btn-secondary {
+    @include lx-button(#2563eb, #ffffff, #2563eb, #15171c, #ffffff);
+}
+
+.frame-background-primary,
+.frame-background-tertiary,
+.frame-background-quaternary,
+.frame-background-dark {
+    @include lx-on-dark;
+}
+
+.frame-background-secondary {
+    @include lx-on-blue;
+}
+
+.frame-background-light .card {
+    --#{$prefix}card-bg: var(--lx-surface-100);
+    background: var(--lx-surface-100);
+}
+
+// Three cards in a row leave little room for text on a tablet
+@include media-breakpoint-down(lg) {
+    .card-group-element .card {
+        --#{$prefix}card-spacer-y: 1.25rem;
+        --#{$prefix}card-spacer-x: 1.25rem;
+    }
+}
+
+.frame[class*="frame-background-"] {
+    .card,
+    .accordion-item,
+    .list-group-item,
+    .tab-content,
+    .nr-browser-ai {
+        @include lx-on-light;
+    }
+}
+
+// Twice, because the extension's style sheet follows the theme
+.nr-browser-ai.nr-browser-ai,
+.nr-browser-ai-form.nr-browser-ai-form {
+    --nr-primary: var(--lx-brand-blue);
+    --nr-primary-dark: var(--lx-ink);
+    --nr-accent: var(--lx-ink);
+    --nr-text: var(--lx-ink-muted);
+    --nr-border: #{$border-color};
+    font-family: inherit;
+    h2,
+    h3 {
+        font-family: $headings-font-family;
+    }
+}
+
+// The site has one colour scheme, so the values also hold for a dark system setting
+.nr-ai-search.nr-ai-search {
+    --nr-ai-search-radius: 4px;
+    --nr-ai-search-border: #{$border-color};
+    --nr-ai-search-muted: var(--lx-ink-muted);
+    --nr-ai-search-text: var(--lx-ink);
+    --nr-ai-search-bg: var(--lx-surface-000);
+    --nr-ai-search-surface: var(--lx-surface-100);
+    --nr-ai-search-accent-1: var(--lx-brand-blue);
+    --nr-ai-search-accent-2: var(--lx-brand-blue);
+}
+
+.nr-browser-ai__footer {
+    --frame-link-color: #ffffff;
+    --frame-link-hover-color: #ffffff;
+}

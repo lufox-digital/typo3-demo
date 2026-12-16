@@ -1,0 +1,38 @@
+<ul class="lx-nav-list">
+    <f:for each="{mainnavigation}" as="item">
+        <f:if condition="!{item.spacer}">
+            <f:variable name="mega" value="0" />
+            <f:for each="{item.children}" as="child">
+                <f:if condition="{child.children}"><f:variable name="mega" value="1" /></f:if>
+            </f:for>
+            <li class="lx-nav-item{f:if(condition: mega, then: ' lx-nav-item-mega')}">
+                <f:render section="Link" arguments="{item: item, class: 'lx-nav-link'}" />
+                <f:if condition="{item.children}">
+                    <button class="lx-nav-toggle" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="{f:translate(key: 'header.submenu', extensionName: 'netresearch_demo_site', arguments: {0: item.title})}"></button>
+                    <div class="dropdown-menu lx-dropdown{f:if(condition: mega, then: ' lx-dropdown-mega')}">
+                        <f:render section="Level" arguments="{items: item.children, level: 2}" />
+                    </div>
+                </f:if>
+            </li>
+        </f:if>
+    </f:for>
+</ul>
+
+<f:section name="Level">
+    <ul data-level="{level}">
+        <f:for each="{items}" as="item">
+            <f:if condition="!{item.spacer}">
+                <li>
+                    <f:render section="Link" arguments="{item: item, class: 'dropdown-item'}" />
+                    <f:if condition="{item.children}">
+                        <f:render section="Level" arguments="{items: item.children, level: '{level + 1}'}" />
+                    </f:if>
+                </li>
+            </f:if>
+        </f:for>
+    </ul>
+</f:section>
+
+<f:section name="Link">
+    <a class="{class}{f:if(condition: item.active, then: ' active')}" href="{item.link}"{f:if(condition: item.target, then: ' target="{item.target}" rel="noopener"')}{f:if(condition: item.current, then: ' aria-current="page"')}>{item.title}</a>
+</f:section>

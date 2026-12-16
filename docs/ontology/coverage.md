@@ -8,7 +8,7 @@ timestamp: 2026-11-28
 
 # Scope
 
-The bundle models the parts of the demo instance that its competency questions need: the services, the container image with its entrypoint, the Composer manifest, the site packages, the seed data, the deployment (Deploy (Update) and Deploy (Fresh Install)), the demo accounts and the Netresearch AI extensions the instance installs.
+The bundle models the parts of the demo instance that its competency questions need: the services, the container image with its entrypoint, the Composer manifest, the site packages, the seed data, the deployment (Deploy (Update) and Deploy (Fresh Install)), the demo accounts and the Lufox AI extensions the instance installs.
 
 # Not modelled
 

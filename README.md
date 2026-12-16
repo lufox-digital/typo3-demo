@@ -1,6 +1,6 @@
-# Netresearch TYPO3 Demo
+# Lufox TYPO3 Demo
 
-A reproducible, disposable TYPO3 14 showcase for the Netresearch extension suite.
+A reproducible, disposable TYPO3 14 showcase for the Lufox extension suite.
 Live at **<https://typo3-demo.netresearch.de/>**.
 
 The instance runs the **same container stack in local dev and in production**
@@ -25,16 +25,16 @@ host pulls and updates itself. There is no manual server editing.
 | `netresearch/rte-ckeditor-image` | Image support inside the RTE | (RTE toolbar) |
 
 The AI extensions in this table are also available as one package,
-[`netresearch/typo3-ai-edition`](https://github.com/netresearch/typo3-ai-edition):
+[`netresearch/typo3-ai-edition`](https://github.com/lufox-digital/typo3-ai-edition):
 a Composer metapackage that installs nr-llm, nr-vault, t3-cowriter,
 nr-mcp-agent, nr-landingpage and nr-repurpose in versions a weekly CI run
 installs and tests together on TYPO3 14.3. This demo requires the extensions
 individually, so its installed versions can differ from the ones the edition
 has tested.
 
-The backend has two dashboards: **Netresearch Demo** (one explainer card per
+The backend has two dashboards: **Lufox Demo** (one explainer card per
 extension, each with its demo steps under a collapsed "Try it yourself") and
-**Netresearch Widgets** (the extensions' own live dashboard widgets).
+**Lufox Widgets** (the extensions' own live dashboard widgets).
 
 ## Quick start
 
@@ -341,7 +341,7 @@ pull-request build remove the schema leftovers it used to list before the
 check runs (next section), so every suggestion they report is new, unless the
 removal failed: `make update` then adds an error annotation and still runs the
 check. `data/db.sql.gz` still carries the leftovers
-([#412](https://github.com/netresearch/typo3-demo/issues/412)): on a stack
+([#412](https://github.com/lufox-digital/typo3-demo/issues/412)): on a stack
 started with `make up` alone, run `make remove-schema-leftovers` first, or the
 check reports them as unexpected.
 
@@ -352,7 +352,7 @@ check reports them as unexpected.
 lists: 25 tables, 109 columns and 5 indexes that Analyze Database Structure
 suggested removing on the live instance, left over from extensions and core
 versions this project no longer installs
-([#397](https://github.com/netresearch/typo3-demo/issues/397)). It deletes the
+([#397](https://github.com/lufox-digital/typo3-demo/issues/397)). It deletes the
 data in them; the repository holds everything the demo needs, so no backup is
 taken. `make update` runs it on every deploy, after the cache warmup and
 before the Install Tool checks.
@@ -456,7 +456,7 @@ rediscovered:
 
 `generateAltTextInFrontend` is off: a missing alt text must not trigger a
 synchronous API call while a visitor waits for the page. `enableTokenTracking`
-is on, and the three token widgets sit on the Netresearch Widgets dashboard.
+is on, and the three token widgets sit on the Lufox Widgets dashboard.
 
 The automatic run on upload happens only in a **backend request** — an upload
 in the file list or a file field. Upstream's listener only skips frontend
@@ -962,10 +962,35 @@ help here: `make update` leaves an unchanged Caddy container running.
 Editors change content on live for two different reasons, and each has its own
 way of handling the result.
 
+What a **Deploy (Update)** does to a changed record depends on where the record
+comes from:
+
+- Records that only exist in `data/db.sql.gz` (home page, footer, example
+  pages, news) keep the editor's version. Where `data/seed-extensions.sql`
+  has to change such a record, it either matches the old wording in its
+  `WHERE` clause or runs once per database: a row in `sys_registry`
+  (namespace `netresearch-demo/seed`) records that it ran, for example
+  `lufoxBaseRecords` for the company name, the footer, the contact page, the
+  imprint, the privacy page and the hidden menu entry "rss", and
+  `lufoxGraphics` for the graphics that replaced the staff photos. Delete the
+  row to run its change again. `lufoxGraphics` then changes only the places that
+  still show the old photo. It needs the file records of the graphics (uid 9600
+  to 9626) under their original names: if an editor renamed one, give it its old
+  name back first, or every deploy stops with `SEED-PROBLEM`.
+- Records that `data/seed-extensions.sql` writes itself (the extension pages
+  with their introduction and contact boxes, the diagrams, the backend chat
+  prompt) get the text of the file again with every deploy. Change those in
+  the file; an edit on live is lost.
+- Files in `data/fileadmin` reach live only when no file of that name exists
+  there. Give a replaced file a new name. The directories with the extension
+  icons, screenshots, diagrams and repurpose examples are the exception: they
+  are copied over the old ones at every start. A file removed from
+  `data/fileadmin` stays on live with its `sys_file` row, because an editor may
+  use it; delete it in the Filelist module.
+
 **Changes that should stay** (refining the example site). Edit in the live
-workspace as usual. Every **Deploy (Update)** keeps these changes, because the
-seed only inserts missing records. They are part of a fresh install only after
-they went back into the repository:
+workspace as usual. They are part of a fresh install only after they went back
+into the repository:
 
 1. Run the **Export DB Seed** workflow. It dumps the whole instance, both
    sites, without login credentials, API keys, vault secrets, access tokens,
@@ -1032,7 +1057,7 @@ workspace and the full reset below.
 instance back to the state in the repository, and it is not a routine step:
 
 - It removes the database, fileadmin, var and config volumes of the whole
-  instance, so the Netresearch demo site is reset as well.
+  instance, so the Lufox demo site is reset as well.
 - Everything changed on live since the committed `data/db.sql.gz` is lost.
   Export first if any of it should stay.
 - The site is down while the instance is rebuilt.
@@ -1135,7 +1160,8 @@ Run these from the repo's **Actions** tab:
 ```
 compose.yml / compose.dev.yml   # production stack / dev overrides
 docker/                         # web + db images, entrypoint
-data/                           # db.sql.gz (DB seed), seed-extensions.sql, seed-falkenquell.sql, fileadmin
+data/                           # db.sql.gz (DB seed), seed-extensions.sql, seed-falkenquell.sql, fileadmin,
+                                # lufox-graphics (SVG sources of the lufox-*.webp files in fileadmin)
 packages/netresearch-demo-site  # site package: TypoScript, RTE preset, dashboard widgets/presets
 packages/falkenquell-site       # site package of the Falkenquell site
 scripts/falkenquell-seed.php    # generates data/seed-falkenquell.sql

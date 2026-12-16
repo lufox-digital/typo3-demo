@@ -110,6 +110,12 @@ update: ## Update code without purging data
 	$(MAKE) provision-social-webhook-secret
 	$(MAKE) seed-extensions
 	$(TYPO3) extension:setup || true
+	@# The seed writes records and file references past the DataHandler, so the
+	@# reference index does not know them, and the Filelist module then offers a
+	@# file in use for deletion without a warning. A run over the seeded database
+	@# takes about 10 seconds. A failure is reported and does not abort the deploy.
+	@$(TYPO3) referenceindex:update --quiet || \
+		echo "::warning title=Reference index::referenceindex:update failed - see the output above"
 	@# From nr_ai_search ADR-050 a page or file indexed before its state was
 	@# recorded is not returned by AI search until it is indexed again, and
 	@# nobody can open the backend module to rebuild. The wizard counts those

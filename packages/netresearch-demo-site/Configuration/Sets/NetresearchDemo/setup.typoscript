@@ -1,4 +1,4 @@
-# Netresearch Demo Site Setup
+# Lufox Demo Site Setup
 # Extends bootstrap_package configuration
 
 # Content Blocks v2 + Bootstrap Package bridge:
@@ -29,7 +29,7 @@ page {
     # carry nothing stop being nameless.
     meta {
         description.data = page:abstract // page:subtitle
-        description.ifEmpty = A live TYPO3 v14 instance demonstrating the Netresearch extension suite — each extension on its own page, with a worked example you can run.
+        description.ifEmpty = A live TYPO3 v14 instance demonstrating the TYPO3 extensions by Lufox — each extension on its own page, with a worked example you can run.
         author = Lufox Digital GmbH
 
         # `robots` is deliberately absent. It used to read NOINDEX,NOFOLLOW,
@@ -41,7 +41,7 @@ page {
         og:title.data = page:title
         og:title.attribute = property
         og:description.data = page:abstract // page:subtitle
-        og:description.ifEmpty = A live TYPO3 v14 instance demonstrating the Netresearch extension suite — each extension on its own page, with a worked example you can run.
+        og:description.ifEmpty = A live TYPO3 v14 instance demonstrating the TYPO3 extensions by Lufox — each extension on its own page, with a worked example you can run.
         og:description.attribute = property
         og:type = website
         og:type.attribute = property
@@ -83,7 +83,7 @@ page {
         twitter:card = summary_large_image
         twitter:title.data = page:title
         twitter:description.data = page:abstract // page:subtitle
-        twitter:description.ifEmpty = A live TYPO3 v14 instance demonstrating the Netresearch extension suite — each extension on its own page, with a worked example you can run.
+        twitter:description.ifEmpty = A live TYPO3 v14 instance demonstrating the TYPO3 extensions by Lufox — each extension on its own page, with a worked example you can run.
         twitter:image.data = getIndpEnv:TYPO3_SITE_URL
         twitter:image.noTrimWrap = ||og-card.png|
 
@@ -110,7 +110,7 @@ page {
             url.data = getIndpEnv:TYPO3_SITE_URL
             name = Lufox TYPO3 Demo
             inLanguage.data = sitelanguage:locale:languageCode
-            description = A live TYPO3 v14 instance demonstrating the Netresearch extension suite. Each extension has its own page with a worked, runnable example.
+            description = A live TYPO3 v14 instance demonstrating the TYPO3 extensions by Lufox. Each extension has its own page with a worked, runnable example.
             publisher = SCHEMA
             publisher.id = https://www.lufox.de/#organization
         }
@@ -127,79 +127,49 @@ page {
             logo {
                 type = ImageObject
                 properties {
-                    url.data = getIndpEnv:TYPO3_SITE_URL
-                    url.noTrimWrap = ||fileadmin/user_upload/images/netresearch-typo3-demo.png|
-                    width = 2693
-                    height = 851
+                    url.data = getIndpEnv:TYPO3_REQUEST_HOST
+                    url.dataWrap = |{asset:EXT:netresearch_demo_site/Resources/Public/Images/lufox-logo.svg}
+                    width = 1340
+                    height = 335
                 }
             }
         }
     }
 
-    # CSS overrides for BS4→BS5 behavioral changes with no SCSS/settings equivalent.
-    # Nav link opacity is now handled via $navbar-light-color SCSS variable in settings.yaml.
-    # NOTE: key 99 is used by Bootstrap Package GTM set (has if.isTrue condition), use 199
+    # ConstantsProcessor: the lufox.* site settings as {lufox} in the page templates
+    10.dataProcessing.1730 = BK2K\BootstrapPackage\DataProcessing\ConstantsProcessor
+    10.dataProcessing.1730 {
+        key = lufox
+        as = lufox
+    }
+
+    includeCSSLibs.lufoxFonts = EXT:netresearch_demo_site/Resources/Public/Css/fonts.css
+    includeCSS.theme = EXT:netresearch_demo_site/Resources/Public/Scss/Theme/theme.scss
+
+    # The header is position: sticky and scroll-padding-top keeps anchor targets
+    # clear of it. bootstrap_package's scripts look for .navbar-fixed-top and
+    # scroll smoothly without asking for prefers-reduced-motion.
+    includeJSFooter {
+        bootstrap_stickyheader >
+        bootstrap_smoothscroll >
+        bootstrap_navbar >
+        lufoxTheme = EXT:netresearch_demo_site/Resources/Public/JavaScript/theme.js
+    }
+
+    # Not 100: the page layout examples below put their grid style there, and
+    # insertData would read its CSS braces as a data expression.
     headerData {
-        199 = TEXT
-        199.value (
-            <style>
-            /* BS5 color-contrast() with min-contrast-ratio:3 correctly returns white for
-               frame-background-secondary (#2f99a4). But cards inside inherit white text,
-               invisible on white card bg. Reset frame custom properties on card scope. */
-            .frame-background-secondary .card {
-                --frame-color: var(--bs-body-color);
-                --frame-header-color: var(--bs-body-color);
-                --frame-link-color: var(--bs-link-color);
-                --frame-link-hover-color: var(--bs-link-hover-color);
-            }
+        120 = TEXT
+        120 {
+            value = <link rel="icon" type="image/svg+xml" href="{asset:EXT:netresearch_demo_site/Resources/Public/Icons/favicon.svg}">
+            insertData = 1
+        }
 
-            /* Footer text/link colors: BS5 color-contrast() with #cccdcc bg returns #000000
-               instead of v11's #333333. No SCSS variable controls frame text on specific bg. */
-            .footer-section-content {
-                --frame-color: #333;
-                --frame-header-color: #333;
-                --frame-link-color: #2f99a4;
-                --frame-link-hover-color: #2c8e98;
-            }
-            .footer-section-meta {
-                --frame-color: #212121;
-            }
-
-            /* Footer logo: BS Package v16 changed frame-indent-right — no longer constrains
-               .frame-inner to 50% width. Restore v11 behavior for footer context. */
-            .footer-section-content .frame-indent-right .frame-inner {
-                max-width: 50%;
-            }
-
-            /* BS Package v16 sticky header: position:sticky means navbar height changes
-               affect document height, causing scrollbar jumps. Compensate by adding
-               margin-bottom equal to the height reduction when navbar-transition is active.
-               Default heights: lg=100px, xl/xxl=110px. Transition forces 70px. */
-            @media (min-width: 992px) {
-                .navbar-mainnavigation.navbar-transition {
-                    margin-bottom: 30px;
-                }
-            }
-            @media (min-width: 1200px) {
-                .navbar-mainnavigation.navbar-transition {
-                    margin-bottom: 40px;
-                }
-            }
-
-            /* BS Package v16 removed dropdown-hover class entirely — now uses split link/button.
-               Restore hover-to-open on desktop. Scoped to nav-style-* items (have children).
-               BS5 only sets top:100% via data-bs-popper (JS). CSS-only hover needs it explicit. */
-            @media (min-width: 992px) {
-                .navbar-mainnavigation .nav-item.nav-style-simple:hover > .dropdown-menu,
-                .navbar-mainnavigation .nav-item.nav-style-mega:hover > .dropdown-menu {
-                    display: block;
-                    top: 100%;
-                    left: 0;
-                    margin-top: 0;
-                }
-            }
-            </style>
-        )
+        130 = TEXT
+        130 {
+            value = <link rel="apple-touch-icon" href="{asset:EXT:netresearch_demo_site/Resources/Public/Icons/apple-touch-icon.png}">
+            insertData = 1
+        }
     }
 }
 
@@ -263,40 +233,6 @@ config {
 }
 
 #
-# Inner pages: force opaque navbar with dark text.
-# V11 used per-page sys_template records to set navbar-default on inner pages and
-# navbar-default-transition on homepage only. V14 site sets are global (no per-page override).
-# The transition SCSS sets white text + transparent bg before scroll — invisible on inner pages
-# without a full-width hero image. This condition restores the v11 per-page behavior.
-#
-[traverse(page, "uid") != 1]
-    page.headerData {
-        200 = TEXT
-        200.value (
-            <style>
-            @media (min-width: 992px) {
-                .navbar-default-transition:not(.navbar-transition) {
-                    background: #fff !important;
-                    box-shadow: 0 2px 4px rgba(0,0,0,.04);
-                }
-                .navbar-default-transition:not(.navbar-transition) .navbar-nav > li > .nav-link {
-                    --bs-nav-link-color: rgba(0,0,0,.55);
-                    --bs-nav-link-hover-color: rgba(0,0,0,.7);
-                    --bs-navbar-active-color: rgba(0,0,0,.9);
-                }
-                .navbar-default-transition:not(.navbar-transition) .navbar-brand > .navbar-brand-logo-normal {
-                    display: block;
-                }
-                .navbar-default-transition:not(.navbar-transition) .navbar-brand > .navbar-brand-logo-inverted {
-                    display: none;
-                }
-            }
-            </style>
-        )
-    }
-[END]
-
-#
 # AI Search page (158, hidden): its page template renders one more AI search
 # element (tt_content 9241, colPos 99) through nr_ai_search's <nrai:element>
 # ViewHelper, to show an element placed by a template rather than in the content
@@ -304,53 +240,6 @@ config {
 #
 [traverse(page, "uid") == 158]
     page.10.templateRootPaths.158 = EXT:netresearch_demo_site/Resources/Private/Templates/Page/AiSearch/
-[END]
-
-# Login page: use BS Package 2-column 50/50 layout (no CSS grid hacks)
-[traverse(page, "uid") == 93]
-    page.headerData {
-        201 = TEXT
-        201.value (
-            <style>
-            /* Felogin frame — clean card with solid teal top accent.
-               The header (h3) and the intro message render directly inside
-               .frame-inner, outside .nr-passkeys-fe-card, so the frame needs
-               its own padding or they sit flush against the card edge. */
-            .frame-type-felogin_login > .frame-group-container > .frame-group-inner > .frame-container > .frame-inner {
-                background: #fff;
-                border: 1px solid rgba(0,0,0,0.06);
-                border-top: 3px solid #2F99A4;
-                border-radius: .75rem;
-                padding: 1.5rem;
-                box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-                overflow: hidden;
-            }
-            /* Login form (tabbed card) needs its own padding */
-            .frame-type-felogin_login .nr-passkeys-fe-card {
-                padding: 1.5rem;
-            }
-
-            /* Showcase card — solid teal top accent */
-            .frame-type-netresearch_loginshowcase > .frame-group-container > .frame-group-inner > .frame-container > .frame-inner {
-                background: #fff;
-                border: 1px solid rgba(0,0,0,0.06);
-                border-top: 3px solid #2F99A4;
-                border-radius: .75rem;
-                box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-                overflow: hidden;
-            }
-
-            /* Passkey management frame */
-            .frame-type-nrpasskeysfe_passkeymanagement > .frame-group-container > .frame-group-inner > .frame-container > .frame-inner {
-                background: #fff;
-                border: 1px solid rgba(47,153,164,0.1);
-                border-radius: .75rem;
-                padding: 1.5rem;
-                box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-            }
-            </style>
-        )
-    }
 [END]
 
 #

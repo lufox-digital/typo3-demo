@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="de" datatype="plaintext" original="EXT:netresearch_demo_site/Configuration/Sets/NetresearchDemo/labels.xlf" date="2026-12-15T12:00:00Z" product-name="netresearch_demo_site">
+    <header/>
+    <body>
+      <trans-unit id="label">
+        <source>Lufox Demo Site</source>
+        <target>Lufox-Demo-Site</target>
+      </trans-unit>
+      <trans-unit id="categories.lufox">
+        <source>Lufox</source>
+        <target>Lufox</target>
+      </trans-unit>
+      <trans-unit id="categories.lufox.product">
+        <source>Product</source>
+        <target>Produkt</target>
+      </trans-unit>
+      <trans-unit id="categories.lufox.legal">
+        <source>Legal pages</source>
+        <target>Rechtliche Seiten</target>
+      </trans-unit>
+      <trans-unit id="settings.lufox.product.name">
+        <source>Product name</source>
+        <target>Produktname</target>
+      </trans-unit>
+      <trans-unit id="settings.description.lufox.product.name">
+        <source>Text beside the logo in the header.</source>
+        <target>Text neben dem Logo im Seitenkopf.</target>
+      </trans-unit>
+      <trans-unit id="settings.lufox.legal.imprintPage">
+        <source>Imprint page</source>
+        <target>Impressumsseite</target>
+      </trans-unit>
+      <trans-unit id="settings.description.lufox.legal.imprintPage">
+        <source>Page the imprint link in the footer leads to.</source>
+        <target>Seite, auf die der Impressum-Link im Seitenfuß führt.</target>
+      </trans-unit>
+      <trans-unit id="settings.lufox.legal.privacyPage">
+        <source>Privacy page</source>
+        <target>Datenschutzseite</target>
+      </trans-unit>
+      <trans-unit id="settings.description.lufox.legal.privacyPage">
+        <source>Page the privacy link in the footer leads to.</source>
+        <target>Seite, auf die der Datenschutz-Link im Seitenfuß führt.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

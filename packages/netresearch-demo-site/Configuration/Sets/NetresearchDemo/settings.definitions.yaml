@@ -1,0 +1,20 @@
+categories:
+  lufox: ~
+  lufox.product:
+    parent: lufox
+  lufox.legal:
+    parent: lufox
+
+settings:
+  lufox.product.name:
+    default: 'TYPO3 Demo'
+    type: string
+    category: lufox.product
+  lufox.legal.imprintPage:
+    default: 95
+    type: int
+    category: lufox.legal
+  lufox.legal.privacyPage:
+    default: 96
+    type: int
+    category: lufox.legal

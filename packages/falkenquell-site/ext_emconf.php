@@ -2,11 +2,11 @@
 
 $EM_CONF[$_EXTKEY] = [
     'title' => 'Falkenquell Site',
-    'description' => 'Site package for the fictional town Falkenquell in the Netresearch TYPO3 Demo',
+    'description' => 'Site package for the fictional town Falkenquell in the Lufox TYPO3 demo',
     'category' => 'templates',
-    'author' => 'Netresearch DTM GmbH',
-    'author_email' => 'info@netresearch.de',
-    'author_company' => 'Netresearch DTM GmbH',
+    'author' => 'Lufox Digital GmbH',
+    'author_email' => 'info@lufox.de',
+    'author_company' => 'Lufox Digital GmbH',
     'state' => 'stable',
     'version' => '1.0.0',
     'constraints' => [

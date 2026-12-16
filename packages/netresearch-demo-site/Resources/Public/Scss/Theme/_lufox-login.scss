@@ -1,0 +1,112 @@
+:root:root {
+    --nr-passkeys-fe-primary: #2563eb;
+    --nr-passkeys-fe-primary-hover: #15171c;
+    --nr-passkeys-fe-primary-focus: rgba(37, 99, 235, .35);
+    --nr-passkeys-fe-text: #3d4048;
+    --nr-passkeys-fe-text-light: #5f626a;
+    --nr-passkeys-fe-grey: #d0cdc6;
+    --nr-passkeys-fe-grey-light: #f5f3ee;
+    --nr-passkeys-fe-border: #d0cdc6;
+    --nr-passkeys-fe-font: #{$font-family-sans-serif};
+    --nr-passkeys-fe-radius: 4px;
+    --nr-passkeys-fe-radius-sm: 4px;
+}
+
+.frame-type-felogin_login,
+.frame-type-nrpasskeysfe_passkeymanagement,
+.frame-type-netresearch_loginshowcase {
+    > .frame-group-container > .frame-group-inner > .frame-container > .frame-inner {
+        overflow: hidden;
+        background: var(--lx-surface-000);
+        border-radius: 4px;
+    }
+}
+
+.frame-type-felogin_login,
+.frame-type-nrpasskeysfe_passkeymanagement {
+    > .frame-group-container > .frame-group-inner > .frame-container > .frame-inner {
+        padding: 2rem;
+    }
+}
+
+// The table of passkeys is wider than a phone
+.nr-passkeys-fe-management__passkeys {
+    overflow-x: auto;
+}
+
+.frame-type-felogin_login {
+    .nr-passkeys-fe-card {
+        padding: 1.5rem;
+    }
+    // The extension sets these colours in the markup
+    svg[fill="#2F99A4"] {
+        fill: var(--lx-brand-blue);
+    }
+    .btn-outline-danger {
+        --#{$prefix}btn-color: #{$danger} !important;
+        --#{$prefix}btn-border-color: #{$danger} !important;
+        --#{$prefix}btn-hover-bg: #{$danger} !important;
+        --#{$prefix}btn-hover-border-color: #{$danger} !important;
+    }
+}
+
+.lx-login-body {
+    padding: 2rem;
+}
+
+.lx-login-steps {
+    padding: 0;
+    margin: 0 0 1.5rem;
+    list-style: none;
+    counter-reset: step;
+    li {
+        position: relative;
+        padding-left: 2.75rem;
+        margin-bottom: .75rem;
+        counter-increment: step;
+        &::before {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1.8em;
+            height: 1.8em;
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.8em;
+            color: #ffffff;
+            text-align: center;
+            content: counter(step);
+            background: var(--lx-brand-blue);
+            border-radius: 50%;
+        }
+    }
+    code {
+        background: var(--lx-surface-100);
+    }
+}
+
+.lx-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    li {
+        padding: .25rem .625rem;
+        font-size: 1rem;
+        background: var(--lx-surface-100);
+        border-radius: 4px;
+    }
+}
+
+.lx-login-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    font-size: 1rem;
+    border-top: 1px solid #{$border-color};
+}

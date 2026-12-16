@@ -1,16 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect x="0" y="0" width="64" height="64" rx="8" fill="#2F99A4"/>
-  <!-- browser window -->
-  <rect x="10" y="14" width="44" height="36" rx="4" fill="#FFFFFF"/>
-  <rect x="10" y="14" width="44" height="10" rx="4" fill="#FFFFFF"/>
-  <rect x="10" y="20" width="44" height="4" fill="#2F99A4" opacity="0.25"/>
-  <circle cx="16" cy="19" r="2" fill="#2F99A4"/>
-  <circle cx="23" cy="19" r="2" fill="#2F99A4" opacity="0.6"/>
-  <circle cx="30" cy="19" r="2" fill="#2F99A4" opacity="0.35"/>
-  <!-- page content lines -->
-  <rect x="16" y="30" width="24" height="4" rx="2" fill="#2F99A4"/>
-  <rect x="16" y="38" width="32" height="3" rx="1.5" fill="#2F99A4" opacity="0.55"/>
-  <rect x="16" y="44" width="28" height="3" rx="1.5" fill="#2F99A4" opacity="0.55"/>
-  <!-- accent dot -->
-  <circle cx="47" cy="32" r="4" fill="#FF4D00"/>
+  <title>Lufox Demo Site, Lufox Digital GmbH</title>
+  <rect width="64" height="64" rx="8" fill="#2563EB"/>
+  <g transform="translate(15.44 12.8) scale(.1145) translate(-77.3 -53.3)">
+    <path fill="#FFFFFF" d="M163.4742,360.0033l32.4265,27.209c1.0806.9067,2.4461,1.4037,3.8567,1.4037h44.1891c1.4106,0,2.7761-.497,3.8567-1.4037l112.4702-94.3735c2.1456-1.8003.8725-5.2981-1.9284-5.2981h-111.8068c-1.4106,0-2.7761.497-3.8567,1.4037l-79.2073,66.4626c-1.4289,1.1989-1.4289,3.3973,0,4.5963h0Z"/>
+    <path fill="#FFFFFF" d="M366.4276,56.3897c0-2.5488-2.9774-3.9365-4.9293-2.2974l-111.5565,93.6793c-1.0808.9077-2.4471,1.4052-3.8585,1.4052h-48.4146c-1.4114,0-2.7776-.4976-3.8585-1.4052L82.2537,54.0923c-1.9519-1.6391-4.9293-.2515-4.9293,2.2974v228.5812c0,1.7736.7847,3.4562,2.1433,4.5963l57.9059,48.5887c1.1152.9359,2.7415.9359,3.8567,0l194.6676-163.345h-.0319l28.486-23.9026c1.3425-1.1264,2.0772-2.89,2.0752-4.9809l-.0172-17.6837h.0172V56.3898h.0004Z"/>
+  </g>
 </svg>

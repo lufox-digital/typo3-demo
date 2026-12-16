@@ -8,7 +8,7 @@ timestamp: 2026-11-28
 
 # Definition
 
-The Composer manifest is `composer.json` with the allowed ranges and `composer.lock` with the resolved versions. An extension update on the demo is always a full update of all Netresearch extensions, the lock file and the base images.
+The Composer manifest is `composer.json` with the allowed ranges and `composer.lock` with the resolved versions. An extension update on the demo is always a full update of all Lufox extensions, the lock file and the base images.
 
 # Neighbours
 

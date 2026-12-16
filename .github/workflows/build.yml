@@ -545,7 +545,7 @@ jobs:
             grep -qiF "$directive" <<<"$(csp "$svg")" || fail "fileadmin svg CSP lacks $directive"
           done
 
-          pdf=$(req /fileadmin/user_upload/images/Downloads/TYPO3_Demo_Download.pdf)
+          pdf=$(req /fileadmin/user_upload/images/Downloads/lufox-typo3-demo-download.pdf)
           echo "pdf -> $(status "$pdf") $(csp "$pdf")"
           grep -qiF "script-src 'none'" <<<"$(csp "$pdf")" || fail "fileadmin pdf CSP lacks script-src 'none'"
 
@@ -1057,7 +1057,7 @@ jobs:
               failed=1
             fi
           }
-          check Resources/Public/Css/Rte/editor-scheme.css '--nrdemo-rte-fill: #257880;'
+          check Resources/Public/Css/Rte/editor-scheme.css '--nrdemo-rte-fill: #2563eb;'
           check Resources/Public/Css/Rte/editor-scheme.css '--bs-btn-bg: var(--nrdemo-rte-fill);'
           check Resources/Public/Css/Rte/editor-scheme.css '--bs-btn-hover-bg: var(--nrdemo-rte-fill);'
           check Resources/Public/Css/Rte/editor-scheme.css '--bs-table-striped-bg: color-mix(in srgb, var(--typo3-text-color-base) 5%, transparent);'

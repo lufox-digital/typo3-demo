@@ -1,0 +1,102 @@
+// Brand colours come from the site settings (plugin.bootstrap_package.settings.scss.*).
+// This file holds the sizes, the status colours and the maps a setting cannot express.
+
+$enable-shadows: false;
+
+$font-family-sans-serif: "IBM Plex Sans", system-ui, sans-serif;
+$headings-font-family: Manrope, "Helvetica Neue", Arial, sans-serif;
+$font-size-base: 1.125rem;
+$line-height-base: 1.6;
+$h1-font-size: 3rem;
+$h2-font-size: 2.25rem;
+$h3-font-size: 1.625rem;
+$h4-font-size: 1.375rem;
+$h5-font-size: 1.125rem;
+$h6-font-size: 1rem;
+$headings-font-weight: 700;
+$headings-line-height: 1.2;
+$lead-font-size: 1.25rem;
+$lead-font-weight: 400;
+$small-font-size: 1rem;
+
+$success: #2b6e2b;
+$info: #1d6280;
+$warning: #8a5000;
+$danger: #b3261e;
+$default: #ffffff;
+
+$body-secondary-color: #5f626a;
+$border-color: #d0cdc6;
+$code-color: #15171c;
+
+$border-radius: 4px;
+$border-radius-sm: 4px;
+$border-radius-lg: 4px;
+$border-radius-xl: 4px;
+$border-radius-xxl: 4px;
+$border-radius-pill: 4px;
+$frame-embedded-border-radius: 4px;
+
+$btn-font-size: 1rem;
+$btn-font-weight: 600;
+$btn-padding-y: .625rem;
+$btn-padding-x: 1.25rem;
+$btn-padding-y-sm: .375rem;
+$btn-padding-x-sm: .875rem;
+$btn-font-size-sm: 1rem;
+
+$input-bg: #ffffff;
+$input-border-color: #5f626a;
+$input-focus-border-color: #2563eb;
+$form-label-font-weight: 600;
+
+$card-bg: #ffffff;
+$card-border-width: 0;
+$card-spacer-y: 2rem;
+$card-spacer-x: 2rem;
+$card-title-size: 1.375rem;
+$card-subtitle-size: 1.125rem;
+
+$breadcrumb-bg: transparent;
+$breadcrumb-active-color: #5f626a;
+$breadcrumb-divider-color: #5f626a;
+
+$grid-gutter-width: 40px;
+$container-max-widths: (
+    sm: 540px,
+    md: 720px,
+    lg: 960px,
+    xl: 1180px,
+    xxl: 1360px
+);
+
+$frame-backgrounds: (
+    'dark': (
+        'background': #1f2228,
+        'color': #f5f3ee,
+        'link-color': #60a5fa,
+        'link-hover-color': #f5f3ee
+    )
+);
+$carousel-item-layouts: $frame-backgrounds;
+
+$footer-sections: (
+    'content': (
+        'background': #15171c,
+        'color': #c5c7cc,
+        'link-color': #f5f3ee
+    ),
+    'meta': (
+        'background': #15171c,
+        'color': #9a9da4,
+        'link-color': #9a9da4
+    )
+);
+
+$cookieconsent-bg: #15171c;
+$cookieconsent-color: #f5f3ee;
+$cookieconsent-link-color: #60a5fa;
+$cookieconsent-button-bg: #f5f3ee;
+
+$scrolltop-bg: #15171c;
+$scrolltop-hover-bg: #2563eb;

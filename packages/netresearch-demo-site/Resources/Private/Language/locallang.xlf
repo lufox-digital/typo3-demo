@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" datatype="plaintext" original="EXT:netresearch_demo_site/Resources/Private/Language/locallang.xlf" date="2026-12-15T12:00:00Z" product-name="netresearch_demo_site">
+    <header/>
+    <body>
+      <trans-unit id="header.language">
+        <source>Language</source>
+      </trans-unit>
+      <trans-unit id="header.navigation">
+        <source>Main navigation</source>
+      </trans-unit>
+      <trans-unit id="header.menu">
+        <source>Menu</source>
+      </trans-unit>
+      <trans-unit id="header.submenu">
+        <source>Submenu: %s</source>
+      </trans-unit>
+      <trans-unit id="footer.legal">
+        <source>Legal</source>
+      </trans-unit>
+      <trans-unit id="footer.imprint">
+        <source>Imprint</source>
+      </trans-unit>
+      <trans-unit id="footer.privacy">
+        <source>Privacy policy</source>
+      </trans-unit>
+      <trans-unit id="footer.social">
+        <source>Social media profiles</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

@@ -8,7 +8,7 @@ set -euo pipefail
 #   scp deploy/hetzner-setup.sh root@<server-ip>:/tmp/
 #   ssh root@<server-ip> bash /tmp/hetzner-setup.sh <ssh-public-key>
 
-REPO="https://github.com/netresearch/typo3-demo.git"
+REPO="https://github.com/lufox-digital/typo3-demo.git"
 DEPLOY_DIR="/opt/typo3-demo"
 
 SSH_PUBKEY="${1:-}"

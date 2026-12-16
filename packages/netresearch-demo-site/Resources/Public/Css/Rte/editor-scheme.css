@@ -24,31 +24,20 @@
     --bs-secondary-color: var(--typo3-text-color-variant);
     --bs-border-color: var(--typo3-component-border-color);
 
-    /* TEXT colours of the site's palette (Sets/NetresearchDemo/settings.yaml:
-       primary #585961, secondary #2f99a4, tertiary #8bc0c6, quaternary
-       #1d6069) for .text-* and the outline buttons. Hex, not core tokens:
-       this is a preview of the site's own colours, which core does not know.
-       Two rules pick each value:
+    /* TEXT colours of the site's palette (Sets/NetresearchDemo/settings.yaml)
+       for .text-* and the outline buttons. Light scheme: primary ink #15171c,
+       secondary brand blue #2563eb, tertiary #5f626a, quaternary #3d4048. Dark
+       scheme: the Lufox colours for dark surfaces that take the same roles.
+       Hex, not core tokens: this is a preview of the site's own colours, which
+       core does not know.
 
-       1. Contrast: at least 4.5:1 on the editor surface. A site colour that
-          fails it is replaced by a colour of the same hue that passes.
-       2. Distinctness: the four stay apart from each other and from body
-          text, muted text and links, by at least OKLab dE 5.0 (x100).
-
-       Three values are set by rule 2:
-       - light secondary #20686f: #00818c, the lightest same-hue colour that
-         passes rule 1, is only dE 4.1 from the tertiary teal.
-       - light quaternary #1a5860: the site's #1d6069 passes rule 1 (6.99:1)
-         but is dE 2.5 from the secondary teal, so it is darkened.
-       - dark secondary #32a3ae: the site's #2f99a4 passes rule 1 (5.48:1)
-         but is dE 3.6 from the dark quaternary, so it is lightened.
-       Site colours used unchanged: light primary, dark tertiary. Light
-       tertiary 5.09:1, dark primary 4.61:1 and dark quaternary 4.88:1 are
-       same-hue replacements with some margin above 4.5:1. */
-    --nrdemo-rte-primary: light-dark(#585961, #7c7e8d);
-    --nrdemo-rte-secondary: light-dark(#20686f, #32a3ae);
-    --nrdemo-rte-tertiary: light-dark(#3c757b, #8bc0c6);
-    --nrdemo-rte-quaternary: light-dark(#1a5860, #4a8d96);
+       Contrast on the editor surface is at least 4.5:1 for each value. The four
+       stay apart from each other by at least OKLab dE 12 (x100). Primary is the
+       site's text colour, so it looks like body text here as it does there. */
+    --nrdemo-rte-primary: light-dark(#15171c, #f5f3ee);
+    --nrdemo-rte-secondary: light-dark(#2563eb, #60a5fa);
+    --nrdemo-rte-tertiary: light-dark(#5f626a, #9a9da4);
+    --nrdemo-rte-quaternary: light-dark(#3d4048, #c5c7cc);
 }
 
 /* Text colours ------------------------------------------------------------ */
@@ -121,33 +110,32 @@
    (btn-primary #577760 green, and so on), not the site's. These are the
    site's own fill/text pairs from its theme.css, the same in both schemes,
    because a filled button carries its own contrast. Hex, not core tokens:
-   the preview must match the site. Only secondary differs from the site:
-   white on #2f99a4 is 3.38:1, so it uses #257880, the Netresearch teal for
-   a fill under white text (5.15:1). Hover and active move the fill away
-   from its text colour. The outline buttons of the same name take the same
-   pair for their hover and active fill, which Bootstrap otherwise draws in
-   its own theme palette. */
+   the preview must match the site. White text reaches at least 5.1:1 on each
+   fill. Hover and active shift the fill; ink is lightened, because it has no
+   room to get darker. The outline buttons of the same name take the same pair
+   for their hover and active fill, which Bootstrap otherwise draws in its own
+   theme palette. */
 .btn-primary,
 .btn-outline-primary {
-    --nrdemo-rte-fill: #585961;
+    --nrdemo-rte-fill: #15171c;
     --nrdemo-rte-on-fill: #ffffff;
-    --nrdemo-rte-fill-shift: #000000;
+    --nrdemo-rte-fill-shift: #ffffff;
 }
 .btn-secondary,
 .btn-outline-secondary {
-    --nrdemo-rte-fill: #257880;
+    --nrdemo-rte-fill: #2563eb;
     --nrdemo-rte-on-fill: #ffffff;
     --nrdemo-rte-fill-shift: #000000;
 }
 .btn-tertiary,
 .btn-outline-tertiary {
-    --nrdemo-rte-fill: #8bc0c6;
-    --nrdemo-rte-on-fill: #000000;
-    --nrdemo-rte-fill-shift: #ffffff;
+    --nrdemo-rte-fill: #5f626a;
+    --nrdemo-rte-on-fill: #ffffff;
+    --nrdemo-rte-fill-shift: #000000;
 }
 .btn-quaternary,
 .btn-outline-quaternary {
-    --nrdemo-rte-fill: #1d6069;
+    --nrdemo-rte-fill: #3d4048;
     --nrdemo-rte-on-fill: #ffffff;
     --nrdemo-rte-fill-shift: #000000;
 }
@@ -168,6 +156,11 @@
     --bs-btn-disabled-color: var(--nrdemo-rte-on-fill);
     --bs-btn-disabled-bg: var(--nrdemo-rte-fill);
     --bs-btn-disabled-border-color: var(--nrdemo-rte-fill);
+}
+
+/* An ink button on the dark editor surface needs an edge to be seen. */
+.btn-primary {
+    --bs-btn-border-color: light-dark(#15171c, #9a9da4);
 }
 
 .btn-outline-primary,

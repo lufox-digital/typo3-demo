@@ -1,0 +1,18 @@
+<section class="footer-section footer-section-meta">
+    <div class="container">
+        <div class="lx-footer-meta">
+            <p>© {f:format.date(date: 'now', format: 'Y')} Lufox Digital GmbH</p>
+            <nav aria-label="{f:translate(key: 'footer.legal', extensionName: 'netresearch_demo_site')}">
+                <ul class="lx-footer-legal">
+                    <li><f:link.page pageUid="{lufox.legal.imprintPage}"><f:translate key="footer.imprint" extensionName="netresearch_demo_site" /></f:link.page></li>
+                    <li><f:link.page pageUid="{lufox.legal.privacyPage}"><f:translate key="footer.privacy" extensionName="netresearch_demo_site" /></f:link.page></li>
+                </ul>
+            </nav>
+            <f:if condition="{theme.socialmedia.enable}">
+                <nav class="lx-footer-social" aria-label="{f:translate(key: 'footer.social', extensionName: 'netresearch_demo_site')}">
+                    <f:render partial="Structure/SocialLinks" arguments="{_all}" />
+                </nav>
+            </f:if>
+        </div>
+    </div>
+</section>

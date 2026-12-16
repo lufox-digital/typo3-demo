@@ -12,7 +12,7 @@ services:
     public: true
 
   # ---------------------------------------------------------------------------
-  # Dashboard cards — one per Netresearch demo extension.
+  # Dashboard cards — one per demo extension.
   # All share the DemoExtensionCardWidget class; content is options-driven.
   # ---------------------------------------------------------------------------
 
@@ -273,7 +273,7 @@ services:
           - 'Open File > Filelist, pick an image and edit its metadata — the alternative text field carries a generate button.'
           - 'Upload a new image in the backend: the alt text is generated on creation in English and German — switch the metadata record to Deutsch to see the German one (generateAltTextOnFileUpload).'
           - 'For the existing stock, run the bulk command in the web container: vendor/bin/typo3 ai:generate-alt-texts'
-          - 'Token spend per run is on the Netresearch Widgets dashboard.'
+          - 'Token spend per run is on the Lufox Widgets dashboard.'
     tags:
       - name: 'dashboard.widget'
         identifier: 'nrdemo.aifilemetadata'

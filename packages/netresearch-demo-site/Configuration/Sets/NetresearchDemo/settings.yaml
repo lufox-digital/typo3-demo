@@ -1,28 +1,20 @@
-# Logo
-page.logo.file: fileadmin/user_upload/images/netresearch-typo3-demo.png
-page.logo.fileInverted: fileadmin/user_upload/images/netresearch-typo3-demo-white.png
-page.logo.height: 52
-page.logo.width: 180
-
-# Navigation: fixed header with transparent→white scroll transition (like v11)
-# 'top' = sticky/fixed position, 'default-transition' = transparent over hero, white on scroll
-page.theme.navigation.type: top
-page.theme.navigation.style: 'default-transition'
+# Logo: light surfaces (header on inner pages) and dark surfaces (hero, footer)
+page.logo.file: EXT:netresearch_demo_site/Resources/Public/Images/lufox-logo.svg
+page.logo.fileInverted: EXT:netresearch_demo_site/Resources/Public/Images/lufox-logo-dark.svg
+page.logo.height: 30
+page.logo.width: 120
+page.favicon.file: EXT:netresearch_demo_site/Resources/Public/Icons/favicon.ico
 
 # Breadcrumb: show on subpages at depth >= 2 (matches v11 behavior).
 # Default enableLevel=2 means breadcrumbs appear on pages two or more levels deep.
 page.theme.breadcrumb.enable: true
 
-# Footer navigation (disable sitemap-style navigation)
-page.theme.footernavigation.enable: false
-
-# Footer meta: disable site name and copyright (old site only had social icons).
-# The language selector stays on: the site runs a second language (DE, fallback to
-# EN, see config/sites/default/config.yaml) and the footer meta section is the only
-# place bootstrap_package 16 renders a language menu.
-page.theme.meta.enable: false
+# Language switch in the header: the site runs a second language (DE, fallback to
+# EN, see config/sites/default/config.yaml).
 page.theme.language.enable: true
-page.theme.copyright.enable: false
+
+# Fonts come from Resources/Public/Fonts, see Resources/Public/Css/fonts.css.
+page.theme.googleFont.enable: false
 
 # Partial overrides for the PAGE object. bootstrap_package maps partialRootPaths.0
 # to its own directory and .1 to this constant, so only the files that exist here
@@ -30,39 +22,27 @@ page.theme.copyright.enable: false
 page.fluidtemplate.partialRootPath: EXT:netresearch_demo_site/Resources/Private/Partials/Page/
 
 # Social media
-page.theme.socialmedia.channels.facebook.label: Facebook
-page.theme.socialmedia.channels.facebook.url: https://www.facebook.com/netresearch
-page.theme.socialmedia.channels.x.label: Twitter
-page.theme.socialmedia.channels.x.url: https://twitter.com/netresearch
+page.theme.socialmedia.channels.linkedin.label: LinkedIn
+page.theme.socialmedia.channels.linkedin.url: https://www.linkedin.com/company/lufox
 page.theme.socialmedia.channels.github.label: GitHub
-page.theme.socialmedia.channels.github.url: https://netresearch.github.io/
-page.theme.socialmedia.channels.youtube.label: YouTube
-page.theme.socialmedia.channels.youtube.url: https://www.youtube.com/user/NetresearchGMBH
+page.theme.socialmedia.channels.github.url: https://github.com/lufox-digital
 
-# SCSS color overrides to match original v11 Netresearch theme
-# Old site: --bs-primary=#585961, --bs-secondary=#2f99a4 (teal)
-# Buttons use btn-secondary, so secondary must be teal
-plugin.bootstrap_package.settings.scss.primary: '#585961'
-plugin.bootstrap_package.settings.scss.secondary: '#2f99a4'
-plugin.bootstrap_package.settings.scss.tertiary: '#8bc0c6'
-plugin.bootstrap_package.settings.scss.quaternary: '#1d6069'
-plugin.bootstrap_package.settings.scss.link-color: '#2f99a4'
-plugin.bootstrap_package.settings.scss.link-shade-percentage: '0%'
+# Lufox colours. The same values are the --lx-* variables in
+# Resources/Public/Scss/Theme/_lufox-tokens.scss. Primary is ink, secondary is
+# brand blue: the content uses btn-secondary and btn-outline-secondary.
+plugin.bootstrap_package.settings.scss.primary: '#15171c'
+plugin.bootstrap_package.settings.scss.secondary: '#2563eb'
+plugin.bootstrap_package.settings.scss.tertiary: '#5f626a'
+plugin.bootstrap_package.settings.scss.quaternary: '#3d4048'
+plugin.bootstrap_package.settings.scss.light: '#ffffff'
+plugin.bootstrap_package.settings.scss.lighter: '#ffffff'
+plugin.bootstrap_package.settings.scss.dark: '#1f2228'
+plugin.bootstrap_package.settings.scss.darker: '#15171c'
+plugin.bootstrap_package.settings.scss.body-bg: '#f5f3ee'
+plugin.bootstrap_package.settings.scss.body-color: '#15171c'
+plugin.bootstrap_package.settings.scss.link-color: '#2563eb'
+plugin.bootstrap_package.settings.scss.link-hover-color: '#15171c'
+plugin.bootstrap_package.settings.scss.link-decoration: 'underline'
 
-# BS5 link underlines: BS4 had none, BS5 added by default.
-# Use SCSS variables instead of CSS !important overrides.
-plugin.bootstrap_package.settings.scss.link-decoration: 'none'
-plugin.bootstrap_package.settings.scss.link-hover-decoration: 'underline'
-
-# BS5 WCAG contrast ratio: BS5 defaults to 4.5 which makes color-contrast(#2f99a4)
-# return black (bad for btn-secondary text and frame-background-secondary headings).
-# BS4 had no contrast function — lowering to 3 restores v11 visual behavior.
-plugin.bootstrap_package.settings.scss.min-contrast-ratio: '3'
-
-# BS5 navbar link color: BS Package v16 defaults to rgba(0,0,0,.65) which is
-# lighter than v11. Override to match the v11 opacity (.55).
-plugin.bootstrap_package.settings.scss.navbar-light-color: 'rgba(0,0,0,.55)'
-
-# Footer backgrounds: match v11 (content=#cccdcc, meta=white)
-plugin.bootstrap_package.settings.scss.dark: '#cccdcc'
-plugin.bootstrap_package.settings.scss.darker: '#ffffff'
+# WCAG 2.2 AA: color-contrast() picks a text colour with at least 4.5:1.
+plugin.bootstrap_package.settings.scss.min-contrast-ratio: '4.5'

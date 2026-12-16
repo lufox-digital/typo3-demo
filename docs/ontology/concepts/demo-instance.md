@@ -1,14 +1,14 @@
 ---
 type: Instance
 title: "TYPO3 demo instance"
-description: "The live TYPO3 14 showcase of the Netresearch extensions at typo3-demo.netresearch.de."
+description: "The live TYPO3 14 showcase of the Lufox extensions at typo3-demo.netresearch.de."
 status: draft
 timestamp: 2026-11-27
 ---
 
 # Definition
 
-The demo instance is the live, disposable TYPO3 14 showcase of the Netresearch extension suite at https://typo3-demo.netresearch.de/. It runs the same container stack in local development and in production.
+The demo instance is the live, disposable TYPO3 14 showcase of the Lufox extension suite at https://typo3-demo.netresearch.de/. It runs the same container stack in local development and in production.
 
 # Not to be confused with
 

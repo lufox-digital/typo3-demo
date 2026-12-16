@@ -1,0 +1,14 @@
+<section class="section footer-section footer-section-content">
+    <div class="container">
+        <f:link.page pageUid="{rootPage}" class="lx-footer-brand">
+            <img src="{f:uri.image(image: logo.inverted)}" alt="Lufox {lufox.product.name}" width="{settings.logo.width}" height="{settings.logo.height}" loading="lazy">
+        </f:link.page>
+        <div class="section-row">
+            <f:for each="{10: 'left', 11: 'middle', 12: 'right'}" key="colPos" as="position">
+                <div class="section-column footer-section-content-column footer-section-content-column-{position}">
+                    <f:cObject typoscriptObjectPath="lib.dynamicContent" data="{pageUid: data.uid, colPos: colPos, slide: '-1'}" />
+                </div>
+            </f:for>
+        </div>
+    </div>
+</section>
