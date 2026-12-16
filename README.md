@@ -228,7 +228,8 @@ Merging to `main` triggers, in order:
    stack up on push to `main`.
 2. **Deploy (Update)** (`update.yml`) — SSHes into the host, fast-forwards the
    checkout to the commit that Build built (a manual run: `main`'s head),
-   stores `TYPO3_DEMO_IMAGE_TAG=sha-<commit>` in `.env` and runs `make update`,
+   stores `TYPO3_DEMO_IMAGE_TAG=sha-<commit>` in `.env`, writes the host names
+   of `deploy/hosts.env` there (`make persist-hosts`) and runs `make update`,
    so code and image always come from the same commit. A Build older than the
    deployed commit deploys nothing; a commit without an image fails the run.
 
@@ -925,6 +926,17 @@ to TYPO3 as the site's own name (`TYPO3_DOMAIN` or `FALKENQUELL_DOMAIN`) in
 `Host` and `X-Forwarded-Host`, and the alias needs no entry in
 `TYPO3_ADDITIONAL_DOMAINS`. Links TYPO3 builds as absolute URLs (canonical,
 hreflang, redirects) therefore name that host on every alias.
+
+**Changing the names.** `deploy/hosts.env` holds the names of the deployed
+instance. Every deploy writes them into `.env` with `make persist-hosts`, which
+first lets Caddy read its configuration with them: a name that stands in two
+site blocks makes Caddy refuse the whole configuration, and the deploy then
+stops before it changes `.env`. To make an alias the main name, exchange both
+values in that file, set `TYPO3_SITE_BASE` to match, and for Falkenquell also
+`base` in `config/sites/falkenquell/config.yaml` and
+`TYPO3_ADDITIONAL_DOMAINS`. Reverting that commit takes the names back.
+Passkeys are bound to the name they were created on and have to be created
+again after such a change.
 
 **Basic auth.** Two repository secrets, written into the host `.env` by
 `make update`:
