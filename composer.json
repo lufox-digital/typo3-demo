@@ -25,7 +25,7 @@
         "netresearch/nr-bug-reporter": "^0.1.3",
         "netresearch/nr-image-sitemap": "^14.0.4",
         "netresearch/nr-landingpage": "^0.10.1",
-        "netresearch/nr-llm": "^0.55.3",
+        "netresearch/nr-llm": "^0.55.4",
         "netresearch/nr-llm-compat": "^0.5.13",
         "netresearch/nr-mcp-agent": "^0.40.1",
         "netresearch/nr-passkeys-be": "^1.1.1",
@@ -39,7 +39,7 @@
         "netresearch/t3-cowriter": "^3.28.12",
         "netresearch/typo3-demo-site": "@dev",
         "t3g/analytics": "^1.0",
-        "thieleundklose/autotranslate": "^3.2 <3.7",
+        "thieleundklose/autotranslate": "^3.7",
         "typo3/cms-backend": "^14.3",
         "typo3/cms-beuser": "^14.3",
         "typo3/cms-core": "^14.3",
@@ -133,7 +133,6 @@
       "Element information of a record that does not exist (deleted, or a stale link) showed an info message for pages but threw a TypeError for every other table: getRecordWSOL() returns null and the controller's $row is typed array": "patches/typo3-cms-backend-element-information-missing-record.patch"
     },
     "thieleundklose/autotranslate": {
-                "Setting translatorClass: a container-resolved \\DeepL\\Translator subclass translates instead of the DeepL client (upstream pull request 175, https://github.com/thieleundklose/tk-typo3-autotranslate/pull/175), so nr-llm's AutotranslateTranslator does the translating": "patches/thieleundklose-autotranslate-translator-class.patch",
             "Batch mode create_only: create missing translations and keep existing ones (upstream pull request 176, https://github.com/thieleundklose/tk-typo3-autotranslate/pull/176)": "patches/thieleundklose-autotranslate-create-only-mode.patch"
             }
         }
