@@ -8,7 +8,7 @@ timestamp: 2026-11-28
 
 # Definition
 
-The seed data is the database dump `data/db.sql.gz` and the files in `data/fileadmin`. The dump holds the demo content and the admin account `nr_admin`. The service `db-init` imports it only into a database without tables, so live data always wins. A workflow exports a sanitized dump from the live instance.
+The seed data is the database dump `data/db.sql.gz` and the files in `data/fileadmin`. The dump holds the demo content and the admin account `nr_admin`, but no password, second factor or passkey of any account. The service `db-init` imports it only into a database without tables, so live data always wins. A workflow exports a sanitized dump from the live instance.
 
 The files differ from the dump: the image carries them in `/seed/fileadmin`, and the container entrypoint syncs them into the fileadmin volume on every start, not only into an empty one. It adds every file the volume lacks and never overwrites a file uploaded through the backend, except in the directories the repository owns (the extension icons, images and diagrams and `user_upload/repurpose`): those it refreshes outright, so a changed file there reaches the live instance with the next deploy, and an upload there with the path of a seed file is overwritten.
 

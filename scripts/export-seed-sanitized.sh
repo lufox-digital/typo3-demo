@@ -2,10 +2,13 @@
 # Sanitized DB seed export for the PUBLIC repository.
 #
 # Copies the live database into a scratch schema, strips everything that
-# must not be published (API keys, vault secrets, logs, sessions, caches,
-# telemetry), and writes the gzipped dump to /tmp/typo3-demo-seed.sql.gz.
-# Passkey credentials (public-key material only) are intentionally kept so
-# a re-seeded instance retains passkey login.
+# must not be published (login credentials, API keys, vault secrets, access
+# tokens, webhooks, chats, uploads from chats and A2A clients, visitor input,
+# logs, sessions, caches, telemetry), and writes the gzipped dump to
+# /tmp/typo3-demo-seed.sql.gz.
+# The accounts stay, but nobody can log in with them: they have no password, no
+# second factor and no passkey. A fresh install sets the password of nr_admin
+# from TYPO3_BE_ADMIN_PASSWORD (docker/web/entrypoint.sh).
 #
 # Run on the demo host from the repo root: bash scripts/export-seed-sanitized.sh
 set -euo pipefail
@@ -32,14 +35,21 @@ dump "$DB_NAME" | sql "$SCRATCH"
 echo "Sanitizing..."
 echo "UPDATE tx_nrllm_provider SET api_key = '';" | sql "$SCRATCH"
 
-# Volatile and sensitive tables: publish structure, never content.
-echo "SELECT table_name FROM information_schema.tables
+# Volatile and sensitive tables: publish structure, never content. A table that
+# an installation lacks is skipped. Two groups are easy to miss: nr_mcp_agent
+# keeps the chat transcripts in tx_nrmcpagent_message (since 0.15, before that
+# in the conversation row), and visitors fill the registration, question and
+# review tables. scripts/check-seed-tables.py holds the same list on its own and
+# fails in CI if the two differ or if data/db.sql.gz has rows of a listed table.
+EXCLUDED_TABLES="SELECT table_name FROM information_schema.tables
       WHERE table_schema='$SCRATCH'
         AND (table_name LIKE 'cache\\_%'
           OR table_name LIKE '%\\_sessions'
           OR table_name IN (
             'sys_log', 'sys_history', 'sys_lockedrecords',
             'sys_messenger_messages', 'sys_http_report',
+            'sys_webhook', 'sys_reaction',
+            'index_stat_word',
             'tx_nrvault_secret', 'tx_nrvault_secret_begroups_mm',
             'tx_nrvault_secret_writegroups_mm', 'tx_nrvault_audit_log',
             'tx_nrllm_service_usage', 'tx_nrllm_telemetry',
@@ -47,11 +57,98 @@ echo "SELECT table_name FROM information_schema.tables
             'tx_nrllm_agentrun', 'tx_nrllm_agentrun_event',
             'tx_nrllm_ai_session', 'tx_nrllm_ai_session_message',
             'tx_nrllm_tool_state', 'tx_nrllm_tool_group_state',
+            'tx_nrllm_tool_audit', 'tx_nrllm_governance_event',
+            'tx_nrllm_call_outcome', 'tx_nrllm_mcp_oauth_grant',
+            'tx_nrllm_a2a_send', 'tx_nrllm_a2a_task',
+            'tx_nrllm_a2a_event', 'tx_nrllm_a2a_write',
+            'tx_nrllm_a2a_dedup', 'tx_nrllm_a2a_file',
+            'tx_nrllm_a2a_push_config', 'tx_nrllm_a2a_push_outbox',
+            'tx_nrllm_a2a_push_registration', 'tx_nrllm_a2a_push_inbox',
+            'tx_nrmcpagent_conversation', 'tx_nrmcpagent_message',
+            'tx_nrmcpagent_run_state', 'tx_nrmcpagent_open_point',
+            'tx_mcpserver_access_tokens', 'tx_mcpserver_oauth_clients',
+            'tx_mcpserver_oauth_codes',
+            'tx_nraisearch_unanswered', 'tx_nraisearch_webhook_outbox',
+            'tx_nraisearch_webhook_failure',
+            'tx_nrlandingpage_workspace_draft', 'tx_nrlandingpage_workspace_link',
+            'tx_nrlandingpage_workspace_session',
+            'tx_nrlandingpage_workspace_comment',
+            'tx_nrlandingpage_workspace_audit',
+            'tx_nrrepurpose_domain_model_job', 'tx_nrrepurpose_domain_model_artifact',
+            'tx_nrpasskeysbe_credential', 'tx_nrpasskeysbe_consumed_token',
+            'tx_nrpasskeysbe_rate_limit',
+            'tx_nrpasskeysfe_credential', 'tx_nrpasskeysfe_consumed_token',
+            'tx_nrpasskeysfe_recovery_code', 'tx_nrpasskeysfe_recovery_capacity',
+            'tx_sfeventmgt_domain_model_registration',
+            'tx_sfeventmgt_domain_model_registration_fieldvalue',
+            'tx_sfeventmgt_domain_model_customnotificationlog',
+            'tx_aifilemetadata_token_usage', 'tx_autotranslate_log',
+            'tx_cowriter_prompt',
+            'tx_index_domain_model_log',
             'tx_netresearchdemosite_social_webhook_receipt'
-          ));" \
-    | sql -N "$SCRATCH" \
-    | while read -r t; do echo "TRUNCATE TABLE \`$t\`;"; done \
-    | sql "$SCRATCH"
+          ));"
+TABLES=$(echo "$EXCLUDED_TABLES" | sql -N "$SCRATCH")
+for t in $TABLES; do
+    echo "TRUNCATE TABLE \`$t\`; DELETE FROM sys_refindex WHERE tablename = '$t';"
+done | sql "$SCRATCH"
+
+# The frontend account whose password the login page shows to everybody.
+# data/seed-extensions.sql creates it with that password, but only if the row is
+# missing: a row without a password would stay as it is.
+SEEDED_FRONTEND_USER="demo"
+echo "DELETE FROM sys_refindex WHERE tablename = 'fe_users'
+          AND recuid IN (SELECT uid FROM fe_users WHERE username = '$SEEDED_FRONTEND_USER');
+      DELETE FROM fe_users WHERE username = '$SEEDED_FRONTEND_USER';" | sql "$SCRATCH"
+
+# Secrets in single columns of tables that are published: the password hash, the
+# second factors and the hash of an open password reset link of an account, the
+# token of an A2A client, and the plain-text token of an MCP server in a table
+# that older versions of nr_mcp_agent left behind. The "!..." value of a
+# technical account goes too: it is no hash, but a hash can follow the mark, and
+# TYPO3 refuses the login without a password just the same.
+# A column that an installation lacks is skipped. A set value is replaced by the
+# default of the column, which is NULL for mfa and token_issued.
+CLEARED_COLUMNS="SELECT CONCAT(table_name, '.', column_name) FROM information_schema.columns
+      WHERE table_schema='$SCRATCH'
+        AND CONCAT(table_name, '.', column_name) IN (
+            'be_users.mfa', 'be_users.password', 'be_users.password_reset_token',
+            'fe_users.felogin_forgotHash', 'fe_users.mfa', 'fe_users.password',
+            'tx_nrllm_a2a_client.token_hash', 'tx_nrllm_a2a_client.token_issued',
+            'tx_nrllm_a2a_client.token_prefix',
+            'tx_nrmcpagent_mcp_server.auth_token');"
+CLEARED=$(echo "$CLEARED_COLUMNS" | sql -N "$SCRATCH")
+# The verification below reads the same list, so an empty one would pass it.
+for c in be_users.password fe_users.password; do
+    grep -qxF "$c" <<<"$CLEARED" || { echo "ERROR: column $c not found, nothing was cleared" >&2; exit 1; }
+done
+# CONCAT, because MariaDB refuses to compare a number column such as
+# token_issued with an empty string in an UPDATE.
+for c in $CLEARED; do echo "UPDATE ${c%.*} SET ${c#*.} = DEFAULT WHERE CONCAT(${c#*.}) <> '';"; done | sql "$SCRATCH"
+
+# Files that came in through an upload: attachments of AI Chat messages
+# (attachmentFolder of nr_mcp_agent, by default ai-chat) and files that A2A
+# clients sent into the storage that docker/web/entrypoint.sh creates. The file
+# itself is not in the repository, but its record would publish the name. The
+# rows that point to the file go first, while the subqueries still find it. The
+# storage and its file mount stay: the entrypoint creates only what is missing.
+CHAT_FOLDER="/ai-chat/"
+INBOX_STORAGE="A2A inbox"
+UPLOADED="(identifier LIKE '$CHAT_FOLDER%'
+           OR storage IN (SELECT uid FROM sys_file_storage WHERE name = '$INBOX_STORAGE'))"
+FILES="SELECT uid FROM sys_file WHERE $UPLOADED"
+METADATA="SELECT uid FROM sys_file_metadata WHERE file IN ($FILES)"
+REFERENCES="SELECT uid FROM sys_file_reference WHERE uid_local IN ($FILES)"
+echo "DELETE FROM sys_refindex
+      WHERE (tablename = 'sys_file' AND recuid IN ($FILES))
+         OR (ref_table = 'sys_file' AND ref_uid IN ($FILES))
+         OR (tablename = 'sys_file_metadata' AND recuid IN ($METADATA))
+         OR (ref_table = 'sys_file_metadata' AND ref_uid IN ($METADATA))
+         OR (tablename = 'sys_file_reference' AND recuid IN ($REFERENCES))
+         OR (ref_table = 'sys_file_reference' AND ref_uid IN ($REFERENCES));
+      DELETE FROM sys_file_reference WHERE uid_local IN ($FILES);
+      DELETE FROM sys_file_metadata WHERE file IN ($FILES);
+      DELETE FROM sys_file_processedfile WHERE original IN ($FILES);
+      DELETE FROM sys_file WHERE $UPLOADED;" | sql "$SCRATCH"
 
 # Workspace records: never publish them.
 #
@@ -90,8 +187,15 @@ echo "Verifying sanitization..."
 KEYS=$(echo "SELECT COALESCE(MAX(LENGTH(api_key)), 0) FROM tx_nrllm_provider;" | sql -N "$SCRATCH")
 SECRETS=$(echo "SELECT COUNT(*) FROM tx_nrvault_secret;" | sql -N "$SCRATCH")
 LOGS=$(echo "SELECT COUNT(*) FROM sys_log;" | sql -N "$SCRATCH")
-if [ "$KEYS" != "0" ] || [ "$SECRETS" != "0" ] || [ "$LOGS" != "0" ]; then
-    echo "ERROR: sanitization failed (api_key_len=$KEYS vault_rows=$SECRETS sys_log_rows=$LOGS)" >&2
+UPLOADS=$(echo "SELECT COUNT(*) FROM sys_file WHERE $UPLOADED;" | sql -N "$SCRATCH")
+SEEDED=$(echo "SELECT COUNT(*) FROM fe_users WHERE username = '$SEEDED_FRONTEND_USER';" | sql -N "$SCRATCH")
+COLUMN_VALUES=0
+for c in $CLEARED; do
+    n=$(echo "SELECT COUNT(*) FROM ${c%.*} WHERE CONCAT(${c#*.}) <> '';" | sql -N "$SCRATCH")
+    COLUMN_VALUES=$((COLUMN_VALUES + n))
+done
+if [ "$KEYS" != "0" ] || [ "$SECRETS" != "0" ] || [ "$LOGS" != "0" ] || [ "$UPLOADS" != "0" ] || [ "$SEEDED" != "0" ] || [ "$COLUMN_VALUES" != "0" ]; then
+    echo "ERROR: sanitization failed (api_key_len=$KEYS vault_rows=$SECRETS sys_log_rows=$LOGS uploads=$UPLOADS seeded_accounts=$SEEDED secret_columns=$COLUMN_VALUES)" >&2
     exit 1
 fi
 
@@ -133,9 +237,16 @@ echo "Exporting to $OUT..."
 dump "$SCRATCH" | gzip > "$OUT"
 echo "DROP DATABASE $SCRATCH;" | sql
 
-if zcat "$OUT" | grep -q 'INSERT INTO .tx_nrvault_secret.'; then
-    echo "ERROR: vault rows present in dump" >&2
-    exit 1
-fi
-PASSKEYS=$(zcat "$OUT" | grep -c 'INSERT INTO .tx_nrpasskeysbe_credential.' || true)
-echo "Done: $(du -h "$OUT" | cut -f1), BE passkey insert statements: $PASSKEYS"
+# No excluded table, the vault included, may have rows in the dump itself. The
+# names go to a variable first: `zcat | grep -q` under pipefail would report a
+# match near the start of the dump as no match, because zcat dies of SIGPIPE.
+FILLED=$(zcat "$OUT" | LC_ALL=C sed -n 's/^INSERT INTO .\([A-Za-z0-9_]*\).*/\1/p' | sort -u)
+[ -n "$FILLED" ] || { echo "ERROR: the dump holds no rows at all" >&2; exit 1; }
+for t in $TABLES; do
+    if grep -qxF "$t" <<<"$FILLED"; then
+        echo "ERROR: rows of the excluded table $t present in dump" >&2
+        rm -f "$OUT"
+        exit 1
+    fi
+done
+echo "Done: $(du -h "$OUT" | cut -f1)"
