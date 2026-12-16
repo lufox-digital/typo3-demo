@@ -204,7 +204,7 @@ The Build workflow sets the same `COMPOSER_AUTH`; pull requests from forks
 have neither token.
 
 An extension update on the demo is nevertheless a full update, so that one
-deploy carries everything: raise the netresearch extensions' constraints to
+deploy carries everything: raise the Lufox extensions' constraints to
 their newest releases, run `composer update --no-install --no-scripts` without
 a package name, and update the base images in `docker/web/Dockerfile` in the
 same pull request. Close the open dependency-bot pull requests it supersedes,
@@ -798,7 +798,10 @@ release does, each the change of an upstream pull request:
 (`patches/thieleundklose-autotranslate-translator-class.patch`) and
 [#176](https://github.com/thieleundklose/tk-typo3-autotranslate/pull/176)
 (`patches/thieleundklose-autotranslate-create-only-mode.patch`). Drop each patch
-once a release contains its pull request.
+once a release contains its pull request. `composer.json` holds the package
+below 3.7: that release has a provider interface of its own
+(`translationProviderClass`) in place of `translatorClass`, and neither patch
+applies to it.
 
 Language mapping lives in `config/sites/default/config.yaml` and is not secret:
 `deeplSourceLang: EN` on the English language, `deeplTargetLang: DE` on the
