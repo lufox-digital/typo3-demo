@@ -296,12 +296,13 @@ UPDATE sys_file_metadata m JOIN sys_file f ON f.uid = m.file
  WHERE f.uid = 239 AND f.identifier = '/user_upload/images/Downloads/lufox-typo3-demo-download.pdf' AND (m.width <> 595 OR m.height <> 842);
 
 -- --- Graphics instead of the staff photos ------------------------------------
--- Most of the photos showed the logo of the old brand; the teaser pictures of the
--- home page and the previews of the example pages showed its colours and the old
--- pages (9619 ff.). New sys_file rows and not
+-- Most of the photos showed the logo of the old brand. The pictures from 9619 on
+-- replace the teasers of the home page and the download symbol, which had its
+-- colours, and the previews of the example pages, which showed the old design:
+-- they are screenshots of the pages at 1240 px width. New sys_file rows and not
 -- a new file behind the old uid: files 188 and 190 had two uses each that need
--- different graphics, and an editor may use a photo elsewhere. The SVG sources are in
--- data/lufox-graphics/. The uids start at 9600, above the records of
+-- different graphics, and an editor may use a photo elsewhere. The SVG sources of
+-- 9600 to 9618 are in data/lufox-graphics/. The uids start at 9600, above the records of
 -- data/seed-falkenquell.sql; the metadata exists in English (9600 ff., 9649 ff.)
 -- and German (9620 ff., 9659 ff.).
 --
@@ -334,7 +335,12 @@ INSERT IGNORE INTO sys_file (uid, pid, tstamp, last_indexed, missing, storage, t
 (9618,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-analytics.webp','c9cb1149d500a85ea06b86d1de98d12f0586d146','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-analytics.webp','f801e01657c71fef549f370ef66904597420977c',12554,1797292800,1797292800),
 (9619,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-teaser-page-layouts.webp','49c6957865ff6b17a59926e8aa0cee8a79968522','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-teaser-page-layouts.webp','9898b1a056989e993fff5fb672f7970f4b7a4da4',46342,1797292800,1797292800),
 (9620,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-teaser-content-examples.webp','88d2b5b2b19429f83a89a4d6123dda5e68bede62','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-teaser-content-examples.webp','4d18deb8df4aa59a5e68d9a3b0e1a50970c65dc4',102028,1797292800,1797292800),
-(9621,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-teaser-page-examples.webp','d03c6a09e567326b3df424715625e307811d0cb2','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-teaser-page-examples.webp','d4c90fc0e53d1111139a3021bffe0f2a4a88a4cf',104438,1797292800,1797292800);
+(9621,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-teaser-page-examples.webp','d03c6a09e567326b3df424715625e307811d0cb2','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-teaser-page-examples.webp','d4c90fc0e53d1111139a3021bffe0f2a4a88a4cf',104438,1797292800,1797292800),
+(9622,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Page_examples/lufox-example-product.webp','94dc469e3bedb4536aadbc033db8623ab8bcdaf4','e16e2142f88169ed959f9e02bd889ad1ef17e468','webp','image/webp','lufox-example-product.webp','0c19f5d950a062f2c0c2dbe9e2e15afdd8f871ac',147818,1797292800,1797292800),
+(9623,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Page_examples/lufox-example-team.webp','0734c0faa49895c5aba1b5a0323b8a66585a0f75','e16e2142f88169ed959f9e02bd889ad1ef17e468','webp','image/webp','lufox-example-team.webp','e3fd7fb71782d04fa7e45fa57417a46d990e4f70',67026,1797292800,1797292800),
+(9624,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Page_examples/lufox-example-landingpage.webp','8216b768b8b3b588ef7d5a631db47f8c98775bfe','e16e2142f88169ed959f9e02bd889ad1ef17e468','webp','image/webp','lufox-example-landingpage.webp','6b054833bd8ff14ee27f6d0d33b4d7d889324094',89258,1797292800,1797292800),
+(9625,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Page_examples/lufox-example-downloads.webp','63bc5330cccb956599067df0686aef757e2b5f23','e16e2142f88169ed959f9e02bd889ad1ef17e468','webp','image/webp','lufox-example-downloads.webp','d701884849c76e0f9488c5881db34d08625254e8',56186,1797292800,1797292800),
+(9626,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Downloads/lufox-downloads-header.webp','85f42b0fdb098dfc84b43348ce08de682dde682b','846b5d2e26abe1f235146b6543cc4337fe5a2e93','webp','image/webp','lufox-downloads-header.webp','e79959787a18d31debfa2eedd3a0aa5096da664d',1784,1797292800,1797292800);
 INSERT IGNORE INTO sys_file_metadata (uid, pid, tstamp, crdate, sys_language_uid, l10n_parent, file, title, width, height, alternative) VALUES
 (9600,0,1797292800,1797292800,0,0,9600,'Background of the home page slide',2560,1708,''),
 (9620,0,1797292800,1797292800,1,9600,9600,'Hintergrund der Folie auf der Startseite',2560,1708,''),
@@ -379,7 +385,17 @@ INSERT IGNORE INTO sys_file_metadata (uid, pid, tstamp, crdate, sys_language_uid
 (9650,0,1797292800,1797292800,0,0,9620,'Content examples',836,893,''),
 (9660,0,1797292800,1797292800,1,9650,9620,'Inhaltsbeispiele',836,893,''),
 (9651,0,1797292800,1797292800,0,0,9621,'Page examples',836,893,''),
-(9661,0,1797292800,1797292800,1,9651,9621,'Seitenbeispiele',836,893,'');
+(9661,0,1797292800,1797292800,1,9651,9621,'Seitenbeispiele',836,893,''),
+(9652,0,1797292800,1797292800,0,0,9622,'Preview of the product page',1550,1460,'Screenshot of the product page example'),
+(9662,0,1797292800,1797292800,1,9652,9622,'Vorschau der Produktseite',1550,1460,'Screenshot der Beispielseite Produkt'),
+(9653,0,1797292800,1797292800,0,0,9623,'Preview of the team page',1550,1460,'Screenshot of the team page example'),
+(9663,0,1797292800,1797292800,1,9653,9623,'Vorschau der Teamseite',1550,1460,'Screenshot der Beispielseite Team'),
+(9654,0,1797292800,1797292800,0,0,9624,'Preview of the landing page',1550,1460,'Screenshot of the landing page example'),
+(9664,0,1797292800,1797292800,1,9654,9624,'Vorschau der Landingpage',1550,1460,'Screenshot der Beispielseite Landingpage'),
+(9655,0,1797292800,1797292800,0,0,9625,'Preview of the download page',1550,1460,'Screenshot of the download page example'),
+(9665,0,1797292800,1797292800,1,9655,9625,'Vorschau der Downloadseite',1550,1460,'Screenshot der Beispielseite Downloads'),
+(9656,0,1797292800,1797292800,0,0,9626,'Download symbol',650,200,''),
+(9666,0,1797292800,1797292800,1,9656,9626,'Download-Symbol',650,200,'');
 
 -- One row per reference: its uid, the photo it showed, the graphic it gets. The
 -- German pages show the same references. A reference changes only while it still
@@ -412,7 +428,13 @@ INSERT INTO seed_photo_graphics (reference, photo, graphic) VALUES
 (271,118,9608),
 (253,185,9619),
 (254,183,9620),
-(255,184,9621);
+(255,184,9621),
+(274,242,9626);
+INSERT INTO seed_photo_graphics (reference, photo, graphic, decorative) VALUES
+(275,245,9622,0),
+(276,247,9623,0),
+(277,244,9624,0),
+(278,243,9625,0);
 
 -- Every file this section brings, with the two that only rich text uses, and
 -- whether its uid holds it. A foreign row on such a uid has another name.
