@@ -197,6 +197,25 @@ jobs:
           echo "::add-mask::$password"
           echo "BE_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
           echo "TYPO3_BE_ADMIN_PASSWORD='$password'" >> .env
+
+          # The browser tests at the end of this job also open the Falkenquell
+          # site. It needs its development host name (a .local name, so Caddy
+          # signs it with its local CA), and a password that this run knows: the
+          # default hash belongs to a password nobody has.
+          password=$(openssl rand -hex 16)
+          echo "::add-mask::$password"
+          echo "FALKENQUELL_PASSWORD=$password" >> "$GITHUB_ENV"
+          hash=$(docker compose run --rm --no-deps -T --entrypoint caddy caddy hash-password --plaintext "$password")
+          case "$hash" in \$2*) : ;; *) echo "::error::caddy hash-password printed no bcrypt hash"; exit 1 ;; esac
+          {
+            echo "FALKENQUELL_DOMAIN=falkenquell.netresearch.local"
+            echo "TYPO3_ADDITIONAL_DOMAINS=falkenquell.netresearch.local"
+            echo "FALKENQUELL_BASIC_AUTH_USER=ci"
+            # Compose interpolates .env, so a literal dollar is written twice.
+            echo "FALKENQUELL_BASIC_AUTH_HASH=${hash//\$/\$\$}"
+          } >> .env
+          echo "127.0.0.1 falkenquell.netresearch.local" | sudo tee -a /etc/hosts
+
           # Only on main is there something to pull. On a pull request the image
           # under test is already in the local store and `pull` would replace it
           # with main's — `compose up` still fetches db, valkey and caddy, which
@@ -1336,8 +1355,8 @@ jobs:
 
       # The counterpart of "Verify a fresh install has a working administrator":
       # another value must not replace a password that is set, and without a value
-      # the account stays locked. Last, because it replaces the web container and
-      # takes the password away.
+      # the account stays locked. After every check that logs in, because it
+      # replaces the web container and takes the password away.
       - name: Verify TYPO3_BE_ADMIN_PASSWORD sets only a missing password
         run: |
           TYPO3_BE_ADMIN_PASSWORD="x$BE_ADMIN_PASSWORD" docker compose up -d --wait --timeout 300 web
@@ -1356,6 +1375,46 @@ jobs:
             LOGIN_PASSWORD="$password" python3 scripts/check-login.py https://localhost /typo3/login nr_admin refused "$RUNNER_TEMP/caddy-root.crt" || failed=1
           done
           exit $failed
+
+      # Browser and accessibility tests, see README.md#browser-and-accessibility-tests.
+      # Last, so that a finding here hides none of the checks above.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/browser/package-lock.json
+
+      - name: Install the browser tests
+        working-directory: tests/browser
+        run: |
+          npm ci --ignore-scripts
+          npm run install-browser -- --with-deps
+
+      - name: Browser and accessibility tests
+        working-directory: tests/browser
+        env:
+          BASE_URL: https://localhost
+          FALKENQUELL_URL: https://falkenquell.netresearch.local
+          FALKENQUELL_USER: ci
+          # FALKENQUELL_PASSWORD comes from the step "Start services".
+          # Caddy's local CA is not in the browser's store. The curl checks
+          # above pin it, so a broken certificate does not go unnoticed.
+          E2E_IGNORE_HTTPS_ERRORS: '1'
+          E2E_WORKERS: '4'
+        run: npm test
+
+      # observed/ holds every accessibility violation of this run; with it,
+      # update-baseline.mjs can rewrite the baseline without a local stack.
+      - name: Upload the browser test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-tests
+          path: |
+            tests/browser/observed
+            tests/browser/playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Cleanup
         if: always()

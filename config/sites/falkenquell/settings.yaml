@@ -2,3 +2,6 @@ falkenquell.search.pageUid: 9326
 page.theme.meta.navigationValue: '9327'
 nrllm.configuration: 'falkenquell'
 nr_landingpage.aiLabel.enabled: true
+# The detail pages of news, events and event registration answer 404 without a
+# record in the address, so the sitemap must not list them.
+seo.sitemap.pages.excludePagesRecursive: '9331,9332,9333'

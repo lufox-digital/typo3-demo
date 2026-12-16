@@ -234,6 +234,51 @@ Merging to `main` triggers, in order:
 
 Never SSH in to edit files by hand; change the repo and let the pipeline deploy.
 
+## Browser and accessibility tests
+
+`tests/browser/` holds a Playwright suite with axe-core. The `validate` job in
+`build.yml` runs it against the stack it has started, for both sites. It never
+signs in and never submits a form. On `main` a failing test also holds back the
+deployment, because Deploy (Update) runs only after a successful Build.
+
+| Spec | What it checks |
+|---|---|
+| `pages.spec.ts` | each page in `lib/sites.ts`, one news article and the cookie notice, at mobile (390 px) and desktop (1280 px) width: status 200, header and footer, no script error, no request to a foreign host, no new accessibility violation (WCAG 2.2 A and AA). The foreign hosts are also checked on a first visit, without the cookie of the notice |
+| `keyboard.spec.ts` | skip links first and visible on focus, menu order, submenu with Enter and Escape |
+| `content.spec.ts` | news list to article, names of form fields, footer links, frontend and backend login page |
+| `crawl.spec.ts` | every page of every sitemap answers 200 and does not contain "Oops, an error occurred" |
+
+```bash
+cd tests/browser
+npm ci
+npm run install-browser
+BASE_URL=https://typo3-demo.lufox.de npm test
+```
+
+`BASE_URL` is the main site. `FALKENQUELL_URL`, `FALKENQUELL_USER` and
+`FALKENQUELL_PASSWORD` add the Falkenquell site; without the URL its tests are
+skipped, except in CI, where a missing URL is an error. `E2E_WORKERS` sets the
+number of parallel browsers (default 2, the limit for the public demo), and
+`E2E_IGNORE_HTTPS_ERRORS=1` accepts the certificate of a local Caddy.
+
+**Accessibility baseline.** `accessibility-baseline.json` lists the violations
+that are known and not fixed yet, by rule, selector and place
+(`site/page@viewport`). A violation that is not in the list fails the test. An
+entry that no longer occurs is printed and does not fail. The list describes the
+seeded stack of the `validate` job. On the public demo the same suite reports
+more: its content is edited and its links are absolute, which changes selectors.
+
+After a fix, or a markup change that renames selectors, write the list again
+from a run on a seeded stack and review the diff: it should only get shorter.
+
+```bash
+npm test            # writes observed/, one file per place
+npm run baseline    # rewrites the entries of the places in observed/
+```
+
+The artifact `browser-tests` of a Build run contains the same `observed/`
+directory. Copy it to `tests/browser/` to update the list without a local stack.
+
 ## Install Tool checks
 
 `make install-tool-check` runs the checks behind four views of the Install
@@ -1096,5 +1141,6 @@ packages/falkenquell-site       # site package of the Falkenquell site
 scripts/falkenquell-seed.php    # generates data/seed-falkenquell.sql
 config/                         # TYPO3 site + system config
 deploy/                         # host provisioning
+tests/browser/                  # Playwright and axe-core tests
 .github/workflows/              # build, deploy, and the ops workflows above
 ```
