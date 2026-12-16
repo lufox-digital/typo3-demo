@@ -38,10 +38,6 @@
     .nr-passkeys-fe-card {
         padding: 1.5rem;
     }
-    // The extension sets these colours in the markup
-    svg[fill="#2F99A4"] {
-        fill: var(--lx-brand-blue);
-    }
     .btn-outline-danger {
         --#{$prefix}btn-color: #{$danger} !important;
         --#{$prefix}btn-border-color: #{$danger} !important;
