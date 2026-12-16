@@ -7,7 +7,7 @@ license: GPL-2.0-or-later
 
 # TYPO3 demo instance ontology
 
-This bundle describes one instance, not a product: the demo at https://typo3-demo.netresearch.de/, its services, its container image, its seed data, its deployment and the Netresearch AI extensions it installs. Every relation names the file in this repository that shows it. The concepts inside an extension belong to the bundle of that extension, and the product concepts of the TYPO3 AI Edition to the bundle of the edition.
+This bundle describes one instance, not a product: the demo at https://typo3-demo.netresearch.de/, its services, its container image, its seed data, its deployment and the Lufox AI extensions it installs. Every relation names the file in this repository that shows it. The concepts inside an extension belong to the bundle of that extension, and the product concepts of the TYPO3 AI Edition to the bundle of the edition.
 
 This bundle follows the Open Knowledge Format 0.3 (https://okf.md): one Markdown file per concept, with a YAML frontmatter block that names its `type`.
 
@@ -42,4 +42,4 @@ Every concept file has the sections `# Definition`, an optional `# Not to be con
 | Evidence text | A literal of that file; the check requires it exactly once and ignores differences in whitespace |
 | Status | `asserted`: read in the code and checked by the script. `hypothesis`: not yet backed by evidence |
 
-The relation vocabulary is the same in every Netresearch bundle. Netresearch keeps the canonical copy of the vocabulary and of this script, and the relations between repositories, in an internal repository.
+The relation vocabulary is the same in every Lufox bundle. Lufox keeps the canonical copy of the vocabulary and of this script, and the relations between repositories, in an internal repository.

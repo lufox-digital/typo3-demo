@@ -1,6 +1,6 @@
 # Concepts
 
-* [TYPO3 demo instance](demo-instance.md) - The live TYPO3 14 showcase of the Netresearch extensions at typo3-demo.netresearch.de.
+* [TYPO3 demo instance](demo-instance.md) - The live TYPO3 14 showcase of the Lufox extensions at typo3-demo.netresearch.de.
 * [Application container](app-container.md) - The web, worker and scheduler services, all started from the one image of this repository.
 * [Container image](container-image.md) - The image ghcr.io/lufox-digital/typo3-demo: PHP-FPM with nginx, the Composer dependencies and the site package.
 * [Composer manifest](composer-manifest.md) - composer.json and composer.lock: which extensions the instance installs, in which versions.
@@ -16,4 +16,4 @@
 
 # Installed extensions
 
-* [Installed extensions](extensions/index.md) - The Netresearch AI extensions this instance installs, one file each
+* [Installed extensions](extensions/index.md) - The Lufox AI extensions this instance installs, one file each

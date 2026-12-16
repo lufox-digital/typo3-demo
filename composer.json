@@ -1,6 +1,6 @@
 {
     "name": "netresearch/typo3-demo",
-    "description": "Netresearch TYPO3 Demo — reproducible, disposable TYPO3 14 showcase",
+    "description": "Lufox TYPO3 Demo — reproducible, disposable TYPO3 14 showcase",
     "license": "GPL-2.0-or-later",
     "type": "project",
     "require": {
