@@ -146,10 +146,10 @@ UPDATE tt_content
    SET bodytext = REPLACE(bodytext, '</strong></h4>', '</strong></h2>')
  WHERE uid IN (225, 226) AND CType = 'text' AND bodytext LIKE '%</strong></h4>%';
 
--- 1 on a fresh install: this file leaves rows of its own in sys_registry on
--- every run, and data/db.sql.gz has none. Read before the first of them
--- is written; "Graphics instead of the staff photos" below uses it.
-SET @seed_first_run = (SELECT COUNT(*) = 0 FROM sys_registry WHERE entry_namespace = 'netresearch-demo/seed');
+-- 1 on a fresh install: every run of this file leaves the sentinel page 9999
+-- (see "uid band sentinel" below), and data/db.sql.gz does not have it. Read
+-- before this run inserts it; "Graphics instead of the staff photos" uses it.
+SET @seed_first_run = (SELECT COUNT(*) = 0 FROM pages WHERE uid = 9999);
 
 -- =============================================================================
 -- Base records that name the company: one-time change to Lufox
@@ -165,18 +165,20 @@ SET @seed_first_run = (SELECT COUNT(*) = 0 FROM sys_registry WHERE entry_namespa
 SET @lufox_base = (SELECT COUNT(*) FROM sys_registry
                     WHERE entry_namespace = 'netresearch-demo/seed' AND entry_key = 'lufoxBaseRecords');
 
--- Footer: address, hidden company block, two link columns
+-- Footer: address, hidden company block, two link columns. 219 repeats the
+-- address of 294 and 226 the links to the imprint and the privacy page, which
+-- the theme puts below the columns in both languages: both stay hidden.
 UPDATE tt_content
    SET bodytext = '<p>Lufox Digital GmbH<br /> Nonnenstraße 11c<br /> 04229 Leipzig</p>\n<p>Tel:&nbsp;<a href="tel:+49341478420">+49 341 - 478420</a><br /> Web: <a href="https://www.lufox.de/" target="_blank">www.lufox.de</a></p>'
  WHERE @lufox_base = 0 AND uid = 294 AND pid = 1 AND CType = 'textpic';
 UPDATE tt_content
-   SET bodytext = '<h3><strong>Company</strong></h3>\n<p>Lufox Digital GmbH<br /> Nonnenstraße 11c<br /> 04229 Leipzig</p>\n<p>Tel: <a href="tel:+49341478420">+49 341 - 478420</a></p>'
+   SET hidden = 1, bodytext = '<h3><strong>Company</strong></h3>\n<p>Lufox Digital GmbH<br /> Nonnenstraße 11c<br /> 04229 Leipzig</p>\n<p>Tel: <a href="tel:+49341478420">+49 341 - 478420</a></p>'
  WHERE @lufox_base = 0 AND uid = 219 AND pid = 1 AND CType = 'text';
 UPDATE tt_content
    SET bodytext = '<h2 class="h4 mb-2"><strong>Content &amp; Page Examples</strong></h2>\n<p><a href="t3://page?uid=66">Page Layouts</a><br /> <a href="t3://page?uid=6">Content Examples</a><br /> <a href="t3://page?uid=84">Page Examples</a><br /> <a href="t3://page?uid=85">Blog</a><br /> <a href="t3://page?uid=92">Contact</a></p>'
  WHERE @lufox_base = 0 AND uid = 225 AND pid = 1 AND CType = 'text';
 UPDATE tt_content
-   SET bodytext = '<h2 class="h4 mb-2"><strong>Company</strong></h2>\n<p><a href="t3://page?uid=95">Imprint</a><br /> <a href="t3://page?uid=96">Privacy Policy</a></p>'
+   SET hidden = 1, bodytext = '<h2 class="h4 mb-2"><strong>Company</strong></h2>\n<p><a href="t3://page?uid=95">Imprint</a><br /> <a href="t3://page?uid=96">Privacy Policy</a></p>'
  WHERE @lufox_base = 0 AND uid = 226 AND pid = 1 AND CType = 'text';
 
 -- Contact page
@@ -189,10 +191,10 @@ UPDATE tt_content
 
 -- Imprint and privacy page: one sentence and the link to the company website
 UPDATE tt_content
-   SET bodytext = '<h1><strong>Imprint</strong></h1>\n<p>Lufox Digital GmbH runs this demo; see the <a href="https://www.lufox.de/impressum/">imprint on lufox.de</a> (in German).</p>'
+   SET bodytext = '<h1><strong>Imprint</strong></h1>\n<p>Lufox Digital GmbH runs this demo; see the <a href="https://www.lufox.de/en/imprint/">imprint on lufox.de</a>.</p>'
  WHERE @lufox_base = 0 AND uid = 316 AND pid = 95 AND CType = 'textpic';
 UPDATE tt_content
-   SET bodytext = '<h1><strong>Privacy Policy</strong></h1>\n<p>Lufox Digital GmbH runs this demo; see the <a href="https://www.lufox.de/datenschutz/">privacy policy on lufox.de</a> (in German).</p>'
+   SET bodytext = '<h1><strong>Privacy Policy</strong></h1>\n<p>Lufox Digital GmbH runs this demo; see the <a href="https://www.lufox.de/en/data-protection/">privacy policy on lufox.de</a>.</p>'
  WHERE @lufox_base = 0 AND uid = 317 AND pid = 96 AND CType = 'textpic';
 
 -- Overview of the extensions: the two INSERTs further down compare the header of
@@ -208,6 +210,10 @@ UPDATE tx_news_domain_model_news
    SET title = 'Lufox: websites, e-commerce and AI', path_segment = 'lufox',
        bodytext = '<p>Lufox is a digital agency in Leipzig that specialises in websites, e-commerce and AI. The company was called Netresearch DTT before it took the name Lufox.</p>\n<p>The team accompanies a project from start to finish: consultancy and strategy, UX and concept, design, development, testing, support and operations, and further development after the launch.</p>\n<p>For its AI work, Lufox cooperates with the Leipzig University of Applied Sciences (HTWK Leipzig).</p>\n<p><a href="https://www.lufox.de/en/">More about Lufox</a></p>'
  WHERE @lufox_base = 0 AND uid = 1 AND pid = 91 AND sys_language_uid = 0;
+
+-- The page "rss" holds the news feed plugin for machines, not a page to visit.
+UPDATE pages SET nav_hide = 1
+ WHERE @lufox_base = 0 AND uid = 99 AND pid = 1 AND slug = '/rss';
 
 INSERT IGNORE INTO sys_registry (entry_namespace, entry_key, entry_value)
 VALUES ('netresearch-demo/seed', 'lufoxBaseRecords', 'b:1;');
