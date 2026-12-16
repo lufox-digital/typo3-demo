@@ -1153,7 +1153,8 @@ Run these from the repo's **Actions** tab:
 ```
 compose.yml / compose.dev.yml   # production stack / dev overrides
 docker/                         # web + db images, entrypoint
-data/                           # db.sql.gz (DB seed), seed-extensions.sql, seed-falkenquell.sql, fileadmin
+data/                           # db.sql.gz (DB seed), seed-extensions.sql, seed-falkenquell.sql, fileadmin,
+                                # lufox-graphics (SVG sources of the lufox-*.webp files in fileadmin)
 packages/netresearch-demo-site  # site package: TypoScript, RTE preset, dashboard widgets/presets
 packages/falkenquell-site       # site package of the Falkenquell site
 scripts/falkenquell-seed.php    # generates data/seed-falkenquell.sql

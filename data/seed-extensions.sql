@@ -146,6 +146,11 @@ UPDATE tt_content
    SET bodytext = REPLACE(bodytext, '</strong></h4>', '</strong></h2>')
  WHERE uid IN (225, 226) AND CType = 'text' AND bodytext LIKE '%</strong></h4>%';
 
+-- 1 on a fresh install: this file leaves rows of its own in sys_registry on
+-- every run, and data/db.sql.gz has none. Read before the first of them
+-- is written; "Graphics instead of the staff photos" below uses it.
+SET @seed_first_run = (SELECT COUNT(*) = 0 FROM sys_registry WHERE entry_namespace = 'netresearch-demo/seed');
+
 -- =============================================================================
 -- Base records that name the company: one-time change to Lufox
 -- =============================================================================
@@ -284,6 +289,114 @@ UPDATE sys_file_metadata m JOIN sys_file f ON f.uid = m.file
    SET m.width = 595, m.height = 842, m.tstamp = 1797292800
  WHERE f.uid = 239 AND f.identifier = '/user_upload/images/Downloads/lufox-typo3-demo-download.pdf' AND (m.width <> 595 OR m.height <> 842);
 
+-- --- Graphics instead of the staff photos ------------------------------------
+-- Most of the photos showed the logo of the old brand. New sys_file rows and not
+-- a new file behind the old uid: files 188 and 190 had two uses each that need
+-- different graphics, and an editor may use a photo elsewhere. The SVG sources are in
+-- data/lufox-graphics/. The uids start at 9600, above the records of
+-- data/seed-falkenquell.sql; the metadata exists in English (9600 ff.) and
+-- German (9620 ff.).
+INSERT IGNORE INTO sys_file (uid, pid, tstamp, last_indexed, missing, storage, type, metadata, identifier, identifier_hash, folder_hash, extension, mime_type, name, sha1, size, creation_date, modification_date) VALUES
+(9600,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-home-carousel.webp','065612c084be4611e2782d40b9408fd591a545c7','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-home-carousel.webp','927ba7e3ac2930da86300fd2c3f27f1c3cc9c925',9870,1797292800,1797292800),
+(9601,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-home-advantages.webp','6ec59aeaa2012b9e4228213dfbffa7ac94615b77','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-home-advantages.webp','9f53b9c78bc3941f7af2e37d7d92bb724dbffe92',10772,1797292800,1797292800),
+(9602,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-page-layouts.webp','efad171113bb058deb10f2c79ef0f02c7167f9e3','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-page-layouts.webp','b181ab80f673507786c0035ac81e8b894447ee87',2434,1797292800,1797292800),
+(9603,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-content-examples.webp','e237af1402331f6ba06d82233b3fa9047e275309','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-content-examples.webp','6974e7e1ce2835a5237c9d527268e970844dffb9',9870,1797292800,1797292800),
+(9604,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-page-examples.webp','d8649caebaf84e5e820c2cd504a79e5a801b046f','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-page-examples.webp','970fa96477da93122ce9c2ec7c75dd87a09df97a',6838,1797292800,1797292800),
+(9605,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-rte-block-image.webp','d445bdfad416f3489692f9692248c16a37c13463','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-rte-block-image.webp','e739b1055fb4d6442ff3ee91154e9786170c03a2',7652,1797292800,1797292800),
+(9606,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/Home/lufox-rte-lightbox.webp','8fcc41c0b2543f225141fe71194bba452268c71f','656a9e3f204e266cfdcca8cae7eec1a54608562d','webp','image/webp','lufox-rte-lightbox.webp','fceb88eba235caa23b5461d3fd46c80c6644d3c3',9892,1797292800,1797292800),
+(9607,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-meeting.webp','72849cd1c8141d9307672ac8bf0c9629b3e3e6c2','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-meeting.webp','e022c4baa65b19b1c05332ae48970bcfeab941df',8284,1797292800,1797292800),
+(9608,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-break.webp','062a35fc2ad9f234191856c51aaa67ba2be71f21','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-break.webp','9f4769382ed41cc69d34a4ac8585022ab05b93a0',11060,1797292800,1797292800),
+(9609,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-header.webp','45d6cc21c93c7529ccb9e8be5093fa7357bfcbc0','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-header.webp','17a4cd7d86d429fb82f46e7be0cf225ed7c9801c',4796,1797292800,1797292800),
+(9610,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-strip.webp','10f84cf845e8ec37d337b5a3cf9a9eed0888bc94','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-strip.webp','cab779520f1ebe3ca271b0145889c5809ac029bd',16404,1797292800,1797292800),
+(9611,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-development.webp','6fcc4a239d7ee1060e48df7f7d04db1b1a3cecd2','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-development.webp','22885bd6499471dd5f2ed762c7d98e99cb0a620c',10658,1797292800,1797292800),
+(9612,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-integration.webp','0d28852a06c233507c56f4fe3b505f0695d82797','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-integration.webp','fcd82e0012dca0b524c9b3947bab84676cf40e86',19766,1797292800,1797292800),
+(9613,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-design.webp','b6bdaba963e50faf3bc1cdb0049078f556df8027','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-design.webp','f7f7dfd0777fd87910d79612cf67b03d5ebafe4e',18992,1797292800,1797292800),
+(9614,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-commerce.webp','fc5b47b03026929435ba20d5a9515b9a3ab27c31','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-commerce.webp','2fb7cd66dc1d751f1777461e75010f4f5072a146',12696,1797292800,1797292800),
+(9615,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-support.webp','dc83ae374e6c9741672057107fb46316cf834051','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-support.webp','ae187b600f4e7a62f94fefa9ce3fb8dff2d1a784',17084,1797292800,1797292800),
+(9616,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-operations.webp','9cdc168d77275fa4bbefa8b9ff8be74b82092bd3','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-operations.webp','49aa59bad9374b706182bb029ddf5dc0577aaa72',11058,1797292800,1797292800),
+(9617,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-content.webp','12174c3ccb030983b4b155ac330bada66ee02912','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-content.webp','276a8c5f1cb98f9eda25ccd9926f12ad8500e564',12620,1797292800,1797292800),
+(9618,0,1797292800,1797292800,0,1,2,0,'/user_upload/images/team/lufox-team-analytics.webp','c9cb1149d500a85ea06b86d1de98d12f0586d146','ab891129e4377ab3907d9a82de95b6fdf975b368','webp','image/webp','lufox-team-analytics.webp','f801e01657c71fef549f370ef66904597420977c',12554,1797292800,1797292800);
+INSERT IGNORE INTO sys_file_metadata (uid, pid, tstamp, crdate, sys_language_uid, l10n_parent, file, title, width, height, alternative) VALUES
+(9600,0,1797292800,1797292800,0,0,9600,'Background of the home page slide',2560,1708,''),
+(9620,0,1797292800,1797292800,1,9600,9600,'Hintergrund der Folie auf der Startseite',2560,1708,''),
+(9601,0,1797292800,1797292800,0,0,9601,'Background of the advantages section',2560,1708,''),
+(9621,0,1797292800,1797292800,1,9601,9601,'Hintergrund des Abschnitts mit den Vorteilen',2560,1708,''),
+(9602,0,1797292800,1797292800,0,0,9602,'Background of the page layouts slide',2560,1708,''),
+(9622,0,1797292800,1797292800,1,9602,9602,'Hintergrund der Folie zu den Seitenlayouts',2560,1708,''),
+(9603,0,1797292800,1797292800,0,0,9603,'Background of the content examples slide',2560,1708,''),
+(9623,0,1797292800,1797292800,1,9603,9603,'Hintergrund der Folie zu den Inhaltsbeispielen',2560,1708,''),
+(9604,0,1797292800,1797292800,0,0,9604,'Background of the page examples slide',2560,1708,''),
+(9624,0,1797292800,1797292800,1,9604,9604,'Hintergrund der Folie zu den Seitenbeispielen',2560,1708,''),
+(9605,0,1797292800,1797292800,0,0,9605,'Text editor with a picture',2560,1708,'Illustration of a text editor with a picture between lines of text'),
+(9625,0,1797292800,1797292800,1,9605,9605,'Texteditor mit einem Bild',2560,1708,'Illustration eines Texteditors mit einem Bild zwischen Textzeilen'),
+(9606,0,1797292800,1797292800,0,0,9606,'Enlarge a picture',2560,1708,'Enlarge the picture: a small preview next to the same picture in large size'),
+(9626,0,1797292800,1797292800,1,9606,9606,'Bild vergrößern',2560,1708,'Bild vergrößern: kleine Vorschau neben demselben Bild in groß'),
+(9607,0,1797292800,1797292800,0,0,9607,'Meeting',2560,1708,''),
+(9627,0,1797292800,1797292800,1,9607,9607,'Besprechung',2560,1708,''),
+(9608,0,1797292800,1797292800,0,0,9608,'Break',2560,1708,''),
+(9628,0,1797292800,1797292800,1,9608,9608,'Pause',2560,1708,''),
+(9609,0,1797292800,1797292800,0,0,9609,'Background of the team page slide',1800,600,''),
+(9629,0,1797292800,1797292800,1,9609,9609,'Hintergrund der Folie auf der Teamseite',1800,600,''),
+(9610,0,1797292800,1797292800,0,0,9610,'Mosaic of team topics',2500,800,''),
+(9630,0,1797292800,1797292800,1,9610,9610,'Mosaik aus Teamthemen',2500,800,''),
+(9611,0,1797292800,1797292800,0,0,9611,'Development',2560,1708,''),
+(9631,0,1797292800,1797292800,1,9611,9611,'Entwicklung',2560,1708,''),
+(9612,0,1797292800,1797292800,0,0,9612,'Integration',2560,1707,''),
+(9632,0,1797292800,1797292800,1,9612,9612,'Integration',2560,1707,''),
+(9613,0,1797292800,1797292800,0,0,9613,'Design',2560,1707,''),
+(9633,0,1797292800,1797292800,1,9613,9613,'Design',2560,1707,''),
+(9614,0,1797292800,1797292800,0,0,9614,'E-commerce',2560,1708,''),
+(9634,0,1797292800,1797292800,1,9614,9614,'E-Commerce',2560,1708,''),
+(9615,0,1797292800,1797292800,0,0,9615,'Support',2560,1707,''),
+(9635,0,1797292800,1797292800,1,9615,9615,'Support',2560,1707,''),
+(9616,0,1797292800,1797292800,0,0,9616,'Operations',2560,1707,''),
+(9636,0,1797292800,1797292800,1,9616,9616,'Betrieb',2560,1707,''),
+(9617,0,1797292800,1797292800,0,0,9617,'Content',2560,1708,''),
+(9637,0,1797292800,1797292800,1,9617,9617,'Inhalte',2560,1708,''),
+(9618,0,1797292800,1797292800,0,0,9618,'Analytics',2560,1708,''),
+(9638,0,1797292800,1797292800,1,9618,9618,'Auswertung',2560,1708,'');
+
+-- One row per reference: its uid, the photo it showed, the graphic it gets. The
+-- German pages show the same references. A reference changes only while it still
+-- holds that photo, so a picture that an editor chose stays. All of them are
+-- decorative (card pictures, backgrounds, pictures beside their own file name):
+-- empty alternative text and no title.
+DROP TEMPORARY TABLE IF EXISTS seed_photo_graphics;
+CREATE TEMPORARY TABLE seed_photo_graphics (reference INT UNSIGNED PRIMARY KEY, photo INT UNSIGNED NOT NULL, graphic INT UNSIGNED NOT NULL);
+INSERT INTO seed_photo_graphics (reference, photo, graphic) VALUES
+(185,99,9611),
+(186,98,9612),
+(187,100,9613),
+(188,97,9614),
+(189,102,9615),
+(190,101,9616),
+(191,103,9617),
+(192,104,9618),
+(196,116,9609),
+(197,117,9607),
+(198,118,9608),
+(202,122,9610),
+(257,187,9601),
+(258,188,9600),
+(259,189,9602),
+(260,190,9603),
+(261,191,9604),
+(270,117,9607),
+(271,118,9608);
+UPDATE sys_file_reference r
+  JOIN seed_photo_graphics g ON g.reference = r.uid AND g.photo = r.uid_local
+  JOIN sys_file f ON f.uid = g.graphic AND f.identifier LIKE '/user_upload/images/%/lufox-%.webp'
+   SET r.uid_local = g.graphic, r.title = '', r.alternative = '', r.tx_nrmcpagent_decorative = 1, r.tstamp = 1797292800
+ WHERE r.tablenames IN ('tt_content', 'tx_bootstrappackage_card_group_item', 'tx_bootstrappackage_carousel_item')
+   AND r.fieldname IN ('image', 'media', 'background_image');
+
+-- The replaced photos are no longer part of data/fileadmin. A fresh install has
+-- no file for their rows, so it loses the rows as well. An existing install
+-- keeps files and rows: an editor may have used them.
+DELETE m FROM sys_file_metadata m JOIN seed_photo_graphics g ON g.photo = m.file WHERE @seed_first_run = 1;
+DELETE p FROM sys_file_processedfile p JOIN seed_photo_graphics g ON g.photo = p.original WHERE @seed_first_run = 1;
+DELETE f FROM sys_file f JOIN seed_photo_graphics g ON g.photo = f.uid WHERE @seed_first_run = 1;
+
 -- =============================================================================
 -- Home page outline: one h1, and no skipped level under it
 -- =============================================================================
@@ -358,7 +471,7 @@ VALUES (400, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'RTE CKEditor Imag
 
 <h3 class="fw-bold mb-2" style="font-size: 1rem;">Block Image</h3>
 <p class="text-muted mb-2" style="font-size: 1rem;">A standalone image inserted via CKEditor — rendered with responsive srcset:</p>
-<p><img src="/fileadmin/user_upload/images/Home/CH5_7354.jpg" alt="Team photo demo" width="800" data-htmlarea-file-uid="190" data-htmlarea-file-table="sys_file"></p>
+<p><img src="/fileadmin/user_upload/images/Home/lufox-rte-block-image.webp" alt="Illustration of a text editor with a picture between lines of text" width="800" height="534" data-htmlarea-file-uid="9605" data-htmlarea-file-table="sys_file"></p>
 
 <h3 class="fw-bold mb-2 mt-4" style="font-size: 1rem;">Inline Image in Text</h3>
 <p style="font-size: 1rem;">Text can contain inline images like this <img class="image image-inline" src="/fileadmin/user_upload/images/lufox-logo.svg" alt="inline logo" width="60" data-htmlarea-file-uid="235" data-htmlarea-file-table="sys_file"> logo that flows naturally within the paragraph.</p>
@@ -380,7 +493,7 @@ ON DUPLICATE KEY UPDATE
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (601, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'text', 'Click-to-Enlarge (Lightbox) — Live Demo',
 '<p class="text-muted mb-2" style="font-size: 1rem;">Click the image below to see the zoom popup. Because this is a regular Text element, its rich text is processed by <code>lib.parseFunc_RTE</code>, so rte_ckeditor_image turns the <code>data-htmlarea-zoom</code> image into a click-to-enlarge link:</p>
-<p><img src="/fileadmin/user_upload/images/Home/CH5_7203.jpg" alt="Click to enlarge" width="400" data-htmlarea-file-uid="188" data-htmlarea-file-table="sys_file" data-htmlarea-zoom="true"></p>',
+<p><img src="/fileadmin/user_upload/images/Home/lufox-rte-lightbox.webp" alt="Enlarge the picture: a small preview next to the same picture in large size" width="400" height="267" data-htmlarea-file-uid="9606" data-htmlarea-file-table="sys_file" data-htmlarea-zoom="true"></p>',
 0, 150, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
@@ -3480,7 +3593,7 @@ VALUES (9201, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 400, 400, 'html', 'RTE
 
 <h3 class="fw-bold mb-2" style="font-size: 1rem;">Block-Bild</h3>
 <p class="text-muted mb-2" style="font-size: 1rem;">Ein eigenständiges Bild, im CKEditor eingefügt und mit responsivem srcset ausgegeben:</p>
-<p><img src="/fileadmin/user_upload/images/Home/CH5_7354.jpg" alt="Teamfoto (Demo)" width="800" data-htmlarea-file-uid="190" data-htmlarea-file-table="sys_file"></p>
+<p><img src="/fileadmin/user_upload/images/Home/lufox-rte-block-image.webp" alt="Illustration eines Texteditors mit einem Bild zwischen Textzeilen" width="800" height="534" data-htmlarea-file-uid="9605" data-htmlarea-file-table="sys_file"></p>
 
 <h3 class="fw-bold mb-2 mt-4" style="font-size: 1rem;">Inline-Bild im Text</h3>
 <p style="font-size: 1rem;">Text kann Inline-Bilder enthalten, etwa dieses <img class="image image-inline" src="/fileadmin/user_upload/images/lufox-logo.svg" alt="Inline-Logo" width="60" data-htmlarea-file-uid="235" data-htmlarea-file-table="sys_file"> Logo, das ganz normal im Absatz mitläuft.</p>
@@ -3497,7 +3610,7 @@ ON DUPLICATE KEY UPDATE
 INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent, l10n_source, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (9202, 102, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 601, 601, 'text', 'Klick zum Vergrößern (Lightbox) — Live-Demo',
 '<p class="text-muted mb-2" style="font-size: 1rem;">Ein Klick auf das Bild unten öffnet das Zoom-Popup. Weil dies ein normales Text-Element ist, läuft sein Rich Text durch <code>lib.parseFunc_RTE</code> — und erst dadurch macht rte_ckeditor_image aus dem <code>data-htmlarea-zoom</code>-Bild einen Link zum Vergrößern:</p>
-<p><img src="/fileadmin/user_upload/images/Home/CH5_7203.jpg" alt="Zum Vergrößern klicken" width="400" data-htmlarea-file-uid="188" data-htmlarea-file-table="sys_file" data-htmlarea-zoom="true"></p>',
+<p><img src="/fileadmin/user_upload/images/Home/lufox-rte-lightbox.webp" alt="Bild vergrößern: kleine Vorschau neben demselben Bild in groß" width="400" height="267" data-htmlarea-file-uid="9606" data-htmlarea-file-table="sys_file" data-htmlarea-zoom="true"></p>',
 0, 150, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
@@ -9463,6 +9576,19 @@ SELECT CONCAT('SEED-PROBLEM: ', COUNT(*),
         WHERE r.uid_local = f.uid AND r.deleted = 0)
 HAVING COUNT(*) > 0
 UNION ALL
+-- The graphics that replace the staff photos: a uid held by a foreign row, or a
+-- reference that still shows its photo.
+SELECT CONCAT('SEED-PROBLEM: sys_file ', g.graphic, ' is absent or holds a foreign file -- the graphic did not land')
+  FROM (SELECT DISTINCT graphic FROM seed_photo_graphics UNION SELECT 9605 UNION SELECT 9606) g
+  LEFT JOIN sys_file f ON f.uid = g.graphic AND f.identifier LIKE '/user_upload/images/%/lufox-%.webp'
+ WHERE f.uid IS NULL
+UNION ALL
+SELECT CONCAT('SEED-PROBLEM: sys_file_reference ', r.uid, ' still shows a replaced photo')
+  FROM sys_file_reference r
+ WHERE r.deleted = 0
+   AND r.uid_local IN (97, 98, 99, 100, 101, 102, 103, 104, 116, 117, 118, 122, 187, 188, 189, 190, 191)
+   AND r.uid IN (185, 186, 187, 188, 189, 190, 191, 192, 196, 197, 198, 202, 257, 258, 259, 260, 261, 270, 271)
+UNION ALL
 -- The two pages that gained imagery in #206 must have it: a file row, and a
 -- reference from a content element on that very page. INSERT IGNORE reports
 -- neither a uid held by a foreign row nor a reference that never landed.
@@ -9585,3 +9711,4 @@ SELECT CONCAT('SEED-PROBLEM: ',
 
 DROP TEMPORARY TABLE IF EXISTS seed_expected_pages;
 DROP TEMPORARY TABLE IF EXISTS seed_expected_content;
+DROP TEMPORARY TABLE IF EXISTS seed_photo_graphics;
