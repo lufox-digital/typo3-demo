@@ -86,7 +86,7 @@ RUN sha256sum -c /tmp/bootstrap-text-templates.sha256 \
          echo "and record the new checksum in docker/web/bootstrap-text-templates.sha256." >&2; \
          exit 1; }
 
-FROM php:8.5-fpm-alpine@sha256:c83323270caaa4ecd6c7289aea40e111bef912f2066a209a52b27bc405555035 AS runtime
+FROM php:8.5-fpm-alpine@sha256:62255a05502384823e12c0bc74adf9b02c18b697c0a3d0d769f649cb2630b3c9 AS runtime
 # Both imagick and GD are built with WebP and AVIF: TYPO3 picks its processor
 # from the install-wide setting, and core's imageFileConversionFormats can only
 # deliver a modern format if the one in use can encode it. AVIF reaches
