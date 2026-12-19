@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "356e0e832f4d4b25904e5f98be38dc7e",
+    "content-hash": "83e16c8c14b7488966d6659819f2c753",
     "packages": [
         {
             "name": "b13/ai-bots-love-markdown",
@@ -2259,16 +2259,16 @@
         },
         {
             "name": "guzzlehttp/psr7",
-            "version": "3.6.2",
+            "version": "3.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/psr7.git",
-                "reference": "508025c8526a1b38b6a00e2323e574aeab168e48"
+                "reference": "97cc897a292daba6e5d89d864d9012edb8d2d2f4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/psr7/zipball/508025c8526a1b38b6a00e2323e574aeab168e48",
-                "reference": "508025c8526a1b38b6a00e2323e574aeab168e48",
+                "url": "https://api.github.com/repos/guzzle/psr7/zipball/97cc897a292daba6e5d89d864d9012edb8d2d2f4",
+                "reference": "97cc897a292daba6e5d89d864d9012edb8d2d2f4",
                 "shasum": ""
             },
             "require": {
@@ -2360,7 +2360,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/psr7/issues",
-                "source": "https://github.com/guzzle/psr7/tree/3.6.2"
+                "source": "https://github.com/guzzle/psr7/tree/3.7.0"
             },
             "funding": [
                 {
@@ -2376,8 +2376,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T23:17:36+00:00",
-            "published-time": "2026-12-15T23:18:28+00:00"
+            "time": "2026-12-17T02:59:12+00:00",
+            "published-time": "2026-12-17T02:59:37+00:00"
         },
         {
             "name": "helgesverre/toon",
@@ -2619,16 +2619,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.10.13",
+            "version": "2.10.15",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "3c3d4c57b257654f0d582cc06585717b8bd1dd99"
+                "reference": "6834fd5fd833f721fdfe2786b91a06516a47acd9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/3c3d4c57b257654f0d582cc06585717b8bd1dd99",
-                "reference": "3c3d4c57b257654f0d582cc06585717b8bd1dd99",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/6834fd5fd833f721fdfe2786b91a06516a47acd9",
+                "reference": "6834fd5fd833f721fdfe2786b91a06516a47acd9",
                 "shasum": ""
             },
             "require": {
@@ -2718,8 +2718,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-16T03:04:03+00:00",
-            "published-time": "2026-12-16T03:08:07+00:00"
+            "time": "2026-12-18T04:09:16+00:00",
+            "published-time": "2026-12-18T04:16:28+00:00"
         },
         {
             "name": "league/config",
@@ -2806,16 +2806,16 @@
         },
         {
             "name": "league/html-to-markdown",
-            "version": "5.2.5",
+            "version": "5.2.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/html-to-markdown.git",
-                "reference": "28f003794669dd58997a480e569422f499342b0e"
+                "reference": "ef2568ed00e5d15e1bb9608a78d9d4290675f2cc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/28f003794669dd58997a480e569422f499342b0e",
-                "reference": "28f003794669dd58997a480e569422f499342b0e",
+                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/ef2568ed00e5d15e1bb9608a78d9d4290675f2cc",
+                "reference": "ef2568ed00e5d15e1bb9608a78d9d4290675f2cc",
                 "shasum": ""
             },
             "require": {
@@ -2872,7 +2872,7 @@
             ],
             "support": {
                 "issues": "https://github.com/thephpleague/html-to-markdown/issues",
-                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.2.5"
+                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.2.6"
             },
             "funding": [
                 {
@@ -2888,8 +2888,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-16T12:23:52+00:00",
-            "published-time": "2026-12-16T12:24:58+00:00"
+            "time": "2026-12-18T03:45:26+00:00",
+            "published-time": "2026-12-18T03:46:47+00:00"
         },
         {
             "name": "lochmueller/index",
@@ -3677,16 +3677,16 @@
         },
         {
             "name": "netresearch/nr-llm",
-            "version": "v0.55.4",
+            "version": "v0.55.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-llm.git",
-                "reference": "e873ec1f2718bd1eaeacc7ded134c4cd68c7e22c"
+                "reference": "40dcc7ac666ad4b8d6122a3d49b86df5bf6372c9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-llm/zipball/e873ec1f2718bd1eaeacc7ded134c4cd68c7e22c",
-                "reference": "e873ec1f2718bd1eaeacc7ded134c4cd68c7e22c",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-llm/zipball/40dcc7ac666ad4b8d6122a3d49b86df5bf6372c9",
+                "reference": "40dcc7ac666ad4b8d6122a3d49b86df5bf6372c9",
                 "shasum": ""
             },
             "require": {
@@ -3739,7 +3739,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "0.55.4",
+                    "version": "0.55.5",
                     "web-dir": ".Build/Web",
                     "extension-key": "nr_llm"
                 },
@@ -3784,8 +3784,8 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-llm/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-llm"
             },
-            "time": "2026-12-16T16:04:42+00:00",
-            "published-time": "2026-12-16T16:38:35+00:00"
+            "time": "2026-12-17T15:29:07+00:00",
+            "published-time": "2026-12-17T16:07:09+00:00"
         },
         {
             "name": "netresearch/nr-llm-compat",
@@ -5136,16 +5136,16 @@
         },
         {
             "name": "open-telemetry/api",
-            "version": "1.13.0",
+            "version": "1.14.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/opentelemetry-php/api.git",
-                "reference": "2dace793114f43ce879c15cbbd34411add11272d"
+                "reference": "e42f595438fee20ab1a8db97982d399093a5bd21"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/opentelemetry-php/api/zipball/2dace793114f43ce879c15cbbd34411add11272d",
-                "reference": "2dace793114f43ce879c15cbbd34411add11272d",
+                "url": "https://api.github.com/repos/opentelemetry-php/api/zipball/e42f595438fee20ab1a8db97982d399093a5bd21",
+                "reference": "e42f595438fee20ab1a8db97982d399093a5bd21",
                 "shasum": ""
             },
             "require": {
@@ -5172,7 +5172,7 @@
                     ]
                 },
                 "branch-alias": {
-                    "dev-main": "1.13.x-dev"
+                    "dev-main": "1.14.x-dev"
                 }
             },
             "autoload": {
@@ -5209,8 +5209,8 @@
                 "issues": "https://github.com/open-telemetry/opentelemetry-php/issues",
                 "source": "https://github.com/open-telemetry/opentelemetry-php"
             },
-            "time": "2026-11-26T01:07:02+00:00",
-            "published-time": "2026-11-26T01:12:13+00:00"
+            "time": "2026-12-17T22:27:21+00:00",
+            "published-time": "2026-12-17T22:41:47+00:00"
         },
         {
             "name": "open-telemetry/context",
