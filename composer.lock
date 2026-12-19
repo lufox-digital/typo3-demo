@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "600696c844c4328567a3841039fe9def",
+    "content-hash": "ef1eec70c4c08e99d9bf7dfbbf98025a",
     "packages": [
         {
             "name": "b13/ai-bots-love-markdown",
@@ -460,16 +460,16 @@
         },
         {
             "name": "causal/extractor",
-            "version": "2.7.0",
+            "version": "dev-feature/php-8.6",
             "source": {
                 "type": "git",
-                "url": "https://github.com/xperseguers/t3ext-extractor.git",
-                "reference": "2ecd1bd9fba82e8ce7f56dc531a09afbec62790e"
+                "url": "https://github.com/lufox-digital/t3ext-extractor.git",
+                "reference": "13eacaaf395826934bc8317e629253f7811ac621"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/xperseguers/t3ext-extractor/zipball/2ecd1bd9fba82e8ce7f56dc531a09afbec62790e",
-                "reference": "2ecd1bd9fba82e8ce7f56dc531a09afbec62790e",
+                "url": "https://api.github.com/repos/lufox-digital/t3ext-extractor/zipball/13eacaaf395826934bc8317e629253f7811ac621",
+                "reference": "13eacaaf395826934bc8317e629253f7811ac621",
                 "shasum": ""
             },
             "require": {
@@ -478,7 +478,7 @@
                 "ext-json": "*",
                 "ext-zip": "*",
                 "james-heinrich/getid3": "^1.9.29",
-                "php": ">= 8.1.0, <= 8.5.99",
+                "php": ">= 8.1.0, <= 8.6.99",
                 "typo3/cms-core": "^12 || ^13 || ^14",
                 "typo3/cms-filemetadata": "^12 || ^13 || ^14"
             },
@@ -491,16 +491,16 @@
             },
             "type": "typo3-cms-extension",
             "extra": {
+                "branch-alias": {
+                    "dev-master": "2.7.x-dev"
+                },
                 "typo3/cms": {
+                    "extension-key": "extractor",
+                    "version": "2.7.0",
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "2.7.0",
-                    "extension-key": "extractor",
                     "cms-package-dir": "{$vendor-dir}/typo3/cms"
-                },
-                "branch-alias": {
-                    "dev-master": "2.7.x-dev"
                 }
             },
             "autoload": {
@@ -508,7 +508,50 @@
                     "Causal\\Extractor\\": "Classes/"
                 }
             },
-            "notification-url": "https://packagist.org/downloads/",
+            "autoload-dev": {
+                "psr-4": {
+                    "Causal\\Extractor\\Tests\\": "Tests/"
+                }
+            },
+            "scripts": {
+                "cs": [
+                    "php-cs-fixer fix -v --dry-run --config .php-cs-fixer.php"
+                ],
+                "csfix": [
+                    "php-cs-fixer fix -v --config .php-cs-fixer.php"
+                ],
+                "test": [
+                    "./vendor/bin/phpunit -c Tests/phpunit.xml.dist"
+                ],
+                "stan": [
+                    "./vendor/bin/phpstan analyse --memory-limit=1G"
+                ],
+                "extension-create-libs": [
+                    "mkdir -p Libraries/temp",
+                    "[ -f $HOME/.composer/vendor/bin/phar-composer ] || composer global require clue/phar-composer",
+                    "if [ ! -f Libraries/getid3.phar ]; then cd Libraries/temp && composer require james-heinrich/getid3=^1.9.29 && composer config classmap-authoritative true && composer config prepend-autoloader false && composer dump-autoload; fi",
+                    "[ -f Libraries/getid3.phar ] || $HOME/.composer/vendor/bin/phar-composer build Libraries/temp/ Libraries/getid3.phar",
+                    "chmod -x Libraries/*.phar",
+                    "rm -rf Libraries/temp"
+                ],
+                "extension-build": [
+                    "@extension-create-libs"
+                ],
+                "extension-release": [
+                    "@extension-build",
+                    "rm -rf .github",
+                    "rm -rf public",
+                    "rm -rf var",
+                    "rm -rf vendor",
+                    "rm -rf Tests/",
+                    "rm -f composer.lock",
+                    "rm .gitignore",
+                    "rm -f .php-cs-fixer.cache.php"
+                ],
+                "extension-clean": [
+                    "rm -rf Libraries"
+                ]
+            },
             "license": [
                 "GPL-2.0-or-later"
             ],
@@ -523,14 +566,14 @@
             "description": "Metadata and content analysis service - This extension detects and extracts metadata (EXIF / IPTC / XMP / ...) from potentially thousand different file types (such as MS Word/Powerpoint/Excel documents, PDF and images) and bring them automatically and natively to TYPO3 when uploading assets. Also reads Content Credentials (C2PA), e.g., to detect AI-generated images. Works with built-in PHP functions but takes advantage of Apache Tika and other external tools for enhanced metadata extraction.",
             "keywords": [
                 "Content Analysis",
+                "EXIF",
+                "FAL",
+                "ID3",
                 "IPTC",
+                "Metadata",
                 "TYPO3 CMS",
-                "exif",
-                "fal",
-                "id3",
-                "metadata",
-                "tika",
-                "xmp"
+                "Tika",
+                "XMP"
             ],
             "support": {
                 "docs": "https://docs.typo3.org/p/causal/extractor/main/en-us/",
@@ -539,16 +582,15 @@
             },
             "funding": [
                 {
-                    "url": "https://www.paypal.me/xperseguers/10",
-                    "type": "custom"
+                    "type": "github",
+                    "url": "https://github.com/xperseguers"
                 },
                 {
-                    "url": "https://github.com/xperseguers",
-                    "type": "github"
+                    "type": "custom",
+                    "url": "https://www.paypal.me/xperseguers/10"
                 }
             ],
-            "time": "2026-12-12T13:33:37+00:00",
-            "published-time": "2026-12-12T13:43:13+00:00"
+            "time": "2026-12-19T07:25:54+00:00"
         },
         {
             "name": "centamiv/vektor",
@@ -11567,21 +11609,21 @@
         },
         {
             "name": "thieleundklose/autotranslate",
-            "version": "v3.7.0",
+            "version": "dev-feature/php-8.6",
             "source": {
                 "type": "git",
-                "url": "https://github.com/thieleundklose/tk-typo3-autotranslate.git",
-                "reference": "2e07658da69c06b85c911ea85a345f9f9580ff69"
+                "url": "https://github.com/lufox-digital/tk-typo3-autotranslate.git",
+                "reference": "42dc2d56a9216dc929dbd5723a78abf206ef6e29"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thieleundklose/tk-typo3-autotranslate/zipball/2e07658da69c06b85c911ea85a345f9f9580ff69",
-                "reference": "2e07658da69c06b85c911ea85a345f9f9580ff69",
+                "url": "https://api.github.com/repos/lufox-digital/tk-typo3-autotranslate/zipball/42dc2d56a9216dc929dbd5723a78abf206ef6e29",
+                "reference": "42dc2d56a9216dc929dbd5723a78abf206ef6e29",
                 "shasum": ""
             },
             "require": {
                 "deeplcom/deepl-php": "^1.5",
-                "php": ">= 8.1 <= 8.5.99",
+                "php": ">= 8.1 <= 8.6.99",
                 "typo3/cms-core": "^12.4 || ^13.4 || ^14.0"
             },
             "replace": {
@@ -11593,9 +11635,9 @@
             "type": "typo3-cms-extension",
             "extra": {
                 "typo3/cms": {
+                    "cms-package-dir": "{$vendor-dir}/typo3/cms",
                     "web-dir": ".Build/public",
-                    "extension-key": "autotranslate",
-                    "cms-package-dir": "{$vendor-dir}/typo3/cms"
+                    "extension-key": "autotranslate"
                 }
             },
             "autoload": {
@@ -11603,7 +11645,30 @@
                     "ThieleUndKlose\\Autotranslate\\": "Classes"
                 }
             },
-            "notification-url": "https://packagist.org/downloads/",
+            "autoload-dev": {
+                "psr-4": {
+                    "ThieleUndKlose\\Autotranslate\\Tests\\": "Tests"
+                }
+            },
+            "scripts": {
+                "post-autoload-dump": [
+                    "TYPO3\\TestingFramework\\Composer\\ExtensionTestEnvironment::prepare"
+                ],
+                "ci:lint:php": [
+                    "find . -path './.Build' -prune -o -path './Resources/Vendor' -prune -o -path './var' -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l"
+                ],
+                "ci:test:php:unit": [
+                    "phpunit --configuration Build/UnitTests.xml"
+                ],
+                "ci:test:php:functional": [
+                    "phpunit --configuration Build/FunctionalTests.xml"
+                ],
+                "ci:test": [
+                    "@ci:test:php:unit",
+                    "@ci:test:php:functional",
+                    "@ci:lint:php"
+                ]
+            },
             "license": [
                 "GPL-2.0-or-later"
             ],
@@ -11617,11 +11682,9 @@
             ],
             "description": "This extension provides automatic translation of pages and content elements via DeepL API.",
             "support": {
-                "issues": "https://github.com/thieleundklose/tk-typo3-autotranslate/issues",
-                "source": "https://github.com/thieleundklose/tk-typo3-autotranslate/tree/v3.7.0"
+                "source": "https://github.com/lufox-digital/tk-typo3-autotranslate/tree/feature/php-8.6"
             },
-            "time": "2026-12-15T22:04:23+00:00",
-            "published-time": "2026-12-15T22:26:13+00:00"
+            "time": "2026-12-19T07:25:57+00:00"
         },
         {
             "name": "typo3/class-alias-loader",
@@ -14126,18 +14189,33 @@
         }
     ],
     "packages-dev": [],
-    "aliases": [],
+    "aliases": [
+        {
+            "package": "causal/extractor",
+            "version": "dev-feature/php-8.6",
+            "alias": "2.7.0",
+            "alias_normalized": "2.7.0.0"
+        },
+        {
+            "package": "thieleundklose/autotranslate",
+            "version": "dev-feature/php-8.6",
+            "alias": "3.7.0",
+            "alias_normalized": "3.7.0.0"
+        }
+    ],
     "minimum-stability": "stable",
     "stability-flags": {
+        "causal/extractor": 20,
         "netresearch/falkenquell-site": 20,
-        "netresearch/typo3-demo-site": 20
+        "netresearch/typo3-demo-site": 20,
+        "thieleundklose/autotranslate": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {},
     "platform-dev": {},
     "platform-overrides": {
-        "php": "8.5"
+        "php": "8.6"
     },
     "plugin-api-version": "2.11.0"
 }

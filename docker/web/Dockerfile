@@ -63,7 +63,7 @@ RUN sha256sum -c /tmp/bootstrap-text-templates.sha256 \
          echo "and record the new checksum in docker/web/bootstrap-text-templates.sha256." >&2; \
          exit 1; }
 
-FROM php:8.5-fpm-alpine@sha256:63f9ff562ce08e04f67ea19cf55d278e27a2995d0b452528f339627a74af2c7f AS runtime
+FROM php:8.6-fpm-alpine@sha256:c4b07d9447585a52c9a8436ef86b416be68c9ba69cc6cfc174ad5a274be76499 AS runtime
 # Both imagick and GD are built with WebP and AVIF: TYPO3 picks its processor
 # from the install-wide setting, and core's imageFileConversionFormats can only
 # deliver a modern format if the one in use can encode it. AVIF reaches
@@ -77,6 +77,10 @@ FROM php:8.5-fpm-alpine@sha256:63f9ff562ce08e04f67ea19cf55d278e27a2995d0b452528f
 # The encoders were originally added for nr_image_optimize. They stay after its
 # removal because core's conversion needs exactly the same thing — the WebP
 # delivery the build asserts comes from core.
+#
+# On PHP 8.6 the stable phpredis 6.3.0 and imagick 3.8.1 do not compile.
+# phpredis 6.4.0RC3 and imagick commit 6e058f2 on master do. Return to
+# stable releases once phpredis 6.4.0 and an imagick release support 8.6.
 RUN --mount=type=bind,from=ghcr.io/php/pie:1.6.4-bin@sha256:884a8acc7c2ead5091d93aa584d2af7f339ece214071c0abc80e0dae29093747,source=/pie,target=/usr/local/bin/pie \
     apk add --no-cache --virtual .build-deps \
         freetype-dev libjpeg-turbo-dev libpng-dev libzip-dev icu-dev linux-headers \
@@ -87,7 +91,7 @@ RUN --mount=type=bind,from=ghcr.io/php/pie:1.6.4-bin@sha256:884a8acc7c2ead5091d9
         ffmpeg poppler-utils chromium font-liberation nodejs ghostscript \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp --with-avif \
     && docker-php-ext-install -j$(nproc) gd intl mysqli pcntl pdo_mysql zip exif \
-    && pie install --no-interaction phpredis/phpredis imagick/imagick \
+    && pie install --no-interaction 'phpredis/phpredis:^6.4@RC' 'imagick/imagick:dev-master#6e058f221ce6e51173608b99da6e47e45b621934' \
     && docker-php-ext-enable redis imagick \
     && apk del .build-deps
 # opcache.validate_timestamps stays at PHP's default (on, every 2 s). php-fpm
