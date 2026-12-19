@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "83e16c8c14b7488966d6659819f2c753",
+    "content-hash": "55c35bbc7f102f8777733700021322ac",
     "packages": [
         {
             "name": "b13/ai-bots-love-markdown",
@@ -3114,21 +3114,21 @@
         },
         {
             "name": "mfd/ai-filemetadata",
-            "version": "1.7.0",
+            "version": "1.7.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/marketing-factory/ai-filemetadata.git",
-                "reference": "060d69907ff2162461b0a48c36d2bb6cc00554f2"
+                "reference": "931992aef4d768a8b2c23bd1a99d3f1ca502ab8f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/marketing-factory/ai-filemetadata/zipball/060d69907ff2162461b0a48c36d2bb6cc00554f2",
-                "reference": "060d69907ff2162461b0a48c36d2bb6cc00554f2",
+                "url": "https://api.github.com/repos/marketing-factory/ai-filemetadata/zipball/931992aef4d768a8b2c23bd1a99d3f1ca502ab8f",
+                "reference": "931992aef4d768a8b2c23bd1a99d3f1ca502ab8f",
                 "shasum": ""
             },
             "require": {
                 "ext-intl": "*",
-                "openai-php/client": "^v0.20.1",
+                "openai-php/client": "^v0.22.0",
                 "php": ">=8.2",
                 "typo3/cms-core": "^12 || ^13 || ^14"
             },
@@ -3182,10 +3182,10 @@
             ],
             "support": {
                 "issues": "https://github.com/marketing-factory/ai-filemetadata/issues",
-                "source": "https://github.com/marketing-factory/ai-filemetadata/tree/1.7.0"
+                "source": "https://github.com/marketing-factory/ai-filemetadata/tree/1.7.2"
             },
-            "time": "2026-11-19T16:04:23+00:00",
-            "published-time": "2026-11-19T16:04:59+00:00"
+            "time": "2026-12-16T09:07:52+00:00",
+            "published-time": "2026-12-16T09:08:14+00:00"
         },
         {
             "name": "netresearch/contexts",
@@ -5273,16 +5273,16 @@
         },
         {
             "name": "openai-php/client",
-            "version": "v0.20.1",
+            "version": "v0.22.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/openai-php/client.git",
-                "reference": "de32ca459d5810d3c80989bc16fb0412f5095ae4"
+                "reference": "23e1da353c02a39be03980ae968fba802cf70555"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/openai-php/client/zipball/de32ca459d5810d3c80989bc16fb0412f5095ae4",
-                "reference": "de32ca459d5810d3c80989bc16fb0412f5095ae4",
+                "url": "https://api.github.com/repos/openai-php/client/zipball/23e1da353c02a39be03980ae968fba802cf70555",
+                "reference": "23e1da353c02a39be03980ae968fba802cf70555",
                 "shasum": ""
             },
             "require": {
@@ -5344,7 +5344,7 @@
             ],
             "support": {
                 "issues": "https://github.com/openai-php/client/issues",
-                "source": "https://github.com/openai-php/client/tree/v0.20.1"
+                "source": "https://github.com/openai-php/client/tree/v0.22.0"
             },
             "funding": [
                 {
@@ -5360,8 +5360,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-07-20T11:03:21+00:00",
-            "published-time": "2026-07-20T11:03:52+00:00"
+            "time": "2026-10-31T15:12:58+00:00",
+            "published-time": "2026-10-31T15:13:27+00:00"
         },
         {
             "name": "opis/json-schema",
