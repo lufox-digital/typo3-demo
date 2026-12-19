@@ -1,5 +1,5 @@
 {
-    "_hash": "63326d79d9e01b08a43c413329a6b9c0ff6617162290b71b044f87e714265480",
+    "_hash": "e3908d85bd24b26c0292870f29710ccf8bbdaaab4eb493af1bfa6200391fd765",
     "patches": {
         "b13/ai-label": [
             {
@@ -19,28 +19,6 @@
                 "description": "Bootstrap Package indexing: read an item's or element's field only where the record's type has it; Record::get() throws for a field outside the type (a carousel item of type \"header\" has no bodytext, one of type \"image\" no subheader), and the throw dropped the whole page from the index",
                 "url": "patches/lochmueller-index-bootstrap-package-optional-fields.patch",
                 "sha256": "b3f11fb9d301bf72691dea7a8840e4295530f8fd02054769625ff737c38de377",
-                "depth": 1,
-                "extra": {
-                    "provenance": "root"
-                }
-            }
-        ],
-        "mfd/ai-filemetadata": [
-            {
-                "package": "mfd/ai-filemetadata",
-                "description": "Import ApplicationType from TYPO3\\CMS\\Core\\Http (1.6.3+ imports a class that does not exist) and skip the frontend check when there is no request, as on the CLI; a failed generation is logged as a warning instead of failing the upload",
-                "url": "patches/mfd-ai-filemetadata-application-type.patch",
-                "sha256": "b1d1059d54d93be4269b8da8c90bffb96f03a865b0dd8d557840290eaf0dfa2d",
-                "depth": 1,
-                "extra": {
-                    "provenance": "root"
-                }
-            },
-            {
-                "package": "mfd/ai-filemetadata",
-                "description": "FalAdapter::localizeFile(): log DataHandler errors as a warning instead of DebuggerUtility::var_dump(), which wrote HTML into the AJAX upload response; the exception stays",
-                "url": "patches/mfd-ai-filemetadata-fal-adapter-log.patch",
-                "sha256": "c1be0f371bdbec1dce6ce7da21de2f2360855612f6f3f2add01386acd09c23bb",
                 "depth": 1,
                 "extra": {
                     "provenance": "root"
