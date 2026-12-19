@@ -84,10 +84,9 @@ update: ## Update code without purging data
 	# `extension:setup`, which the web entrypoint calls on every container start
 	# (the `up` above) and which this target calls again further down: TYPO3
 	# 14.3's PackageSetup applies the add, change, create_table and change_table
-	# suggestions and never drops. A `database:updateschema` line stood here
-	# until 2026-10; that command comes from typo3-console, which this project
-	# does not install, so it printed "There are no commands defined in the
-	# database namespace" and the `|| true` hid it on every deploy.
+	# suggestions and never drops. `database:updateschema` is no substitute: it
+	# comes from typo3-console, which this project does not install, and prints
+	# "There are no commands defined in the database namespace".
 	# Three steps in a cycle, and the order is the whole point:
 	#
 	#   seed      creates be_users 991 and its group — the identity
@@ -98,10 +97,10 @@ update: ## Update code without purging data
 	#             secret, which it can only do once the secret exists AND
 	#             api_key is non-empty
 	#
-	# Provisioning first looked right — the grant is conditional on api_key —
-	# but the actor it needs is created by the very step that was supposed to
-	# follow it. The deploy said so plainly: "Technical actor uid 991 does not
-	# resolve to a non-deleted be_users record". The seed is idempotent and
+	# Provisioning first is not enough, although the grant is conditional on
+	# api_key: the actor it needs is created by the seed. Without a seed run
+	# before it, the deploy reports "Technical actor uid 991 does not resolve to a
+	# non-deleted be_users record". The seed is idempotent and
 	# takes well under a second, so running it on both sides of the
 	# provisioning is cheaper than splitting it.
 	$(MAKE) seed-extensions
@@ -174,8 +173,8 @@ install-usecase-packs: ## Install the nr-llm use-case packs this instance demons
 	@# The Repurpose job form's five selectors — audience, tone of voice,
 	@# persona, layout, style — read nr-llm prompt snippets by tag. A seeded
 	@# instance has none, so every one of them reads "(none)" and the steering
-	@# the form advertises is invisible. Somebody used to fix that by hand in
-	@# the Snippets module, which no reset survived and nothing reproduced.
+	@# the form advertises is invisible. A fix by hand in the Snippets module
+	@# survives no reset, and nothing reproduces it.
 	@#
 	@# nrllm:usecasepack:install writes through the same installer the Use Case
 	@# Packs module uses: it creates only what is missing, so a second run is a
@@ -211,9 +210,9 @@ provision-llm-key: ## Store $OPENAI_API_KEY in the vault and point the OpenAI pr
 	@# Without this the demo has no LLM at all: the sanitized dump ships
 	@# tx_nrllm_provider.api_key empty by design (export-seed-sanitized.sh clears
 	@# it and drops tx_nrvault_secret), so every AI module fails with "API key
-	@# identifier is required for provider OpenAI" until something sets it. That
-	@# something used to be a human clicking through the backend, which no reset
-	@# survived and nothing reproduced.
+	@# identifier is required for provider OpenAI" until something sets it. A
+	@# setting made by hand in the backend survives no reset, and nothing
+	@# reproduces it.
 	@#
 	@# The value is passed on stdin and never as an argument: /proc is readable
 	@# inside the container, so an argv secret is visible to every process there.

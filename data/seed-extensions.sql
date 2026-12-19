@@ -72,11 +72,11 @@ VALUES (101, 1, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'Extensions', '/extensions',
 -- =============================================================================
 -- Let the home page be indexed
 -- =============================================================================
--- Removing `page.meta.robots = NOINDEX,NOFOLLOW` from the site set was
+-- Leaving `page.meta.robots = NOINDEX,NOFOLLOW` out of the site set is
 -- necessary and not sufficient. EXT:seo emits the tag from the page record
 -- itself — MetaTagGenerator:136-141 writes `robots` whenever no_index or
 -- no_follow is set — and the Introduction Package ships its root page with
--- both, so the home page kept declaring noindex,nofollow with no TypoScript
+-- both, so the home page declares noindex,nofollow with no TypoScript
 -- involved.
 --
 -- Measured on data/db.sql.gz: 4 of 110 pages carry the pair, and none of them
@@ -1315,8 +1315,6 @@ ON DUPLICATE KEY UPDATE
 INSERT IGNORE INTO fe_users (uid, pid, tstamp, crdate, username, password, usergroup, name, email, disable, deleted)
 VALUES (2, 2, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'demo', '$argon2i$v=19$m=65536,t=4,p=1$L2kzRUEvbEdCbk5mWlViNA$2E5UgTQxfndqZIrMAKJHjuJvB9tQphrK/yCGsX7UQao', '1', 'Demo User', 'demo@example.com', 0, 0);
 
--- Demo credentials hint removed — info is already in the login showcase Content Block
-
 -- =============================================================================
 -- Landing Page Generator — wizard templates (tx_nrlandingpage_domain_model_template)
 -- pid=0 per the extension docs; omitted columns use their schema defaults
@@ -1742,9 +1740,9 @@ WHERE deleted = 0 AND cost_input = 0 AND cost_output = 0;
 -- The whole versioned family went the same way -- gpt-5-chat-latest,
 -- gpt-5.1-chat-latest and gpt-5.2-chat-latest all return the same 404.
 --
--- The obvious successor is the unversioned alias 'chat-latest', and that was
--- the first correction here. It was wrong for THIS installation, which only
--- became visible by running nr-llm's own pipeline instead of a bare API call:
+-- The obvious successor is the unversioned alias 'chat-latest', and it is
+-- wrong for THIS installation, which only shows when nr-llm's own pipeline runs
+-- instead of a bare API call:
 --   ProviderResponseException: Unsupported value: 'temperature' does not
 --   support 0.7 with this model. Only the default (1) value is supported.
 -- Answering a plain call and serving this installation are different claims.
@@ -2086,7 +2084,7 @@ WHERE s.deleted = 0
 --      the dump, and says why it does not act on the live instance:
 --      "Publishing or discarding a workspace is an editorial decision on the
 --      live instance; a seed for a fresh install must carry neither."
---      That decision has now been made: discard.
+--      The decision for this demo is to discard it.
 --
 --      What it fixes: page 119 "Daten" is a sysfolder that exists only in
 --      workspace 1 and was never published. Its rootline is NOT structurally
@@ -2109,13 +2107,11 @@ WHERE s.deleted = 0
 --      Idempotent by construction: a DELETE with this WHERE is a no-op once the
 --      rows are gone.
 --
---      Narrowed since: the demo now keeps one workspace of its own (step
---      3c3), where editors and the AI chat leave drafts on purpose. The purge
---      therefore removes what belongs to NO existing workspace -- the leftover
---      rows of the discarded one, on a database that still carries them -- and
---      leaves the drafts of the seeded workspace alone. On the live demo the
---      leftovers were already gone (the purge ran on every deploy since), so
---      this changes nothing there except that drafts now survive a deploy.
+--      The demo keeps one workspace of its own (step 3c3), where editors and
+--      the AI chat leave drafts on purpose. The purge therefore removes what
+--      belongs to NO existing workspace -- the leftover rows of the discarded
+--      one, on a database that still carries them -- and leaves the drafts of
+--      the seeded workspace alone, so they survive a deploy.
 --      Step 3c3 creates the workspace before this runs, so its rows count as
 --      belonging to one.
 -- 3c3) The demo workspace "Entwurf".
@@ -2711,8 +2707,8 @@ VALUES (158, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'AI Search', '/extensions/
 -- can still preview the page (hidden pages render in BE preview), which is enough
 -- to demo the feature. hidden = 1 is re-asserted on every run by the re-assert
 -- block at the end of this file (seed_expected_pages carries hidden = 1 for
--- uid 158); the standalone UPDATE that used to sit here was removed so there is
--- exactly one place that states the intended state of this record.
+-- uid 158), and no statement here repeats it, so there is exactly one place
+-- that states the intended state of this record.
 
 INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES (602, 158, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '',
@@ -2855,8 +2851,6 @@ ON DUPLICATE KEY UPDATE uid = uid;
 -- Records of the tables tx_contexts_* and tx_nrtextdb_* are NOT seeded here.
 -- They live in docker/web/entrypoint.sh, next to the lochmueller/index
 -- configuration row, after `typo3 extension:setup` has created those tables.
--- They were moved there while the entrypoint imported this file before
--- extension:setup on a first boot; it now imports it after.
 
 -- =============================================================================
 -- Contexts (netresearch/contexts)
@@ -2866,14 +2860,11 @@ ON DUPLICATE KEY UPDATE uid = uid;
 -- silently created nothing and ?id=159 answered 404 while 160-162 rendered, so
 -- this page moved to uid 164.
 --
--- The hand-written statements that used to sit here (a uid-only
--- DELETE ... WHERE uid = 164 AND deleted = 1, a re-assert of the page, and the
--- re-point of 605-607 / pages 179 off the abandoned pid 159) were folded into
--- the generic re-assert block at the end of this file, which does the same for
--- EVERY seeded record instead of only this one. The DELETE is gone entirely: a
--- soft-deleted own page is now restored by the re-assert (deleted = 0, scoped to
--- our slug), and a FOREIGN soft-deleted row at uid 164 is no longer dropped —
--- it is reported as SEED-PROBLEM instead.
+-- The generic re-assert block at the end of this file keeps this page in
+-- place, as it does for EVERY seeded record: it re-asserts the page, re-points
+-- 605-607 / pages 179 off the abandoned pid 159, restores a soft-deleted own
+-- page (deleted = 0, scoped to our slug), and reports a FOREIGN soft-deleted
+-- row at uid 164 as SEED-PROBLEM instead of deleting it.
 
 INSERT IGNORE INTO pages (uid, pid, tstamp, crdate, title, slug, doktype, sorting, hidden, deleted)
 VALUES (164, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'Contexts', '/extensions/contexts', 1, 1000, 0, 0);
@@ -3164,7 +3155,7 @@ ON DUPLICATE KEY UPDATE
 -- =============================================================================
 -- German translations (sys_language_uid = 1)
 -- =============================================================================
--- The site now serves a second language (config/sites/default/config.yaml:
+-- The site serves a second language (config/sites/default/config.yaml:
 -- languageId 1, base /de/, fallbackType "fallback" onto languageId 0). Without
 -- translated records that language switcher would be decorative, so the four
 -- new demo pages are translated in full and a set of prominent existing pages
@@ -3601,7 +3592,7 @@ ON DUPLICATE KEY UPDATE
 
 -- --- German translations of the remaining extension pages -------------------
 -- Eleven more extension pages (102-109, 111, 157, 158) and the fourteen content
--- elements on them get a German counterpart, so /de/ no longer falls back to
+-- elements on them get a German counterpart, so /de/ does not fall back to
 -- English on the extension detail pages.
 --
 -- uids come from the reserved 9000-9998 band described at the head of this file
@@ -8183,10 +8174,9 @@ UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="backgro
 </div>', hidden = 0, deleted = 0 WHERE uid = 9516 AND pid = 107;
 
 
--- The two browser-ai plugin blocks carry their own <h1>, which was correct
--- while they were the top of their page. The header above them now holds it,
--- so they become the section heading they actually are. Styling is unchanged:
--- the class already pinned the visual size at h3.
+-- The two browser-ai plugin blocks carry their own <h1>, but the header above
+-- them holds the page's <h1>, so they become the section heading they actually
+-- are. Styling is unchanged: the class already pinned the visual size at h3.
 UPDATE tt_content SET bodytext = REPLACE(REPLACE(bodytext,
        '<h1 class="h3 fw-bold mb-3">', '<h2 class="h3 fw-bold mb-3">'),
        '</h1>', '</h2>')
@@ -8230,14 +8220,14 @@ UPDATE tt_content SET bodytext = REPLACE(REPLACE(bodytext,
 -- carries the multi-KB demo markup, and a second copy here would both double the
 -- size of this file and give the same text two places to drift apart. It is
 -- re-asserted at its INSERT instead, by the ON DUPLICATE KEY UPDATE clause each
--- bodytext-carrying INSERT now ends with, which keeps the markup stated exactly
+-- bodytext-carrying INSERT ends with, which keeps the markup stated exactly
 -- once. That clause guards the assignment more tightly than this block guards
 -- its own: the existing row must already agree on pid, CType AND header, where
 -- the content re-assert below matches on uid and pid alone. So a foreign row
 -- occupying one of our uids keeps its own bodytext and is reported below
 -- instead. One consequence is worth stating outright: a bodytext edited in the
--- backend is now overwritten on the next deploy, exactly as an edited title or
--- slug already was.
+-- backend is overwritten on the next deploy, exactly as an edited title or
+-- slug is.
 --
 -- The one gap that leaves: a row still sitting on its legacy_pid (see below) is
 -- not yet on the pid the INSERT names, so its bodytext is only re-asserted on
@@ -8246,9 +8236,9 @@ UPDATE tt_content SET bodytext = REPLACE(REPLACE(bodytext,
 --
 -- Both manifests are created from the table they are matched against, so their
 -- string columns (slug, title, CType, header, ...) carry that table's collation.
--- pages and tt_content are utf8mb4_unicode_ci today, as was the name these
--- manifests used to pin; created from the tables, they stay right the day that
--- changes and on the reversed layout the validate job builds. See
+-- pages and tt_content are utf8mb4_unicode_ci today; created from the tables,
+-- the manifests stay right the day that changes and on the reversed layout the
+-- validate job builds. See
 -- seed_owned_skill above. The column list of each SELECT is the positional
 -- order of its INSERT ... VALUES below.
 --
@@ -8594,10 +8584,8 @@ UPDATE tt_content c
 -- Anyone who can trigger it can already edit those same fields by hand, without
 -- an approval step and without the field limit. The blast radius does not grow.
 --
--- set_file_alternative_text was deliberately NOT enabled here at first: one
--- writing tool at a time, so a surprise has an unambiguous cause. Step 8c
--- below enables every editorial writer now that each has been exercised on the
--- demo (NEXT-155, NEXT-158, NEXT-160).
+-- Step 8c below enables the other editorial writers, set_file_alternative_text
+-- among them, each exercised on the demo first (NEXT-155, NEXT-158, NEXT-160).
 --
 -- ON DUPLICATE KEY UPDATE is safe on this table: tool_name carries a UNIQUE key
 -- (unlike be_users.username, where the same pattern once created a second row).
@@ -8627,11 +8615,10 @@ ON DUPLICATE KEY UPDATE
 
 -- 8c. Every editorial writer, and the group that gates them (NEXT-160)
 --
--- The file tools used to be switched on by the "Instance Remediation"
--- workflow only, so a Fresh Install lost them and an editorial run on the demo
--- (NEXT-158) stopped at the first file (NEXT-155, NEXT-157). The remaining
--- writers of nr-llm 0.35 - a connected translation, a move - were never
--- enabled anywhere. This block turns every writer on at every boot. Same
+-- A writer switched on only by the "Instance Remediation" workflow is lost on
+-- a Fresh Install, and an editorial run on the demo (NEXT-158) then stops at
+-- the first file (NEXT-155, NEXT-157). This block turns every writer of nr-llm
+-- 0.35 on at every boot: the file tools, a connected translation, a move. Same
 -- defence as above: each writes as the acting user through the DataHandler,
 -- each stops at a human approval, each reads its row back.
 --
@@ -8695,8 +8682,8 @@ ON DUPLICATE KEY UPDATE
 --
 -- nr-llm 0.36 added six writers for existing content (ADR-198, ADR-199), and
 -- 0.37 added fetch_external_url (ADR-202). Every one of them ships disabled,
--- and none was enabled here, so the demo chat could neither change nor
--- publish an existing element nor read a web page. Same defence as 8c: each
+-- so without this block the demo chat can neither change nor publish an
+-- existing element nor read a web page. Same defence as 8c: each
 -- writer writes as the acting user through the DataHandler, stops at a human
 -- approval and reads its row back. fetch_external_url stops at an approval on
 -- every call as well, because the URL itself carries data out; it reaches
@@ -8958,11 +8945,11 @@ DELETE FROM sys_file_processedfile
    AND identifier <> '';
 
 -- --- The screenshots as FAL rows ----------------------------------------------
--- Until now the imagery on the extension pages existed only in data/db.sql.gz:
--- the sys_file, sys_file_metadata and sys_file_reference rows, and the six
--- `image` content elements that hold the references, were nowhere in this file.
--- A page repaired or rebuilt from the seed therefore came back without its
--- screenshots, and nothing said so (#198).
+-- The imagery on the extension pages is stated here and not only in
+-- data/db.sql.gz: the sys_file, sys_file_metadata and sys_file_reference rows,
+-- and the six `image` content elements that hold the references. Without them a
+-- page repaired or rebuilt from the seed comes back without its screenshots, and
+-- nothing says so (#198).
 --
 -- These are INSERT IGNORE, so an installation that already has the rows is
 -- untouched and the UPDATEs further down still re-assert the checksums. The
@@ -9181,7 +9168,7 @@ UPDATE tt_content
 -- --- Refreshed extension screenshots -----------------------------------------
 -- The files under data/fileadmin/user_upload/images/extensions/ were re-captured
 -- against a 14.3.5 instance running this very seed. The entrypoint owns that
--- directory now, so a deploy overwrites the old files; these rows make the FAL
+-- directory, so a deploy overwrites the old files; these rows make the FAL
 -- index agree with what is on disk, and drop the derived WebP so it is rebuilt
 -- from the new source instead of being served from the old one.
 --
@@ -9198,7 +9185,7 @@ UPDATE tt_content
 --                                       auto-detected Relying Party ID, which on
 --                                       a local container reads "localhost:<port>"
 --
--- The three vault captures WERE excluded for the same reason and that was wrong.
+-- The three vault captures are refreshed: that reason does not hold for them.
 -- The two Security Readiness findings ([BE][lockSSL] unset, master key derived
 -- from the encryption key) are not container artefacts: neither is configured
 -- anywhere in this repository or in the built image, so the live instance
@@ -9228,8 +9215,8 @@ UPDATE sys_file SET sha1 = 'b58fced6b05e7456036fa72bd55ed0c69fa51982', size = 22
 UPDATE sys_file SET sha1 = '570c24da07d8dd301be229ef66da8b580d336b9f', size = 283325, tstamp = 1787040000, modification_date = 1787040000 WHERE uid = 287 AND name = 'vault-AuditLog.png';
 UPDATE sys_file SET sha1 = '5ef9bb0f7e881495e92a2ded9279d798712ca7a5', size = 230999, tstamp = 1787040000, modification_date = 1787040000 WHERE uid = 288 AND name = 'vault-SecretsList.png';
 UPDATE sys_file SET sha1 = 'cd14e00a432e9d758291714ec99071d96a99996b', size = 198302, tstamp = 1787040000, modification_date = 1787040000 WHERE uid = 289 AND name = 'vault-VaultOverview.png';
--- The TextDb capture was retaken on 2026-11-06: nr_textdb 4.2.0 moved its module from
--- the old "Netresearch" group to Content > TextDb, which the 2026-08-18 capture still showed.
+-- The TextDb capture dates from 2026-11-06 and shows the module under Content > TextDb,
+-- where nr_textdb 4.2.0 puts it.
 UPDATE sys_file SET sha1 = 'ec77bf1411edbcf032d5b8b081645b5408737775', size = 81291,  tstamp = 1793923200, modification_date = 1793923200 WHERE uid = 9001 AND name = 'textdb-backend-module.png';
 
 DELETE FROM sys_file_processedfile WHERE original IN (278, 279, 280, 281, 282, 283, 284, 285, 287, 288, 289, 9001);

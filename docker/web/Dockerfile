@@ -74,14 +74,13 @@ FROM php:8.6-fpm-alpine@sha256:c4b07d9447585a52c9a8436ef86b416be68c9ba69cc6cfc17
 # Install Tool's "Read pdf" and "Read ai" tests fail and FAL renders no preview
 # for an uploaded PDF, although GFX/imagefile_ext lists both formats.
 #
-# The encoders were originally added for nr_image_optimize. They stay after its
-# removal because core's conversion needs exactly the same thing — the WebP
-# delivery the build asserts comes from core.
+# core's image conversion needs these encoders: the WebP delivery the build
+# asserts comes from core.
 #
 # On PHP 8.6 the stable phpredis 6.3.0 and imagick 3.8.1 do not compile.
 # phpredis 6.4.0RC3 and imagick commit 6e058f2 on master do. Return to
 # stable releases once phpredis 6.4.0 and an imagick release support 8.6.
-# The 8.6 base image no longer compiles mbstring in, so it is built here.
+# The 8.6 base image does not compile mbstring in, so it is built here.
 RUN --mount=type=bind,from=ghcr.io/php/pie:1.6.4-bin@sha256:884a8acc7c2ead5091d93aa584d2af7f339ece214071c0abc80e0dae29093747,source=/pie,target=/usr/local/bin/pie \
     apk add --no-cache --virtual .build-deps \
         freetype-dev libjpeg-turbo-dev libpng-dev libzip-dev icu-dev oniguruma-dev linux-headers \
@@ -101,8 +100,7 @@ RUN --mount=type=bind,from=ghcr.io/php/pie:1.6.4-bin@sha256:884a8acc7c2ead5091d9
 # CLI: cache:flush and cache:warmup regenerate var/cache/code, extension:setup
 # may rewrite config/system/settings.php. The CLI cannot reset php-fpm's
 # opcache, so without the timestamp check those changes would stay invisible
-# until the next container restart. The published image ran with the check on
-# from the start, because it was built from the dev stage.
+# until the next container restart.
 RUN { \
     echo 'opcache.memory_consumption=256'; \
     echo 'opcache.interned_strings_buffer=16'; \
@@ -165,17 +163,16 @@ COPY config/ config/
 COPY packages/ packages/
 # The Open Graph card is served from a fixed docroot path rather than from the
 # extension's published /_assets/<hash>/ directory, because a meta tag needs an
-# absolute URL that can be written down. fileadmin was not an option either:
-# entrypoint.sh seeds it only into an EMPTY directory, so a file added to
-# data/fileadmin/ would never reach an instance that already has one.
+# absolute URL that can be written down. fileadmin is not an option either:
+# entrypoint.sh adds a file there only where the volume lacks it, so a changed
+# card would never replace the one an instance already has.
 # The source of truth stays in the site package next to its HTML source.
 COPY packages/netresearch-demo-site/Resources/Public/Images/og-card.png public/og-card.png
 # Second half of this instruction: nr-repurpose's HTML -> PNG renderer is a Node
 # script with one dependency of its own, shipped with the extension as
-# package.json/package-lock.json. Nothing installed it, so every schaubild and
-# story slide failed with "Cannot find module 'playwright-core'" while the job
-# still reported progress 100. chromium, nodejs and CHROMIUM_PATH were already
-# here; only the install was missing.
+# package.json/package-lock.json. Without this install every schaubild and
+# story slide fails with "Cannot find module 'playwright-core'" while the job
+# still reports progress 100.
 #
 # npm is build-time only and removed again: it is not needed at runtime and the
 # renderer never installs anything itself.

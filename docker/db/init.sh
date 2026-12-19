@@ -28,7 +28,7 @@ mariadb -h db -u root <<SQL
 -- workflows) reaches the database.
 DELETE FROM mysql.global_priv WHERE User = '';
 
--- ... but the anonymous account was also what let healthcheck.sh in: it
+-- ... but the anonymous account is also what lets healthcheck.sh in: it
 -- connects through the socket as the OS user mysql with no password. The
 -- official image provisions a real account for that (MARIADB_MYSQL_LOCALHOST_USER),
 -- authenticated by the unix_socket plugin, so no password exists to leak.

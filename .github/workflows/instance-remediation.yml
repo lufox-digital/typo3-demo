@@ -93,10 +93,9 @@ jobs:
                 # trace. sed rather than awk because this whole block is inside
                 # a single-quoted sh -c, where an awk program cannot be quoted.
                 # The status of grep itself, not of the pipeline: without
-                # pipefail a pipeline reports its LAST command, so the
-                # `|| echo` this replaces could never fire - sed exits 0
-                # whether or not grep matched anything, and the "no matching
-                # lines" branch was dead from the day it was written.
+                # pipefail a pipeline reports its LAST command, so an
+                # `|| echo` after the pipeline could never fire - sed exits 0
+                # whether or not grep matched anything.
                 # Measured rather than reasoned:
                 # `grep pattern empty-file | sed ... || echo FIRED` prints
                 # nothing and returns 0.

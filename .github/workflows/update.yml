@@ -35,10 +35,10 @@ jobs:
           script: |
             cd /opt/typo3-demo
 
-            # Deploy one commit: its code AND the image built from it. The job
-            # used to `git pull` the newest main and then pull :latest, which
-            # is whatever the most recent push to main published - so a deploy
-            # triggered by one Build could run the next commit's Makefile and
+            # Deploy one commit: its code AND the image built from it. A
+            # `git pull` of the newest main and a pull of :latest, which is
+            # whatever the most recent push to main published, would let a
+            # deploy triggered by one Build run the next commit's Makefile and
             # entrypoint against the previous image, or the other way round.
             # Build tags every image it publishes as sha-<commit>.
             case "$DEPLOY_SHA" in

@@ -36,7 +36,7 @@ jobs:
     with:
       skip-composer-audit: true
 
-  # Composer dependency audit. Since NRS-4588 the repo commits composer.lock,
+  # Composer dependency audit. The repo commits composer.lock (NRS-4588),
   # so the audit reads the same resolution the image and the declared SBOM are
   # built from — no ad-hoc resolve, and no COMPOSER_AUTH needed here. The
   # validate step is the freshness gate: it exits non-zero when composer.json
