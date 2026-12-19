@@ -612,13 +612,7 @@ if [ -f config/system/settings.php ]; then
             // vault secret exists", and it is the same secret everything else
             // uses.
             //
-            // This line was briefly disabled on the theory that it broke the
-            // rendered artifacts. It did not: the cause was the alt-text
-            // listener failing on the CLI. nr_repurpose now gives its images an
-            // alt text when it creates them, and
-            // patches/mfd-ai-filemetadata-application-type.patch keeps a failed
-            // generation from failing the job. With that the job produces all
-            // ten artifacts, podcast and AI images included.
+            // The Repurpose job needs this line for its podcast and AI images.
             //
             // Note for anyone reading this after a deploy: extension:setup
             // persists EXTENSIONS.nr_llm into config/system/settings.php, so on
@@ -713,6 +707,9 @@ if [ -f config/system/settings.php ]; then
         // a 50-word alt text does not need full resolution.
         $ext["imageResizing"] = "512";
         $ext["generateAltTextOnFileUpload"] = "1";
+        // Only uploads in a backend request (file list, file field) call the
+        // vision model; CLI jobs, scheduler tasks and imports do not.
+        $ext["generateAltTextOnlyInBackend"] = "1";
         // A missing alt text must not trigger a synchronous API call while a
         // visitor waits for the page.
         $ext["generateAltTextInFrontend"] = "0";
@@ -792,6 +789,7 @@ if [ -f config/system/settings.php ]; then
         $check = include $tmp;
         if (!is_array($check)
             || ($check["EXTENSIONS"]["ai_filemetadata"]["imageResizing"] ?? null) !== "512"
+            || ($check["EXTENSIONS"]["ai_filemetadata"]["generateAltTextOnlyInBackend"] ?? null) !== "1"
             || ($check["EXTCONF"]["ai_filemetadata"]["falLanguageMappings"]["1:/"][1] ?? null) !== "de_DE.UTF-8"
             || ($check["EXTENSIONS"]["t3_cowriter"]["translation"]["polish"] ?? null) !== "1"
             || ($check["EXTENSIONS"]["t3_cowriter"]["image"]["enable"] ?? null) !== "1"

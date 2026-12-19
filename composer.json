@@ -17,7 +17,7 @@
         "guzzlehttp/guzzle": "^8.0",
         "in2code/sitescore": "^3.1",
         "lochmueller/index": "^3.0.1",
-        "mfd/ai-filemetadata": "^1.7 <1.7.1",
+        "mfd/ai-filemetadata": "^1.7.1",
         "netresearch/contexts": "^5.2.0",
         "netresearch/falkenquell-site": "@dev",
         "netresearch/nr-ai-search": "^0.2.2",
@@ -124,10 +124,6 @@
             },
             "lochmueller/index": {
                 "Bootstrap Package indexing: read an item's or element's field only where the record's type has it; Record::get() throws for a field outside the type (a carousel item of type \"header\" has no bodytext, one of type \"image\" no subheader), and the throw dropped the whole page from the index": "patches/lochmueller-index-bootstrap-package-optional-fields.patch"
-            },
-            "mfd/ai-filemetadata": {
-                "Import ApplicationType from TYPO3\\CMS\\Core\\Http (1.6.3+ imports a class that does not exist) and skip the frontend check when there is no request, as on the CLI; a failed generation is logged as a warning instead of failing the upload": "patches/mfd-ai-filemetadata-application-type.patch",
-                "FalAdapter::localizeFile(): log DataHandler errors as a warning instead of DebuggerUtility::var_dump(), which wrote HTML into the AJAX upload response; the exception stays": "patches/mfd-ai-filemetadata-fal-adapter-log.patch"
             },
             "typo3/cms-backend": {
       "Element information of a record that does not exist (deleted, or a stale link) showed an info message for pages but threw a TypeError for every other table: getRecordWSOL() returns null and the controller's $row is typed array": "patches/typo3-cms-backend-element-information-missing-record.patch"

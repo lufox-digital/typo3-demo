@@ -460,14 +460,10 @@ synchronous API call while a visitor waits for the page. `enableTokenTracking`
 is on, and the three token widgets sit on the Lufox Widgets dashboard.
 
 The automatic run on upload happens only in a **backend request** — an upload
-in the file list or a file field. Upstream's listener only skips frontend
-requests, so it also ran on the CLI: nr_repurpose saves its rendered images to
-FAL, each save called the vision model, nothing in the chain catches an
-exception, and one failed call aborted the artifact. The composer patch
-`patches/mfd-ai-filemetadata-application-type.patch` narrows the guard to the
-backend, and the image build fails if the installed listener lacks it. Existing
-images without an alt text still get one from the generate button or
-`ai:generate-alt-texts`.
+in the file list or a file field. The entrypoint sets the extension's
+`generateAltTextOnlyInBackend`, so CLI jobs, scheduler tasks and imports do not
+call the vision model. Existing images without an alt
+text still get one from the generate button or `ai:generate-alt-texts`.
 
 An upload generates the alt text in **English and German**. The entrypoint
 writes `EXTCONF.ai_filemetadata.falLanguageMappings` into `settings.php` —
@@ -479,16 +475,13 @@ an upload is expected to cost two vision calls. Without the mapping only English
 was generated. `falExcludedPrefixes` is not configured: the upload listener does
 not consult it.
 
-A failed generation never fails the upload. The same composer patch wraps the
-vision call, the metadata update and the German translation in a `try`; on any
+A failed generation does not fail the upload. The listener wraps the
+vision call, the metadata update and the German translation in a `try`; on an
 exception the upload succeeds and the TYPO3 log gets a warning "Alt text
-generation on upload failed for file …" with the file uid, exception class and
-message — not the file name, which may carry personal data. That file then has
-no alt text (vision call failed) or no German one (translation failed); the
-generate button fills it later. A second patch,
-`patches/mfd-ai-filemetadata-fal-adapter-log.patch`, makes the extension log
-its DataHandler errors as a warning instead of `var_dump()`ing them as HTML
-into the upload's AJAX response.
+generation on upload failed for file …" with the file uid and the message. That
+file then has no alt text (vision call failed) or no German one (translation
+failed); the generate button fills it later. DataHandler errors of the German
+translation go to the TYPO3 log as an error.
 
 The German record is written through DataHandler as the uploading user.
 `bypassAccessCheckForRecords` skips only the page permission check, so a
