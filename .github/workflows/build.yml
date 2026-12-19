@@ -1404,6 +1404,17 @@ jobs:
           E2E_WORKERS: '4'
         run: npm test
 
+      # A page that answers 500 in the crawl leaves its exception only in the
+      # TYPO3 error log and the web container's log, which the Cleanup step
+      # below deletes.
+      - name: Show the web server logs after a failed browser test
+        if: ${{ failure() }}
+        run: |
+          echo "=== TYPO3 error log ==="
+          docker compose exec -T web sh -c "cat var/log/typo3_*.log 2>/dev/null | tail -200" || true
+          echo "=== Web logs ==="
+          docker compose logs --no-color --tail 300 web
+
       # observed/ holds every accessibility violation of this run; with it,
       # update-baseline.mjs can rewrite the baseline without a local stack.
       - name: Upload the browser test report
