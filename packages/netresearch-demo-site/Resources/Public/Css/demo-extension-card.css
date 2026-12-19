@@ -1,12 +1,10 @@
 /*
  * Styling for the demo extension cards.
  *
- * The cards used to be a paragraph followed by a numbered list, eighteen times
- * over, which reads as documentation rather than as an invitation to look at
- * anything. The extensions each register their own backend icon and none of
- * them appeared. This gives every card its extension's icon, leads with the
- * promise rather than the manual, and folds the steps away until someone wants
- * them.
+ * A paragraph followed by a numbered list, eighteen times over, reads as
+ * documentation rather than as an invitation to look at anything. So every card
+ * shows the backend icon its extension registers, leads with the promise rather
+ * than the manual, and folds the steps away until someone wants them.
  *
  * Colours come from the TYPO3 backend custom properties so the cards follow the
  * light and dark scheme. No brand colour: each extension's icon carries its own.
@@ -43,7 +41,7 @@
     height: 32px;
 }
 
-/* The lead is the reason to care; it gets the weight the step list used to. */
+/* The lead is the reason to care; it outweighs the folded steps. */
 .nrdemo-card__lead {
     margin: 0;
     font-size: 1.05rem;

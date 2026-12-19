@@ -52,11 +52,10 @@ autotranslateTtContentTextfields: 'header,subheader,bodytext'
 dependencies:
   - netresearch/demo-site
   # netresearch/nr-llm: defines the site settings of nr-llm, among them
-  # nrllm.a2a.baseUrl, so the Site Settings module shows and checks them. The
-  # base URL was first written as a dotted key, which TYPO3 reads only while a
-  # set of the site defines it; without this set it was stored with escaped
-  # dots, the A2A server role matched no request and the agent card answered
-  # 404. settings.yaml now writes it nested, which is read with or without the
-  # set (nr-llm #1410). The set's other settings default to empty, which is the
-  # installation default nr-llm used before.
+  # nrllm.a2a.baseUrl, so the Site Settings module shows and checks them.
+  # settings.yaml writes the base URL nested, which TYPO3 reads with or without
+  # this set (nr-llm #1410). A dotted key is read only while a set of the site
+  # defines it; otherwise it is stored with escaped dots, the A2A server role
+  # matches no request and the agent card answers 404. The set's other settings
+  # default to empty, the same as without the set.
   - netresearch/nr-llm

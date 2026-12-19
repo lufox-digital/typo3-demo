@@ -17,10 +17,10 @@ on:
 # code.
 #
 # The queue is also what makes these merges reach the instance. A merge pushed
-# with GITHUB_TOKEN does not trigger `push` workflows, so before the queue
-# existed an auto-merged dependency PR landed on `main` without a Build and
-# therefore without a deploy — the nr-vault ^0.12 security bump sat there until
-# it was rebuilt by hand. The queue's merge does fire the push event.
+# with GITHUB_TOKEN does not trigger `push` workflows, so without the queue an
+# auto-merged dependency PR lands on `main` without a Build and therefore
+# without a deploy — the nr-vault ^0.12 security bump sat there until it was
+# rebuilt by hand. The queue's merge does fire the push event.
 #
 # The enqueue itself must not use GITHUB_TOKEN either: a queue entry it creates
 # raises no merge_group event, so the queue's required checks never start and

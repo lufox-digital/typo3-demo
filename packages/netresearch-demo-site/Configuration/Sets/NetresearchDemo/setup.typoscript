@@ -32,11 +32,11 @@ page {
         description.ifEmpty = A live TYPO3 v14 instance demonstrating the TYPO3 extensions by Lufox — each extension on its own page, with a worked example you can run.
         author = Lufox Digital GmbH
 
-        # `robots` is deliberately absent. It used to read NOINDEX,NOFOLLOW,
-        # which made this instance invisible and every other SEO setting inert.
+        # `robots` is deliberately absent. A site-wide NOINDEX,NOFOLLOW would
+        # make this instance invisible and every other SEO setting inert.
         # EXT:seo derives the tag from each page's own "no_index"/"no_follow"
         # fields, so a single page can still be withheld without a site-wide
-        # switch — and the default (index, follow) now applies.
+        # switch — and the default (index, follow) applies.
 
         og:title.data = page:title
         og:title.attribute = property
@@ -58,8 +58,8 @@ page {
         # site:base is "/" here (TYPO3_SITE_BASE), so it cannot build the
         # absolute URL Open Graph requires; TYPO3_SITE_URL can.
         #
-        # A purpose-made 1200x630 card, replacing the 2693x851 logo a preview
-        # (1.91:1) used to crop. It is copied to this fixed docroot path by the
+        # A purpose-made 1200x630 card: a 1.91:1 preview would crop the 2693x851
+        # logo. It is copied to this fixed docroot path by the
         # Dockerfile; its source of truth and the HTML it is rendered from live
         # in packages/netresearch-demo-site/Resources/Public/Images/.
         og:image.data = getIndpEnv:TYPO3_SITE_URL

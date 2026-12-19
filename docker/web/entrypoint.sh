@@ -35,11 +35,10 @@ mkdir -p var/log var/cache var/lock var/charset var/labels var/a2a-inbox \
 [ -e public/typo3temp/index.html ] || : > public/typo3temp/index.html
 chown -R www-data:www-data var public/fileadmin public/typo3temp
 
-# fileadmin lives in a volume that outlives the image, so a file added to
-# data/fileadmin/ after the first boot never reached the instance: the copy
-# below used to run only while the volume was empty, and it has not been empty
-# since March. Sixteen extension icons and a demo source file shipped as 404s
-# before this was noticed — the pages referenced them and nobody fetched one.
+# fileadmin lives in a volume that outlives the image, so a copy that runs only
+# while the volume is empty never delivers a file added to data/fileadmin/ after
+# the first boot. That is how sixteen extension icons and a demo source file
+# shipped as 404s — the pages referenced them and nobody fetched one.
 #
 # Two passes, because the volume holds two kinds of file:
 #   1. -n adds what the image carries and the volume lacks, and never clobbers
@@ -74,8 +73,8 @@ fi
 # left in fileadmin/user_upload/_temp_/importexport/ before the March seed was
 # taken. They came in with data/fileadmin/ and data/db.sql.gz (sys_file uids
 # 255 and 256), and nginx served them to anyone, because the .htaccess TYPO3
-# puts into _temp_ is Apache-only. The seed no longer carries them and nginx
-# now denies _temp_; this removes the copies an existing volume and database
+# puts into _temp_ is Apache-only. The seed does not carry them and nginx
+# denies _temp_; this removes the copies an existing volume and database
 # still hold. Idempotent: rm -f and a DELETE that matches nothing once done.
 # The files go in every case: they are the exposure, and an import/export dump
 # is nothing a record should embed (the seed references neither). A sys_file
@@ -509,8 +508,8 @@ fi
 # Offer German as a backend language. TYPO3 lists a language in the user
 # settings only when it is in LANG/availableLocales or var/labels/<language>
 # exists, and the language pack download further down refuses a language that
-# is not active. Nothing set either, so the whole backend - the approval card
-# of the AI Chat included - was English only (NEXT-159).
+# is not active. Without this block neither is set, and the whole backend - the
+# approval card of the AI Chat included - is English only (NEXT-159).
 #
 # "Manage Language Packs" in the backend would do the same, but it writes into
 # the typo3-config and typo3-var volumes, and `make reset` removes both.
@@ -556,7 +555,7 @@ if [ -f config/system/settings.php ]; then
         // The marker text is load-bearing: the replacement below finds the old
         // block by searching for it. Renaming it would leave every existing
         // additional.php with an orphaned block nobody removes, so it keeps the
-        // nr_ai_search name even though the block now also carries nr_vault.
+        // nr_ai_search name even though the block also carries nr_vault.
         $begin = "// >>> nr_ai_search (managed by entrypoint, do not edit this block)";
         $end   = "// <<< nr_ai_search";
         // The social webhook of nr_repurpose points at the test receiver of
@@ -601,8 +600,8 @@ if [ -f config/system/settings.php ]; then
             . "\$GLOBALS[\"TYPO3_CONF_VARS\"][\"EXTENSIONS\"][\"nr_ai_search\"][\"rateLimitPerMinute\"] = \"120\";\n"
             // Turn on the specialized services of nr_llm. isAvailable() on all
             // three (DALL-E, Whisper, TTS) is just "an apiKeyIdentifier is set
-            // and that vault secret exists" - the identifier was empty, so the
-            // podcast and image artifacts of Repurpose failed with "speech
+            // and that vault secret exists" - without the identifier the
+            // podcast and image artifacts of Repurpose fail with "speech
             // synthesis unavailable" / "image service unavailable". It is the
             // same secret everything else already uses.
             // No apostrophes in these comments: the whole block is a php -r
@@ -993,11 +992,9 @@ fi
 # Here, right after extension:setup and seed-schema.sql: every table the file
 # writes to exists now, and the blocks further down (the form assistant on page
 # 9004, the contexts of the channel elements, the A2A user's membership of
-# workspace 9001) find the records it seeds. Until 2026-11 the import ran next
-# to the generation of settings.php, before extension:setup; the mariadb client
-# stopped at the first table or column that did not exist yet and its stderr
-# went to /dev/null, so a first boot applied the file only up to that point and
-# logged a bare WARNING without the cause. A deploy (`make update`) and the CI build apply the file again
+# workspace 9001) find the records it seeds. Before extension:setup the mariadb
+# client would stop at the first table or column that does not exist yet, and a
+# first boot would apply the file only up to that point. A deploy (`make update`) and the CI build apply the file again
 # with `make seed-extensions`, which also fails on SEED-PROBLEM lines; here a
 # problem is reported and the boot goes on.
 if [ -f var/.seed-extensions-pending ] && [ -f /var/www/data/seed-extensions.sql ]; then
@@ -1285,8 +1282,7 @@ fi
 # These MUST run after extension:setup: neither tx_contexts_contexts /
 # tx_nrtextdb_domain_model_* / tx_nrllm_promptsnippet nor the pages/tt_content
 # tx_contexts_* columns exist before it, and the mariadb client aborts a whole
-# import on the first unknown-table error. They were put here when
-# data/seed-extensions.sql was imported before extension:setup on a first boot.
+# import on the first unknown-table error.
 # Same reason the lochmueller/index configuration row lives down here.
 # Idempotent: guarded INSERTs plus UPDATEs that re-apply the assignment on
 # every boot (INSERT IGNORE never updates an existing row).
@@ -1837,9 +1833,9 @@ WHERE NOT EXISTS (
 );
 -- partial_indexing is what makes lochmueller/index react to an editor saving a
 -- record: DataHandlerUpdateHook returns immediately unless the trigger it fired
--- with is listed here, and an empty column is an empty list. It was empty, so
--- nothing indexed after the first bulk run and new content stayed invisible to
--- AI Search until somebody ran `index:queue` by hand -- which nothing on this
+-- with is listed here, and an empty column is an empty list. Left empty,
+-- nothing indexes after the first bulk run and new content stays invisible to
+-- AI Search until somebody runs `index:queue` by hand -- which nothing on this
 -- host does. The INSERT above is guarded by NOT EXISTS and would never repair an
 -- existing row, so fill it here too; this self-heals the same way the chunk-count
 -- gate below does.

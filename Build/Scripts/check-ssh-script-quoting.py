@@ -137,7 +137,8 @@ def main(argv: list[str]) -> int:
                         print("  BusyBox sed rejects it at run time with \"Invalid contents of {}\"; use cut, or split the match.")
                         failures += 1
 
-            # The inner script was never linted before; the outer one was.
+            # The syntax check of the outer script does not reach the inner one,
+            # so the inner script is parsed on its own.
             script = "\n".join(body)
             check = subprocess.run(["sh", "-n"], input=script, capture_output=True, text=True)
             if check.returncode != 0:

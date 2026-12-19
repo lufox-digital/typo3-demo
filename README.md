@@ -338,7 +338,7 @@ the floor and listed here only.
 | Environment Status | information | empty `systemLocale` | intended | No UTF-8 file names are in use (`UTF8filesystem` is off). |
 
 Analyze Database Structure has no expected finding. `make update` and the
-pull-request build remove the schema leftovers it used to list before the
+pull-request build remove the schema leftovers it would list before the
 check runs (next section), so every suggestion they report is new, unless the
 removal failed: `make update` then adds an error annotation and still runs the
 check. `data/db.sql.gz` still carries the leftovers
@@ -472,7 +472,7 @@ again the only file the extension reads — with `"1:/" => [0 => "en_US.UTF-8",
 listener writes the English text into the new metadata record and then creates
 the German metadata translation (`sys_language_uid = 1`) with its own call, so
 an upload is expected to cost two vision calls. Without the mapping only English
-was generated. `falExcludedPrefixes` is not configured: the upload listener does
+is generated. `falExcludedPrefixes` is not configured: the upload listener does
 not consult it.
 
 A failed generation does not fail the upload. The listener wraps the
