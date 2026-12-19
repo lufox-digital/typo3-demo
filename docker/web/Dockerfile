@@ -92,7 +92,8 @@ RUN --mount=type=bind,from=ghcr.io/php/pie:1.6.4-bin@sha256:884a8acc7c2ead5091d9
         ffmpeg poppler-utils chromium font-liberation nodejs ghostscript \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp --with-avif \
     && docker-php-ext-install -j$(nproc) gd intl mbstring mysqli pcntl pdo_mysql zip exif \
-    && pie install --no-interaction 'phpredis/phpredis:^6.4@RC' 'imagick/imagick:dev-master#6e058f221ce6e51173608b99da6e47e45b621934' \
+    && pie install --no-interaction 'phpredis/phpredis:^6.4@RC' \
+        'imagick/imagick:dev-master#6e058f221ce6e51173608b99da6e47e45b621934' \
     && docker-php-ext-enable redis imagick \
     && apk del .build-deps
 # opcache.validate_timestamps stays at PHP's default (on, every 2 s). php-fpm
