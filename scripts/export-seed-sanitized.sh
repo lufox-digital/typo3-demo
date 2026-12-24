@@ -52,6 +52,7 @@ EXCLUDED_TABLES="SELECT table_name FROM information_schema.tables
             'index_stat_word',
             'tx_nrvault_secret', 'tx_nrvault_secret_begroups_mm',
             'tx_nrvault_secret_writegroups_mm', 'tx_nrvault_audit_log',
+            'tx_nrvault_workspace_draft',
             'tx_nrllm_service_usage', 'tx_nrllm_telemetry',
             'tx_nrllm_skill_audit', 'tx_nrllm_eval_result',
             'tx_nrllm_agentrun', 'tx_nrllm_agentrun_event',

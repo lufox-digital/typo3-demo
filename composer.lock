@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ef1eec70c4c08e99d9bf7dfbbf98025a",
+    "content-hash": "012b1a459395658dad39b90fd6569980",
     "packages": [
         {
             "name": "b13/ai-bots-love-markdown",
@@ -4558,16 +4558,16 @@
         },
         {
             "name": "netresearch/nr-vault",
-            "version": "v1.13.2",
+            "version": "v1.15.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-vault.git",
-                "reference": "041d8b77e603fa2bb746a392f50cf55c19f7fb00"
+                "reference": "5b6e8b477d1c8aba3066313e5349d58a9d73f8af"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-vault/zipball/041d8b77e603fa2bb746a392f50cf55c19f7fb00",
-                "reference": "041d8b77e603fa2bb746a392f50cf55c19f7fb00",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-vault/zipball/5b6e8b477d1c8aba3066313e5349d58a9d73f8af",
+                "reference": "5b6e8b477d1c8aba3066313e5349d58a9d73f8af",
                 "shasum": ""
             },
             "require": {
@@ -4594,7 +4594,7 @@
             },
             "suggest": {
                 "aws/aws-sdk-php": "Required for storageAdapter = aws (AWS Secrets Manager); selecting it without the SDK installed fails with a configuration error",
-                "ext-curl": "Enables the CURLOPT_RESOLVE DNS pin and the cancellable outbound send (VaultHttpClient::sendCancellable()); without it both degrade, they do not fail",
+                "ext-curl": "Required for outbound requests to host names (APIs, OAuth, audit webhook, HashiCorp Vault, AWS): the checked address is pinned with CURLOPT_RESOLVE, and without the extension such requests are refused. Also enables the cancellable outbound send (VaultHttpClient::sendCancellable())",
                 "typo3/cms-dashboard": "Adds vault secret count and audit activity widgets to the TYPO3 dashboard",
                 "typo3/cms-install": "Offers the audit-log HMAC migration wizard on TYPO3 13, whose upgrade API lives in EXT:install; TYPO3 14 needs nothing, its upgrade API is in EXT:core"
             },
@@ -4604,7 +4604,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "1.13.2",
+                    "version": "1.15.0",
                     "web-dir": ".Build/web",
                     "extension-key": "nr_vault"
                 },
@@ -4650,8 +4650,8 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-vault/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-vault"
             },
-            "time": "2026-12-12T01:08:46+00:00",
-            "published-time": "2026-12-12T01:56:53+00:00"
+            "time": "2026-12-24T17:36:51+00:00",
+            "published-time": "2026-12-24T19:15:30+00:00"
         },
         {
             "name": "netresearch/rte-ckeditor-image",
