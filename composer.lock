@@ -4000,16 +4000,16 @@
         },
         {
             "name": "netresearch/nr-passkeys-be",
-            "version": "v1.1.1",
+            "version": "v1.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-passkeys-be.git",
-                "reference": "95f593bb3973b2cbcaa4a906c7057c4fdac5b31b"
+                "reference": "41cc76f8e6f571ca5519c69b4eddc7286dc12e94"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-passkeys-be/zipball/95f593bb3973b2cbcaa4a906c7057c4fdac5b31b",
-                "reference": "95f593bb3973b2cbcaa4a906c7057c4fdac5b31b",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-passkeys-be/zipball/41cc76f8e6f571ca5519c69b4eddc7286dc12e94",
+                "reference": "41cc76f8e6f571ca5519c69b4eddc7286dc12e94",
                 "shasum": ""
             },
             "require": {
@@ -4081,8 +4081,8 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-passkeys-be/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-passkeys-be"
             },
-            "time": "2026-12-11T18:32:39+00:00",
-            "published-time": "2026-12-11T21:08:01+00:00"
+            "time": "2026-12-22T07:56:09+00:00",
+            "published-time": "2026-12-22T08:05:15+00:00"
         },
         {
             "name": "netresearch/nr-passkeys-fe",
