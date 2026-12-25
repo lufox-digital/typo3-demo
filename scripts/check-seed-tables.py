@@ -100,6 +100,7 @@ EMPTY_TABLES = frozenset(
         "tx_nrvault_secret",
         "tx_nrvault_secret_begroups_mm",
         "tx_nrvault_secret_writegroups_mm",
+        "tx_nrvault_workspace_draft",
         "tx_sfeventmgt_domain_model_customnotificationlog",
         "tx_sfeventmgt_domain_model_registration",
         "tx_sfeventmgt_domain_model_registration_fieldvalue",
