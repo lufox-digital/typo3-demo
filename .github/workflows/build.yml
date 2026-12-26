@@ -95,6 +95,17 @@ jobs:
       - name: Verify the seed holds no double-escaped HTML entities
         run: python3 scripts/check-seed-entities.py
 
+  # A deploy must not report success when the schema migration failed. The test
+  # runs the real recipe of `make update` with a docker stub.
+  make-update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the result of make update
+        run: python3 scripts/test_make_update.py
+
   # data/db.sql.gz is public. A dump that was not taken with
   # scripts/export-seed-sanitized.sh, or a table that script does not know, can
   # bring chats, visitor input, logs, sessions or credentials into it.
@@ -197,6 +208,10 @@ jobs:
           echo "::add-mask::$password"
           echo "BE_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
           echo "TYPO3_BE_ADMIN_PASSWORD='$password'" >> .env
+
+          # An absolute base, as on the live instance: nr-passkeys-fe takes the
+          # relying party of a passkey from its host name.
+          echo "TYPO3_SITE_BASE=https://localhost/" >> .env
 
           # The browser tests at the end of this job also open the Falkenquell
           # site. It needs its development host name (a .local name, so Caddy
@@ -939,6 +954,33 @@ jobs:
           exit($bad === [] ? 0 : 1);
           '
 
+      # The passkey login asks an eID endpoint for its options, and that endpoint
+      # reads the site from the request. TYPO3 declares no order between the site
+      # resolver and the eID handler, so an extension that anchors a middleware
+      # at one of them can turn the two round. The endpoint then answers 500, and
+      # no page shows it. nr-passkeys-be 1.2.0 to 1.4.0 do that in a TYPO3
+      # without other middlewares. nr-passkeys-fe 3.1.0 fixes the order with its
+      # own anchors, and other extensions here happen to keep it as well.
+      # Without a relying party no browser accepts the options.
+      - name: Verify the frontend passkey login answers
+        run: |
+          url='https://localhost/?eID=nr_passkeys_fe&action=loginOptions'
+          answer="$RUNNER_TEMP/passkey.json"
+          code=$(curl -sS -o "$answer" -w '%{http_code}' --proto '=https' --cacert "$RUNNER_TEMP/caddy-root.crt" "$url")
+          echo "login options -> $code"
+          if [ "$code" != 200 ]; then
+            echo "::error::the passkey login endpoint answered $code, expected 200"
+            head -c 500 "$answer"
+            exit 1
+          fi
+          if ! jq -e '(.options.challenge | type == "string" and length > 0)
+              and .options.rpId == "localhost"
+              and (.challengeToken | type == "string" and length > 0)' "$answer" >/dev/null; then
+            echo "::error::the passkey login endpoint returned no usable login options"
+            head -c 500 "$answer"
+            exit 1
+          fi
+
       # The RTE preset is assembled from three imports, and the YAML merge
       # REPLACES a string with a list (and a list with a string) instead of
       # appending. That silently drops core's contents.css unless the preset
@@ -1103,18 +1145,36 @@ jobs:
       # Status, Analyze Database Structure and Image Processing views, on the
       # image under test. Before the collation step below, which rewrites the
       # schema this compares. A finding that expected-findings.yaml does not
-      # list (exit 1) fails the step, and so does a check that cannot run or
-      # an unreadable list; see README.md#install-tool-checks. The deploy only
-      # warns, because it runs after the containers are replaced.
+      # list (exit 3 or 4) fails the step, and so does a check that cannot run or
+      # an unreadable list; see README.md#install-tool-checks. In a deploy
+      # only exit code 3 or a command that did not run to its end is a failure.
+      # Exit code 4 gives a warning there, because the containers are already
+      # replaced.
       - name: Install Tool checks
         run: |
           rc=0
           docker compose exec -T -u www-data web vendor/bin/typo3 demo:install-tool:check || rc=$?
           case $rc in
             0) ;;
-            1) echo "::error title=Install Tool checks::Install Tool findings that expected-findings.yaml does not list - see this step's output"; exit 1 ;;
+            3|4) echo "::error title=Install Tool checks::Install Tool findings that expected-findings.yaml does not list - see this step's output"; exit 1 ;;
             *) echo "::error title=Install Tool checks::The Install Tool check did not run (exit $rc)"; exit 1 ;;
           esac
+
+      # `make update` learns from exit code 3 of this check that the schema
+      # migration failed, because extension:setup exits 0 then. The column is
+      # one that nr-vault 1.15.0 added.
+      - name: Verify a schema that is not up to date is reported
+        run: |
+          sql() { docker compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_PASSWORD" mariadb -N -u "$MARIADB_USER" "$MARIADB_DATABASE"'; }
+          typo3() { docker compose exec -T -u www-data web vendor/bin/typo3 "$@"; }
+          expect() {
+            rc=0; typo3 demo:install-tool:check || rc=$?
+            [ "$rc" = "$1" ] || { echo "::error::demo:install-tool:check ended with $rc, expected $1: $2"; exit 1; }
+          }
+          echo 'ALTER TABLE tx_nrvault_secret DROP COLUMN revision;' | sql
+          expect 3 "a column is missing"
+          typo3 extension:setup
+          expect 0 "extension:setup added the column"
 
       # The web entrypoint imports data/seed-extensions.sql on first boot and
       # only warns about an error, so a seed that dies half-way still leaves

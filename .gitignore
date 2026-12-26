@@ -16,6 +16,9 @@
 .env.*
 !.env.example
 
+# Written by `make update`, see UPDATE_PROBLEMS in the Makefile
+.update-problems
+
 # IDE
 .idea/
 .vscode/

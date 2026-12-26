@@ -73,7 +73,13 @@ use TYPO3\CMS\Install\WebserverType;
  * php_admin_value settings; docker/web/php-fpm.conf sets none.
  *
  * A finding at or above the severity floor that the allowlist does not cover
- * makes the command exit 1. The allowlist documents each expected finding.
+ * makes the command exit 4. The allowlist documents each expected finding.
+ * Exit 1 is left to Symfony Console, which uses it for an uncaught exception
+ * and an unknown command: then nothing was checked.
+ * Exit 3 stands for one kind of these findings: the schema misses a table, a
+ * field or a change, or could not be compared. `extension:setup` drops the
+ * errors of the statements it ran and exits 0, so this is how a deploy learns
+ * that a migration failed.
  */
 #[AsCommand(
     name: 'demo:install-tool:check',
@@ -81,6 +87,21 @@ use TYPO3\CMS\Install\WebserverType;
 )]
 final class InstallToolChecksCommand extends Command
 {
+    /** Exit code: the database schema is not proven to be up to date. */
+    public const SCHEMA_INCOMPLETE = 3;
+
+    /** Exit code: unexpected findings, none of them about a missing schema change. */
+    public const UNEXPECTED_FINDINGS = 4;
+
+    /** Key in getUpdateSuggestions() => title, for the suggestions extension:setup applies. */
+    private const PENDING_SCHEMA_CHANGES = [
+        'create_table' => 'Add tables',
+        'add' => 'Add fields to tables',
+        'change' => 'Change fields',
+    ];
+
+    private const CHECK_FAILED = 'Check could not run';
+
     /** Same list as EnvironmentController::IMAGE_FILE_EXT. */
     private const IMAGE_FILE_EXT = ['gif', 'jpg', 'png', 'tif', 'ai', 'pdf', 'webp', 'avif'];
 
@@ -173,12 +194,13 @@ final class InstallToolChecksCommand extends Command
                 $run();
             } catch (Throwable $e) {
                 // A check that cannot run is a finding of its own, never a pass.
-                $this->add($check, ContextualFeedbackSeverity::ERROR, 'Check could not run', $e::class . ': ' . $e->getMessage());
+                $this->add($check, ContextualFeedbackSeverity::ERROR, self::CHECK_FAILED, $e::class . ': ' . $e->getMessage());
             }
         }
 
         $matchedEntries = [];
         $unexpected = 0;
+        $schemaIncomplete = false;
         $counts = [];
         foreach ($this->findings as $finding) {
             $isOk = $finding['severity'] === ContextualFeedbackSeverity::OK;
@@ -196,6 +218,8 @@ final class InstallToolChecksCommand extends Command
             };
             if ($status === 'UNEXPECTED') {
                 $unexpected++;
+                $schemaIncomplete = $schemaIncomplete || ($finding['check'] === 'database'
+                    && in_array($finding['title'], [self::CHECK_FAILED, ...self::PENDING_SCHEMA_CHANGES], true));
             }
             $counts[$finding['check']][$finding['severity']->name] = ($counts[$finding['check']][$finding['severity']->name] ?? 0) + 1;
             if ($isOk && !$input->getOption('show-ok')) {
@@ -237,7 +261,11 @@ final class InstallToolChecksCommand extends Command
             $unexpected,
             strtolower($floor->name),
         ));
-        return $unexpected === 0 ? Command::SUCCESS : Command::FAILURE;
+        if ($schemaIncomplete) {
+            $output->writeln('The database schema is not up to date: see the database findings above.');
+            return self::SCHEMA_INCOMPLETE;
+        }
+        return $unexpected === 0 ? Command::SUCCESS : self::UNEXPECTED_FINDINGS;
     }
 
     private function runEnvironmentChecks(): void
@@ -404,12 +432,7 @@ final class InstallToolChecksCommand extends Command
         $statements = $this->sqlReader->getCreateTableStatementArray($this->sqlReader->getTablesDefinitionString());
 
         $addCreateChange = array_merge_recursive(...array_values($this->schemaMigrator->getUpdateSuggestions($statements)));
-        $labels = [
-            'create_table' => 'Add tables',
-            'add' => 'Add fields to tables',
-            'change' => 'Change fields',
-        ];
-        foreach ($labels as $key => $label) {
+        foreach (self::PENDING_SCHEMA_CHANGES as $key => $label) {
             foreach ($addCreateChange[$key] ?? [] as $hash => $statement) {
                 $current = $addCreateChange['change_currentValue'][$hash] ?? null;
                 $this->add('database', ContextualFeedbackSeverity::WARNING, $label, $statement . ($current !== null ? ' (current: ' . $current . ')' : ''));

@@ -20,6 +20,9 @@ DEEPL_KEY_ID := deepl_api_key
 # sets nr_repurpose's socialWebhookSecretIdentifier to this name, and the seed
 # grants be_group 992 the read tier on it; change all three together.
 SOCIAL_WEBHOOK_SECRET_ID := demo_social_webhook_test
+# What went wrong in a run of `update` without stopping it, one line each. The
+# last step of `update` fails when the file is not empty.
+UPDATE_PROBLEMS := .update-problems
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -53,6 +56,7 @@ reset: ## Full reset: purge app data and re-seed (preserves Caddy TLS certs)
 	@echo "App volumes purged (caddy-data preserved). Run 'make up' to re-seed."
 
 update: ## Update code without purging data
+	@: > $(UPDATE_PROBLEMS)
 	# Runs before `up`: containers read their environment from .env at creation
 	# time, and the deploy session's variables are gone by the next host reboot.
 	$(MAKE) persist-env-secret SECRET_NAME=OPENAI_API_KEY
@@ -108,7 +112,10 @@ update: ## Update code without purging data
 	$(MAKE) provision-deepl-key
 	$(MAKE) provision-social-webhook-secret
 	$(MAKE) seed-extensions
-	$(TYPO3) extension:setup || true
+	@# A failure must not stop the target here: the containers are replaced, and
+	@# without the cache steps below the site would run on the caches of the old
+	@# release. It is noted, and the last step fails the deploy.
+	$(TYPO3) extension:setup || echo "extension:setup failed" >> $(UPDATE_PROBLEMS)
 	@# The seed writes records and file references past the DataHandler, so the
 	@# reference index does not know them, and the Filelist module then offers a
 	@# file in use for deletion without a warning. A run over the seeded database
@@ -151,15 +158,20 @@ update: ## Update code without purging data
 	esac
 	@# After the warmup, so the schema comparison reads the TCA of this release.
 	@# A finding must not abort a deploy that has already replaced the
-	@# containers, so the result becomes an annotation on the run: exit 1 means
-	@# unexpected findings, anything else that the check itself did not run.
+	@# containers, so the result becomes an annotation on the run: exit 4 means
+	@# unexpected findings, exit 3 a schema that is not up to date, anything
+	@# else that the check itself did not run; an uncaught exception ends with
+	@# exit 1, for example. Every code except 0 and 4 also fails the deploy in
+	@# the last step: extension:setup exits 0 when a statement of the schema
+	@# migration fails, so only this comparison shows that the migration worked.
 	@# The command is called directly, not through `make install-tool-check`:
 	@# a sub-make exits 2 for every failure and would hide that difference.
 	@rc=0; $(TYPO3) demo:install-tool:check || rc=$$?; \
 	case $$rc in \
 		0) ;; \
-		1) echo "::warning title=Install Tool checks::Unexpected Install Tool findings on this run - see the output above and README.md#install-tool-checks" ;; \
-		*) echo "::error title=Install Tool checks::The Install Tool check did not run (exit $$rc) - see the output above" ;; \
+		4) echo "::warning title=Install Tool checks::Unexpected Install Tool findings on this run - see the output above and README.md#install-tool-checks" ;; \
+		3) echo "The database schema is not up to date" >> $(UPDATE_PROBLEMS) ;; \
+		*) echo "The Install Tool check did not run (exit $$rc), so the database schema is not verified" >> $(UPDATE_PROBLEMS) ;; \
 	esac
 	@# The two background services report only to their container logs, and the
 	@# host has no other reader than this job. A bad queue state must not abort a
@@ -168,6 +180,12 @@ update: ## Update code without purging data
 	@$(TYPO3) nrllm:agent:status --minimum-workers=0 || \
 		echo "::warning title=Agent queue::nrllm:agent:status reports an unhealthy queue - see the output above"
 	$(MAKE) prune
+	@# Last, so that every step above has run. The new release is live either way;
+	@# a failed run says that it needs a look.
+	@if [ -s $(UPDATE_PROBLEMS) ]; then \
+		while IFS= read -r problem; do echo "::error title=Database update::$$problem - see the output above and README.md#a-deploy-that-fails-at-the-end"; done < $(UPDATE_PROBLEMS); \
+		exit 1; \
+	fi
 
 install-usecase-packs: ## Install the nr-llm use-case packs this instance demonstrates
 	@# The Repurpose job form's five selectors — audience, tone of voice,
@@ -441,9 +459,11 @@ install-tool-check: ## Report Environment/Directory Status, Analyze Database and
 	@# The checks behind four Install Tool views, run through the site package's
 	@# demo:install-tool:check command; README.md#install-tool-checks explains
 	@# the output and Configuration/InstallTool/expected-findings.yaml lists the
-	@# findings that are expected here and why. The command exits 1 for any
-	@# finding at warning or above that the list does not cover and 2 when it
-	@# cannot read the list.
+	@# findings that are expected here and why. The command exits 4 for any
+	@# finding at warning or above that the list does not cover, 3 when one of
+	@# them is a schema that is not up to date, and 2 when it cannot read the
+	@# list. Exit 1 means that it did not run to its end. These
+	@# are the codes of the command; make itself exits 2 for each.
 	$(TYPO3) demo:install-tool:check
 
 remove-schema-leftovers: ## Remove the schema leftovers listed in schema-leftovers.yaml (DELETES DATA; idempotent)
