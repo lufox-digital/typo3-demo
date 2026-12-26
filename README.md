@@ -314,9 +314,13 @@ of the headers the probe evaluates.
 `make update` runs the check after the cache warmup and the removal of the
 schema leftovers ([below](#schema-leftovers)). A finding does not stop
 the deploy, which has replaced the containers by then: unexpected findings
-give the run a warning annotation, a check that did not run an error
-annotation, and the full list is in the job log. The pull-request build runs
-the same check on the image under test and fails on any unexpected finding.
+(exit code 1) give the run a warning annotation, and the full list is in the
+job log. Every other exit code except 0 fails the deploy after its last step
+([below](#a-deploy-that-fails-at-the-end)). Exit code 3 means that the database
+schema misses a table, a field or a change, or could not be compared; there can
+be other unexpected findings in the log then. Any further code means that the
+command did not run. The pull-request build runs the same check on the image
+under test and fails on any unexpected finding.
 
 A finding at warning or above counts as unexpected unless
 [`expected-findings.yaml`](packages/netresearch-demo-site/Configuration/InstallTool/expected-findings.yaml)
@@ -345,6 +349,31 @@ check. `data/db.sql.gz` still carries the leftovers
 ([#412](https://github.com/lufox-digital/typo3-demo/issues/412)): on a stack
 started with `make up` alone, run `make remove-schema-leftovers` first, or the
 check reports them as unexpected.
+
+### A deploy that fails at the end
+
+`make update` collects three problems without stopping, runs its other steps and
+then fails, with one error annotation "Database update" per problem:
+
+| Annotation | Meaning |
+|------------|---------|
+| `extension:setup failed` | The command ended with an error; its output is in the job log. |
+| `The database schema is not up to date` | The Install Tool check found tables, fields or changes that are still missing, or could not compare the schema. `extension:setup` does not report this: core drops the error of a failed SQL statement, and the command prints `[OK]` and exits 0. |
+| `The Install Tool check did not run …` | Nothing proves that the schema is up to date. The output of `demo:install-tool:check` in the job log says why. |
+
+The new release is live in all three cases. If another step stops `make update`
+first, these annotations are missing; the output of `extension:setup` and the
+later steps is in the job log.
+
+For a schema that is not up to date, look at the `database` lines of the check
+in the job log. The ones titled `Add tables`, `Add fields to tables` or
+`Change fields` hold the missing SQL statement after ` -- `; a trailing
+`(current: …)` is not part of it. To see the error of the database, run the
+statement in `make db-shell` in the checkout on the host of the failed deploy.
+If it succeeds, it has changed that database. A line
+`ERROR database … Check could not run` names the reason why the schema could not
+be compared. Fix the cause and run Deploy (Update) again: it applies what is
+missing.
 
 ## Schema leftovers
 
