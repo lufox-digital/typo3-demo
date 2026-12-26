@@ -22,6 +22,12 @@ RUN --mount=type=secret,id=composer_auth \
     COMPOSER_AUTH="$(cat /run/secrets/composer_auth 2>/dev/null || true)" \
     composer install --no-dev --prefer-dist --no-interaction --ignore-platform-reqs --optimize-autoloader
 
+# Throwaway: these middlewares keep the site resolver in front of eID and hide
+# the fault of nr-passkeys-be 1.2.0.
+RUN sed -i "s#'typo3/cms-frontend/site'#'typo3/cms-frontend/page-resolver'#" \
+    vendor/netresearch/nr-llm/Configuration/RequestMiddlewares.php \
+    vendor/netresearch/nr-landingpage/Configuration/RequestMiddlewares.php
+
 # lochmueller/index reads Bootstrap Package fields with Record::get(), which
 # throws for a field outside the record's type (a carousel item of type "header"
 # has no bodytext); the throw drops the whole page from the search index.
