@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6bedce6f57efbfe7a50a0c23044a6e50",
+    "content-hash": "012b1a459395658dad39b90fd6569980",
     "packages": [
         {
             "name": "b13/ai-bots-love-markdown",
@@ -706,16 +706,16 @@
         },
         {
             "name": "composer/class-map-generator",
-            "version": "1.9.2",
+            "version": "1.9.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/class-map-generator.git",
-                "reference": "f94b5ff2f0f70221317dbd375fee6462b179893d"
+                "reference": "9369ec81fa9c31e5e971966898dda6007bb58a0a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/class-map-generator/zipball/f94b5ff2f0f70221317dbd375fee6462b179893d",
-                "reference": "f94b5ff2f0f70221317dbd375fee6462b179893d",
+                "url": "https://api.github.com/repos/composer/class-map-generator/zipball/9369ec81fa9c31e5e971966898dda6007bb58a0a",
+                "reference": "9369ec81fa9c31e5e971966898dda6007bb58a0a",
                 "shasum": ""
             },
             "require": {
@@ -759,7 +759,7 @@
             ],
             "support": {
                 "issues": "https://github.com/composer/class-map-generator/issues",
-                "source": "https://github.com/composer/class-map-generator/tree/1.9.2"
+                "source": "https://github.com/composer/class-map-generator/tree/1.9.1"
             },
             "funding": [
                 {
@@ -771,8 +771,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-20T13:29:42+00:00",
-            "published-time": "2026-12-20T13:31:14+00:00"
+            "time": "2026-12-14T10:38:23+00:00",
+            "published-time": "2026-12-14T10:50:02+00:00"
         },
         {
             "name": "composer/pcre",
@@ -3156,21 +3156,21 @@
         },
         {
             "name": "mfd/ai-filemetadata",
-            "version": "1.7.2",
+            "version": "1.7.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/marketing-factory/ai-filemetadata.git",
-                "reference": "931992aef4d768a8b2c23bd1a99d3f1ca502ab8f"
+                "reference": "2245508860446874b44148520a8b785032a2d4eb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/marketing-factory/ai-filemetadata/zipball/931992aef4d768a8b2c23bd1a99d3f1ca502ab8f",
-                "reference": "931992aef4d768a8b2c23bd1a99d3f1ca502ab8f",
+                "url": "https://api.github.com/repos/marketing-factory/ai-filemetadata/zipball/2245508860446874b44148520a8b785032a2d4eb",
+                "reference": "2245508860446874b44148520a8b785032a2d4eb",
                 "shasum": ""
             },
             "require": {
                 "ext-intl": "*",
-                "openai-php/client": "^v0.22.0",
+                "openai-php/client": "^v0.20.1",
                 "php": ">=8.2",
                 "typo3/cms-core": "^12 || ^13 || ^14"
             },
@@ -3224,10 +3224,10 @@
             ],
             "support": {
                 "issues": "https://github.com/marketing-factory/ai-filemetadata/issues",
-                "source": "https://github.com/marketing-factory/ai-filemetadata/tree/1.7.2"
+                "source": "https://github.com/marketing-factory/ai-filemetadata/tree/1.7.1"
             },
-            "time": "2026-12-16T09:07:52+00:00",
-            "published-time": "2026-12-16T09:08:14+00:00"
+            "time": "2026-11-23T12:35:36+00:00",
+            "published-time": "2026-11-23T12:36:41+00:00"
         },
         {
             "name": "netresearch/contexts",
@@ -3719,16 +3719,16 @@
         },
         {
             "name": "netresearch/nr-llm",
-            "version": "v0.55.6",
+            "version": "v0.55.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-llm.git",
-                "reference": "ae6ebe41a4805630fb80e29c1f9761ed6423b9d2"
+                "reference": "40dcc7ac666ad4b8d6122a3d49b86df5bf6372c9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-llm/zipball/ae6ebe41a4805630fb80e29c1f9761ed6423b9d2",
-                "reference": "ae6ebe41a4805630fb80e29c1f9761ed6423b9d2",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-llm/zipball/40dcc7ac666ad4b8d6122a3d49b86df5bf6372c9",
+                "reference": "40dcc7ac666ad4b8d6122a3d49b86df5bf6372c9",
                 "shasum": ""
             },
             "require": {
@@ -3781,7 +3781,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "0.55.6",
+                    "version": "0.55.5",
                     "web-dir": ".Build/Web",
                     "extension-key": "nr_llm"
                 },
@@ -3826,21 +3826,21 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-llm/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-llm"
             },
-            "time": "2026-12-24T14:01:46+00:00",
-            "published-time": "2026-12-24T17:15:39+00:00"
+            "time": "2026-12-17T15:29:07+00:00",
+            "published-time": "2026-12-17T16:07:09+00:00"
         },
         {
             "name": "netresearch/nr-llm-compat",
-            "version": "v0.5.14",
+            "version": "v0.5.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-llm-compat.git",
-                "reference": "46c3e4bb049fa866e02727539d32f7f44481e939"
+                "reference": "aadbb3e1c78533474673184eb23a100867785a9d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-llm-compat/zipball/46c3e4bb049fa866e02727539d32f7f44481e939",
-                "reference": "46c3e4bb049fa866e02727539d32f7f44481e939",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-llm-compat/zipball/aadbb3e1c78533474673184eb23a100867785a9d",
+                "reference": "aadbb3e1c78533474673184eb23a100867785a9d",
                 "shasum": ""
             },
             "require": {
@@ -3856,7 +3856,7 @@
                 "georgringer/news": "^14.0",
                 "in2code/sitescore": "^3.1",
                 "in2code/texter": "^3.0",
-                "mfd/ai-filemetadata": ">=1.6.0 <1.6.7 || >=1.7.0 <1.7.3",
+                "mfd/ai-filemetadata": ">=1.6.0 <1.6.7 || >=1.7.0 <1.7.2",
                 "netresearch/typo3-ci-workflows": "^2.3",
                 "nitsan/ns-t3ai": "^14.0.2",
                 "passionweb/ai-seo-helper": "^0.7.2",
@@ -3877,7 +3877,7 @@
             "type": "typo3-cms-extension",
             "extra": {
                 "typo3/cms": {
-                    "version": "0.5.14",
+                    "version": "0.5.13",
                     "web-dir": ".Build/Web",
                     "extension-key": "nr_llm_compat"
                 }
@@ -3913,8 +3913,8 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-llm-compat/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-llm-compat"
             },
-            "time": "2026-12-25T17:51:54+00:00",
-            "published-time": "2026-12-25T18:39:52+00:00"
+            "time": "2026-12-11T03:19:25+00:00",
+            "published-time": "2026-12-11T05:05:50+00:00"
         },
         {
             "name": "netresearch/nr-mcp-agent",
@@ -4000,16 +4000,16 @@
         },
         {
             "name": "netresearch/nr-passkeys-be",
-            "version": "v1.4.1",
+            "version": "v1.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-passkeys-be.git",
-                "reference": "8c723e615d57bd5b0bf982a4a676c5051b783e80"
+                "reference": "41cc76f8e6f571ca5519c69b4eddc7286dc12e94"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-passkeys-be/zipball/8c723e615d57bd5b0bf982a4a676c5051b783e80",
-                "reference": "8c723e615d57bd5b0bf982a4a676c5051b783e80",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-passkeys-be/zipball/41cc76f8e6f571ca5519c69b4eddc7286dc12e94",
+                "reference": "41cc76f8e6f571ca5519c69b4eddc7286dc12e94",
                 "shasum": ""
             },
             "require": {
@@ -4081,21 +4081,21 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-passkeys-be/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-passkeys-be"
             },
-            "time": "2026-12-24T17:37:30+00:00",
-            "published-time": "2026-12-24T18:22:10+00:00"
+            "time": "2026-12-22T07:56:09+00:00",
+            "published-time": "2026-12-22T08:05:15+00:00"
         },
         {
             "name": "netresearch/nr-passkeys-fe",
-            "version": "v3.1.0",
+            "version": "v3.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-passkeys-fe.git",
-                "reference": "7cb775ad5054ceb6d44af92a31cb5bd5c7478946"
+                "reference": "8aef39edb8512a1a1622d92f4e48c1ff95d1285e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-passkeys-fe/zipball/7cb775ad5054ceb6d44af92a31cb5bd5c7478946",
-                "reference": "7cb775ad5054ceb6d44af92a31cb5bd5c7478946",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-passkeys-fe/zipball/8aef39edb8512a1a1622d92f4e48c1ff95d1285e",
+                "reference": "8aef39edb8512a1a1622d92f4e48c1ff95d1285e",
                 "shasum": ""
             },
             "require": {
@@ -4160,8 +4160,8 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-passkeys-fe/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-passkeys-fe"
             },
-            "time": "2026-12-24T06:08:44+00:00",
-            "published-time": "2026-12-24T07:44:21+00:00"
+            "time": "2026-12-12T08:00:30+00:00",
+            "published-time": "2026-12-12T08:34:36+00:00"
         },
         {
             "name": "netresearch/nr-repurpose",
@@ -5315,16 +5315,16 @@
         },
         {
             "name": "openai-php/client",
-            "version": "v0.22.0",
+            "version": "v0.20.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/openai-php/client.git",
-                "reference": "23e1da353c02a39be03980ae968fba802cf70555"
+                "reference": "de32ca459d5810d3c80989bc16fb0412f5095ae4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/openai-php/client/zipball/23e1da353c02a39be03980ae968fba802cf70555",
-                "reference": "23e1da353c02a39be03980ae968fba802cf70555",
+                "url": "https://api.github.com/repos/openai-php/client/zipball/de32ca459d5810d3c80989bc16fb0412f5095ae4",
+                "reference": "de32ca459d5810d3c80989bc16fb0412f5095ae4",
                 "shasum": ""
             },
             "require": {
@@ -5386,7 +5386,7 @@
             ],
             "support": {
                 "issues": "https://github.com/openai-php/client/issues",
-                "source": "https://github.com/openai-php/client/tree/v0.22.0"
+                "source": "https://github.com/openai-php/client/tree/v0.20.1"
             },
             "funding": [
                 {
@@ -5402,8 +5402,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-31T15:12:58+00:00",
-            "published-time": "2026-10-31T15:13:27+00:00"
+            "time": "2026-07-20T11:03:21+00:00",
+            "published-time": "2026-07-20T11:03:52+00:00"
         },
         {
             "name": "opis/json-schema",
@@ -5723,20 +5723,20 @@
         },
         {
             "name": "php-http/discovery",
-            "version": "1.22.0",
+            "version": "1.21.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-http/discovery.git",
-                "reference": "8fdd81fe05de32d28b33391771124a6080f6b8ce"
+                "reference": "ada129ac8a187eadcd9ebaaa48ff6f989bd179f6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-http/discovery/zipball/8fdd81fe05de32d28b33391771124a6080f6b8ce",
-                "reference": "8fdd81fe05de32d28b33391771124a6080f6b8ce",
+                "url": "https://api.github.com/repos/php-http/discovery/zipball/ada129ac8a187eadcd9ebaaa48ff6f989bd179f6",
+                "reference": "ada129ac8a187eadcd9ebaaa48ff6f989bd179f6",
                 "shasum": ""
             },
             "require": {
-                "composer-plugin-api": "^1.0 || ^2.2",
+                "composer-plugin-api": "^1.0|^2.0",
                 "php": "^7.1 || ^8.0"
             },
             "conflict": {
@@ -5751,9 +5751,11 @@
                 "psr/http-message-implementation": "*"
             },
             "require-dev": {
-                "composer/composer": "^2.2.27",
+                "composer/composer": "^1.0.2|^2.0",
                 "php-http/httplug": "^1.0 || ^2.0",
                 "php-http/message-factory": "^1.0",
+                "phpspec/phpspec": "^5.1 || ^6.1 || ^7.3 || ^8.0",
+                "sebastian/comparator": "^3.0.5 || ^4.0.8",
                 "symfony/phpunit-bridge": "^6.4.4 || ^7.0.1 || ^8.0"
             },
             "type": "composer-plugin",
@@ -5793,10 +5795,10 @@
             ],
             "support": {
                 "issues": "https://github.com/php-http/discovery/issues",
-                "source": "https://github.com/php-http/discovery/tree/1.22.0"
+                "source": "https://github.com/php-http/discovery/tree/1.21.0"
             },
-            "time": "2026-12-22T15:19:57+00:00",
-            "published-time": "2026-12-22T15:21:17+00:00"
+            "time": "2026-11-29T13:21:59+00:00",
+            "published-time": "2026-11-29T13:22:22+00:00"
         },
         {
             "name": "php-http/multipart-stream-builder",
