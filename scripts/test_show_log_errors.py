@@ -52,6 +52,19 @@ class ShowLogErrorsTest(unittest.TestCase):
             ["E: m in /a.php:1", "  #0 /a.php(1): A->b", "  #1 [internal function]: c"], show.exception_lines(trace)
         )
 
+    def test_a_frame_without_an_end_is_read_in_linear_time(self) -> None:
+        # With two ways to read a closure's name, 30 of them would take minutes.
+        self.assertIsNone(show.FRAME.match("#9 a(9): " + "{closure:}" * 5000))
+
+    def test_the_name_of_a_nested_closure_is_kept(self) -> None:
+        # From a Fluid template that the crawl rendered.
+        name = "#12 /a.php(217): template_Image_html_09de0b6335252e91->{closure:{closure:template_Image_html_09de0b6335252e91::render():34}:106}"
+        self.assertEqual(["E: m", "  " + name], show.exception_lines(f"E: m\nStack trace:\n{name}(Array, 'x')"))
+        for name in ("{closure}", "foo", "include", "A@anonymous->b"):
+            with self.subTest(name):
+                self.assertEqual(f"#1 a(9): {name}", show.FRAME.match(f"#1 a(9): {name}('x():1')").group())
+                self.assertEqual(f"#1 a(9): {name}", show.FRAME.match(f"#1 a(9): {name}()").group())
+
     def test_a_previous_exception_is_shown(self) -> None:
         chain = "A: first in /a.php:1\nStack trace:\n#0 {main}\n\nNext B\\C: second in /b.php:2\nStack trace:\n#0 {main}"
         self.assertEqual(["A: first in /a.php:1", "Next B\\C: second in /b.php:2"], show.exception_lines(chain))

@@ -31,8 +31,8 @@ HEADER = re.compile(
     re.MULTILINE,
 )
 # "#3 /path/File.php(12): Class->method(" - the arguments follow. The name of a
-# closure holds a pair of parentheses itself.
-FRAME = re.compile(r"^#\d+ (?:.+?\(\d+\)|\[internal function\]): (?:\{closure:[^{}]*\}|[^(])*(?=\()")
+# closure holds a method with parentheses itself: "{closure:Class::method():64}".
+FRAME = re.compile(r"^#\d+ (?:.+?\(\d+\)|\[internal function\]): (?:[^(]|\(\)(?=:\d))*(?=\()")
 
 MASK = "[masked]"
 SECRET_WORD = r"passw|pwd|secret|token|api_?key|session|cookie|authorization|credential|userident"
