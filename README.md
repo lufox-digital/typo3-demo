@@ -233,6 +233,8 @@ Merging to `main` triggers, in order:
    of `deploy/hosts.env` there (`make persist-hosts`) and runs `make update`,
    so code and image always come from the same commit. A Build older than the
    deployed commit deploys nothing; a commit without an image fails the run.
+   A manual run does not ask whether `validate` passed, so it also deploys an
+   image that Build refused. Read the Build run of the commit first.
 
 Never SSH in to edit files by hand; change the repo and let the pipeline deploy.
 
