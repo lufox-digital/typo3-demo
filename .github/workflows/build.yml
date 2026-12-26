@@ -209,6 +209,10 @@ jobs:
           echo "BE_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
           echo "TYPO3_BE_ADMIN_PASSWORD='$password'" >> .env
 
+          # An absolute base, as on the live instance: nr-passkeys-fe takes the
+          # relying party of a passkey from its host name.
+          echo "TYPO3_SITE_BASE=https://localhost/" >> .env
+
           # The browser tests at the end of this job also open the Falkenquell
           # site. It needs its development host name (a .local name, so Caddy
           # signs it with its local CA), and a password that this run knows: the
@@ -949,6 +953,33 @@ jobs:
           foreach ($bad as $m) { echo "::error::" . $m . "\n"; }
           exit($bad === [] ? 0 : 1);
           '
+
+      # The passkey login asks an eID endpoint for its options, and that endpoint
+      # reads the site from the request. TYPO3 declares no order between the site
+      # resolver and the eID handler, so an extension that anchors a middleware
+      # at one of them can turn the two round. The endpoint then answers 500, and
+      # no page shows it. nr-passkeys-be 1.2.0 to 1.4.0 do that in a TYPO3
+      # without other middlewares. nr-passkeys-fe 3.1.0 fixes the order with its
+      # own anchors, and other extensions here happen to keep it as well.
+      # Without a relying party no browser accepts the options.
+      - name: Verify the frontend passkey login answers
+        run: |
+          url='https://localhost/?eID=nr_passkeys_fe&action=loginOptions'
+          answer="$RUNNER_TEMP/passkey.json"
+          code=$(curl -sS -o "$answer" -w '%{http_code}' --proto '=https' --cacert "$RUNNER_TEMP/caddy-root.crt" "$url")
+          echo "login options -> $code"
+          if [ "$code" != 200 ]; then
+            echo "::error::the passkey login endpoint answered $code, expected 200"
+            head -c 500 "$answer"
+            exit 1
+          fi
+          if ! jq -e '(.options.challenge | type == "string" and length > 0)
+              and .options.rpId == "localhost"
+              and (.challengeToken | type == "string" and length > 0)' "$answer" >/dev/null; then
+            echo "::error::the passkey login endpoint returned no usable login options"
+            head -c 500 "$answer"
+            exit 1
+          fi
 
       # The RTE preset is assembled from three imports, and the YAML merge
       # REPLACES a string with a list (and a list with a string) instead of
