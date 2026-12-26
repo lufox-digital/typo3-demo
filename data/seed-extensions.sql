@@ -8035,7 +8035,7 @@ UPDATE tt_content SET bodytext = '<div class="rounded-3 p-4 mb-4" style="backgro
       <div class="mb-2"><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">AI</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">CKEditor Plugin</span><span class="badge rounded-pill border me-1" style="font-size:0.68rem; color:var(--lx-ink-subtle);">TYPO3 v14</span></div>
       <h1 class="fw-bold mb-1" style="font-size:1.9rem;">AI Cowriter</h1>
       <p class="fw-semibold mb-2" style="font-size:1.15rem;">AI-Powered Content Assistant</p>
-      <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">Select text in CKEditor and let AI rewrite, summarize, translate, or fix grammar. Configurable tasks with custom prompts.</p>
+      <p class="text-muted mb-3" style="font-size:1rem; max-width:65ch;">Helps editors write, revise and translate content with AI, and suggests page titles, URLs, SEO and social media texts.</p>
       <div class="d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/t3_cowriter" rel="noopener">TER 3.6.2</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/t3-cowriter/main/en-us/" rel="noopener">Documentation</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://github.com/lufox-digital/t3x-cowriter" rel="noopener">GitHub</a><a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://packagist.org/packages/netresearch/t3-cowriter" rel="noopener">Packagist</a></div>
     </div>
   </div>
