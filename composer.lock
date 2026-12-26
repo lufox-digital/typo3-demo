@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6bedce6f57efbfe7a50a0c23044a6e50",
+    "content-hash": "51aaba408b141c6e671bf5830d452146",
     "packages": [
         {
             "name": "b13/ai-bots-love-markdown",
-            "version": "0.6.1",
+            "version": "1.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/b13/ai-bots-love-markdown.git",
-                "reference": "47060d5d97ab7dcbad177cc22b01a100e6c6326d"
+                "reference": "d5d653f66b8477c2680a3e1520d4f98f90b4b4e4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/b13/ai-bots-love-markdown/zipball/47060d5d97ab7dcbad177cc22b01a100e6c6326d",
-                "reference": "47060d5d97ab7dcbad177cc22b01a100e6c6326d",
+                "url": "https://api.github.com/repos/b13/ai-bots-love-markdown/zipball/d5d653f66b8477c2680a3e1520d4f98f90b4b4e4",
+                "reference": "d5d653f66b8477c2680a3e1520d4f98f90b4b4e4",
                 "shasum": ""
             },
             "require": {
@@ -44,13 +44,22 @@
             "license": [
                 "GPL-2.0-or-later"
             ],
-            "description": "Serve page content as Markdown for AI bots",
+            "authors": [
+                {
+                    "name": "b13 GmbH",
+                    "homepage": "https://b13.com/?utm_source=packagist&utm_medium=referral&utm_campaign=ai-bots-love-markdown"
+                }
+            ],
+            "description": "Serve TYPO3 pages as Markdown for AI crawlers",
+            "homepage": "https://b13.com/typo3-extensions/ai-bots-love-markdown?utm_source=packagist&utm_medium=referral&utm_campaign=ai-bots-love-markdown",
             "support": {
+                "docs": "https://b13.com/typo3-extensions/ai-bots-love-markdown/documentation?utm_source=packagist&utm_medium=referral&utm_campaign=ai-bots-love-markdown",
+                "email": "typo3@b13.com",
                 "issues": "https://github.com/b13/ai-bots-love-markdown/issues",
-                "source": "https://github.com/b13/ai-bots-love-markdown/tree/0.6.1"
+                "source": "https://github.com/b13/ai-bots-love-markdown"
             },
-            "time": "2026-05-26T08:55:26+00:00",
-            "published-time": "2026-05-26T08:56:00+00:00"
+            "time": "2026-12-19T09:37:50+00:00",
+            "published-time": "2026-12-19T09:39:31+00:00"
         },
         {
             "name": "b13/ai-label",
@@ -4926,10 +4935,10 @@
             "dist": {
                 "type": "path",
                 "url": "packages/netresearch-demo-site",
-                "reference": "73741e6efa725005ba1e6ff6d479193d8b804b5a"
+                "reference": "2006da3adc2119d94622e835e8bd07d75c8b5d6d"
             },
             "require": {
-                "b13/ai-bots-love-markdown": "^0.6.1",
+                "b13/ai-bots-love-markdown": "^0.6.1 || ^1.0.0",
                 "b13/ai-label": "^1.3",
                 "bk2k/bootstrap-package": "^16.0",
                 "brotkrueml/schema": "^4.4",
