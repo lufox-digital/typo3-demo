@@ -34,18 +34,21 @@ HEADER = re.compile(
 # closure holds a method with parentheses itself: "{closure:Class::method():64}".
 FRAME = re.compile(r"^#\d+ (?:.+?\(\d+\)|\[internal function\]): (?:[^(]|\(\)(?=:\d))*(?=\()")
 
+# A pattern that starts with a repeated class has a lookbehind for that class.
+# Without it, the search starts again at each letter of a long word, which takes
+# quadratic time.
 MASK = "[masked]"
 SECRET_WORD = r"passw|pwd|secret|token|api_?key|session|cookie|authorization|credential|userident"
 MASKS = [
     (re.compile(r"(?i)\b(bearer|basic)\s+[\w+/=.~-]+"), rf"\1 {MASK}"),
     (
-        re.compile(rf"(?i)([\w-]*(?:{SECRET_WORD})[\w-]*[\"']?\s*[:=]\s*)(\"[^\"]*\"|'[^']*'|[^\s,;&)]+)"),
+        re.compile(rf"(?i)(?<![\w-])((?=[\w-]*?(?:{SECRET_WORD}))[\w-]+[\"']?\s*[:=]\s*)(\"[^\"]*\"|'[^']*'|[^\s,;&)]+)"),
         rf"\1{MASK}",
     ),
     (re.compile(r"(?i)\b(duplicate entry|value:?) '[^']*'"), rf"\1 '{MASK}'"),
     (re.compile(r"(://)[^/@\s]+@"), rf"\1{MASK}@"),
-    (re.compile(r"([?&][^=&#\s\"']+=)[^&#\s\"']*"), rf"\1{MASK}"),
-    (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), MASK),
+    (re.compile(r"([?&][^=&?#\s\"']+=)[^&#\s\"']*"), rf"\1{MASK}"),
+    (re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), MASK),
     (re.compile(r"(?<![\w.])\d{1,3}(?:\.\d{1,3}){3}(?![\w.]*\d)"), MASK),
     (
         re.compile(
@@ -63,7 +66,7 @@ LONG_RUNS = [
 # The place of an error, which the patterns for long runs would hide: a file of
 # the installation, a compiled Fluid template, a page address made of words.
 KEEP = re.compile(
-    r"(/var/www/[\w./@+-]+\.(?:php|html|xlf|ya?ml|typoscript)\b"
+    r"((?<![\w./@+-])/var/www/[\w./@+-]+\.(?:php|html|xlf|ya?ml|typoscript)\b"
     r"|\btemplate_\w*_[0-9a-f]{16}\b"
     r"|(?<![\w+=-])(?:[a-z]+|\d{1,4})(?:-(?:[a-z]+|\d{1,4}))+(?![\w+=-]))"
 )
@@ -139,8 +142,11 @@ def report(log: str) -> list[str]:
         message, context = split_context(entry["body"])
         context = context if isinstance(context, dict) else {}
         message = mask(message)
-        key = (entry["level"], entry["component"], re.sub(r"\d+", "0", message))
-        group = groups.setdefault(key, {**entry, "message": message, "context": context, "count": 0, "addresses": []})
+        exception = context.get("exception")
+        exception = exception_lines(exception) if isinstance(exception, str) else []
+        causes = [line for line in exception if not line.startswith("  ")]
+        key = (entry["level"], entry["component"], re.sub(r"\d+", "0", "\n".join([message, *causes])))
+        group = groups.setdefault(key, {**entry, "message": message, "exception": exception, "count": 0, "addresses": []})
         group["count"] += 1
         address = context.get("request_url")
         if isinstance(address, str) and mask(address) not in group["addresses"]:
@@ -154,9 +160,7 @@ def report(log: str) -> list[str]:
         lines.append(f"[{group['level']}] {group['date']} request={group['request']} {group['component']}{times}")
         content = group["message"][:MAX_MESSAGE].split("\n")
         content += [f"address: {address}" for address in group["addresses"][:MAX_ADDRESSES]]
-        exception = group["context"].get("exception")
-        if isinstance(exception, str):
-            content += exception_lines(exception)
+        content += group["exception"]
         # The bar keeps GitHub from reading a logged "::error::" as a command.
         lines += ["  | " + re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", line)[:MAX_MESSAGE] for line in content]
     if len(ordered) > MAX_GROUPS:

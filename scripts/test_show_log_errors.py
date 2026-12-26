@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import time
 import unittest
 from pathlib import Path
 
@@ -55,6 +56,14 @@ class ShowLogErrorsTest(unittest.TestCase):
     def test_a_frame_without_an_end_is_read_in_linear_time(self) -> None:
         # With two ways to read a closure's name, 30 of them would take minutes.
         self.assertIsNone(show.FRAME.match("#9 a(9): " + "{closure:}" * 5000))
+
+    def test_a_long_word_is_masked_in_linear_time(self) -> None:
+        # Quadratic time would take minutes for each of them.
+        for word in ("a", "a-", "token", "token-", "?", "?a", "a.", "a+", "/var/www/", "1.", "f:", "template_", "a1/"):
+            with self.subTest(word):
+                started = time.process_time()
+                show.mask(word * (200_000 // len(word)))
+                self.assertLess(time.process_time() - started, 5)
 
     def test_the_name_of_a_nested_closure_is_kept(self) -> None:
         # From a Fluid template that the crawl rendered.
@@ -117,6 +126,22 @@ class ShowLogErrorsTest(unittest.TestCase):
         output = self.report("".join(entry(f"Document page:{n} failed") for n in range(88)))
         self.assertIn("(88 times, first one shown)", output)
         self.assertEqual(1, output.count("Document page"))
+
+    def test_equal_messages_with_different_exceptions_are_both_shown(self) -> None:
+        def failed(cause: str, line: int) -> str:
+            return entry("Request failed", {"exception": f"{cause} in /a.php:{line}\nStack trace:\n#0 {{main}}"})
+
+        output = self.report(
+            failed("RuntimeException: database unavailable", 1)
+            + failed("RuntimeException: permission denied", 1)
+            + failed("LogicException: permission denied", 1)
+            + failed("RuntimeException: database unavailable", 2)
+        )
+        self.assertIn("4 log entries, 4 of level warning and above, 3 different ones.", output)
+        self.assertIn("  | RuntimeException: database unavailable", output)
+        self.assertIn("  | RuntimeException: permission denied", output)
+        self.assertIn("  | LogicException: permission denied", output)
+        self.assertEqual(1, output.count("(2 times, first one shown)"))
 
     def test_a_logged_workflow_command_does_not_start_a_line(self) -> None:
         output = self.report(entry("first\n::error::second"))
