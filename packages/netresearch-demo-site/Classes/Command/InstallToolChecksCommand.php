@@ -73,7 +73,9 @@ use TYPO3\CMS\Install\WebserverType;
  * php_admin_value settings; docker/web/php-fpm.conf sets none.
  *
  * A finding at or above the severity floor that the allowlist does not cover
- * makes the command exit 1. The allowlist documents each expected finding.
+ * makes the command exit 4. The allowlist documents each expected finding.
+ * Exit 1 is left to Symfony Console, which uses it for an uncaught exception
+ * and an unknown command: then nothing was checked.
  * Exit 3 stands for one kind of these findings: the schema misses a table, a
  * field or a change, or could not be compared. `extension:setup` drops the
  * errors of the statements it ran and exits 0, so this is how a deploy learns
@@ -87,6 +89,9 @@ final class InstallToolChecksCommand extends Command
 {
     /** Exit code: the database schema is not proven to be up to date. */
     public const SCHEMA_INCOMPLETE = 3;
+
+    /** Exit code: unexpected findings, none of them about a missing schema change. */
+    public const UNEXPECTED_FINDINGS = 4;
 
     /** Key in getUpdateSuggestions() => title, for the suggestions extension:setup applies. */
     private const PENDING_SCHEMA_CHANGES = [
@@ -260,7 +265,7 @@ final class InstallToolChecksCommand extends Command
             $output->writeln('The database schema is not up to date: see the database findings above.');
             return self::SCHEMA_INCOMPLETE;
         }
-        return $unexpected === 0 ? Command::SUCCESS : Command::FAILURE;
+        return $unexpected === 0 ? Command::SUCCESS : self::UNEXPECTED_FINDINGS;
     }
 
     private function runEnvironmentChecks(): void

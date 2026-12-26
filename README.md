@@ -314,12 +314,13 @@ of the headers the probe evaluates.
 `make update` runs the check after the cache warmup and the removal of the
 schema leftovers ([below](#schema-leftovers)). A finding does not stop
 the deploy, which has replaced the containers by then: unexpected findings
-(exit code 1) give the run a warning annotation, and the full list is in the
+(exit code 4) give the run a warning annotation, and the full list is in the
 job log. Every other exit code except 0 fails the deploy after its last step
 ([below](#a-deploy-that-fails-at-the-end)). Exit code 3 means that the database
 schema misses a table, a field or a change, or could not be compared; there can
 be other unexpected findings in the log then. Any further code means that the
-command did not run. The pull-request build runs the same check on the image
+command did not run to its end; an uncaught exception, for example, gives exit
+code 1. The pull-request build runs the same check on the image
 under test and fails on any unexpected finding.
 
 A finding at warning or above counts as unexpected unless

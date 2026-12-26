@@ -81,13 +81,19 @@ class MakeUpdateTest(unittest.TestCase):
         self.assert_all_steps_ran(calls)
 
     def test_a_check_that_did_not_run_fails_the_update(self) -> None:
-        code, output, calls = self.update(CHECK, 2)
-        self.assertNotEqual(0, code)
-        self.assertIn("::The Install Tool check did not run (exit 2), so the database schema is not verified", output)
-        self.assert_all_steps_ran(calls)
+        # Symfony Console ends with 1 for an uncaught exception and for an unknown command.
+        for exit_code in (1, 2):
+            with self.subTest(exit_code):
+                code, output, calls = self.update(CHECK, exit_code)
+                self.assertNotEqual(0, code)
+                self.assertIn(
+                    f"::The Install Tool check did not run (exit {exit_code}), so the database schema is not verified",
+                    output,
+                )
+                self.assert_all_steps_ran(calls)
 
     def test_another_unexpected_finding_only_warns(self) -> None:
-        code, output, calls = self.update(CHECK, 1)
+        code, output, calls = self.update(CHECK, 4)
         self.assertEqual(0, code, output)
         self.assertIn("\n::warning title=Install Tool checks::", output)
         self.assert_all_steps_ran(calls)

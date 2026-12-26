@@ -158,17 +158,18 @@ update: ## Update code without purging data
 	esac
 	@# After the warmup, so the schema comparison reads the TCA of this release.
 	@# A finding must not abort a deploy that has already replaced the
-	@# containers, so the result becomes an annotation on the run: exit 1 means
+	@# containers, so the result becomes an annotation on the run: exit 4 means
 	@# unexpected findings, exit 3 a schema that is not up to date, anything
-	@# else that the check itself did not run. The last two also fail the deploy
-	@# in the last step: extension:setup exits 0 when a statement of the schema
+	@# else that the check itself did not run; an uncaught exception ends with
+	@# exit 1, for example. Every code except 0 and 4 also fails the deploy in
+	@# the last step: extension:setup exits 0 when a statement of the schema
 	@# migration fails, so only this comparison shows that the migration worked.
 	@# The command is called directly, not through `make install-tool-check`:
 	@# a sub-make exits 2 for every failure and would hide that difference.
 	@rc=0; $(TYPO3) demo:install-tool:check || rc=$$?; \
 	case $$rc in \
 		0) ;; \
-		1) echo "::warning title=Install Tool checks::Unexpected Install Tool findings on this run - see the output above and README.md#install-tool-checks" ;; \
+		4) echo "::warning title=Install Tool checks::Unexpected Install Tool findings on this run - see the output above and README.md#install-tool-checks" ;; \
 		3) echo "The database schema is not up to date" >> $(UPDATE_PROBLEMS) ;; \
 		*) echo "The Install Tool check did not run (exit $$rc), so the database schema is not verified" >> $(UPDATE_PROBLEMS) ;; \
 	esac
@@ -458,10 +459,11 @@ install-tool-check: ## Report Environment/Directory Status, Analyze Database and
 	@# The checks behind four Install Tool views, run through the site package's
 	@# demo:install-tool:check command; README.md#install-tool-checks explains
 	@# the output and Configuration/InstallTool/expected-findings.yaml lists the
-	@# findings that are expected here and why. The command exits 1 for any
+	@# findings that are expected here and why. The command exits 4 for any
 	@# finding at warning or above that the list does not cover, 3 when one of
 	@# them is a schema that is not up to date, and 2 when it cannot read the
-	@# list.
+	@# list. Exit 1 means that it did not run to its end. These
+	@# are the codes of the command; make itself exits 2 for each.
 	$(TYPO3) demo:install-tool:check
 
 remove-schema-leftovers: ## Remove the schema leftovers listed in schema-leftovers.yaml (DELETES DATA; idempotent)
