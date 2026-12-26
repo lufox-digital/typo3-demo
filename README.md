@@ -245,6 +245,13 @@ Never SSH in to edit files by hand; change the repo and let the pipeline deploy.
 signs in and never submits a form. On `main` a failing test also holds back the
 deployment, because Deploy (Update) runs only after a successful Build.
 
+After a failure the job log shows the TYPO3 log entries of level warning and
+above, the most severe first (`scripts/show-log-errors.py`). Traces have no
+arguments, of the context only the exception and the address of the request are
+shown, and values that look like a credential or an address are masked, because
+everybody can read the job log. For the same reason `var/log` is not an
+artifact. Other values that a message quotes, such as a user name, stay.
+
 | Spec | What it checks |
 |---|---|
 | `pages.spec.ts` | each page in `lib/sites.ts`, one news article and the cookie notice, at mobile (390 px) and desktop (1280 px) width: status 200, header and footer, no script error, no request to a foreign host, no new accessibility violation (WCAG 2.2 A and AA). The foreign hosts are also checked on a first visit, without the cookie of the notice |
