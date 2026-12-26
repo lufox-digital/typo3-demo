@@ -1204,7 +1204,7 @@ VALUES (410, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', 'Lufox TYPO3 Exten
         <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">AI</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">AI Cowriter</h6>
       </div>
-      <p class="card-text text-muted" style="font-size: 1rem;">Rewrite, summarize, translate, and fix grammar — AI assistant in CKEditor.</p>
+      <p class="card-text text-muted" style="font-size: 1rem;">Write, revise and translate content with AI, and get suggestions for page titles, SEO and social media texts.</p>
       <a href="/extensions/cowriter/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Explore &rarr;</a>
     </div></div>
   </div>
@@ -3483,7 +3483,7 @@ VALUES (626, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 410, 410, 'html', 'Lufo
         <span class="badge rounded-pill text-white" style="background: var(--lx-brand-blue); font-size: 0.65rem;">KI</span>
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">AI Cowriter</h6>
       </div>
-      <p class="card-text text-muted" style="font-size: 1rem;">Umformulieren, zusammenfassen, übersetzen und Grammatik korrigieren &mdash; der KI-Assistent im CKEditor.</p>
+      <p class="card-text text-muted" style="font-size: 1rem;">Inhalte mit KI schreiben, überarbeiten und übersetzen, dazu Vorschläge für Seitentitel, SEO- und Social-Media-Texte.</p>
       <a href="/de/extensions/cowriter/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
@@ -5359,7 +5359,7 @@ VALUES
   <img src="/fileadmin/user_upload/images/extension-icons/cowriter.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">AI Cowriter</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">With the help of AI you can now work on a page together with a cowriter - a digital assistant that helps you to write your content.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Helps editors write, revise and translate content with AI, and suggests page titles, URLs, SEO and social media texts.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/t3_cowriter" rel="noopener">TER 3.6.2</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/t3-cowriter/main/en-us/" rel="noopener">Documentation</a>
@@ -5649,7 +5649,7 @@ UPDATE tt_content SET bodytext = '<div class="d-flex align-items-start gap-3 mb-
   <img src="/fileadmin/user_upload/images/extension-icons/cowriter.svg" alt="" width="56" height="56" style="flex:0 0 56px;" loading="lazy">
   <div>
     <h1 class="fw-bold mb-1" style="font-size:1.9rem;">AI Cowriter</h1>
-    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">With the help of AI you can now work on a page together with a cowriter - a digital assistant that helps you to write your content.</p>
+    <p class="text-muted mb-2" style="font-size:1.05rem; max-width:65ch;">Helps editors write, revise and translate content with AI, and suggests page titles, URLs, SEO and social media texts.</p>
     <div class="d-flex gap-2 flex-wrap">
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://extensions.typo3.org/extension/t3_cowriter" rel="noopener">TER 3.6.2</a>
       <a class="btn btn-sm btn-outline-secondary" style="font-size:0.85rem;" href="https://docs.typo3.org/p/netresearch/t3-cowriter/main/en-us/" rel="noopener">Documentation</a>

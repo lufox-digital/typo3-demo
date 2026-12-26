@@ -20,7 +20,7 @@ host pulls and updates itself. There is no manual server editing.
 | `netresearch/nr-repurpose` | Turn a page/PDF into a podcast, diagram and story | Content › Repurpose |
 | `netresearch/nr-landingpage` | AI-generated landing pages from reusable templates | Content › Landing Pages |
 | `netresearch/nr-browser-ai` | On-device page assistant via Chrome's built-in AI, no API key and no server call | (content element on `/extensions/browser-ai`) |
-| `netresearch/t3-cowriter` | AI writing assistant inside CKEditor, in the backend form and in the Visual Editor | Tools › Cowriter Status; Content › Edit |
+| `netresearch/t3-cowriter` | Writing, revising and translating content with AI in the backend form and in the Visual Editor, and suggestions for page titles, URLs, SEO and social media texts | AI › Cowriter; Content › Edit |
 | `netresearch/nr-temporal-cache` | Time-based page-cache invalidation | Tools › Temporal Cache |
 | `netresearch/rte-ckeditor-image` | Image support inside the RTE | (RTE toolbar) |
 

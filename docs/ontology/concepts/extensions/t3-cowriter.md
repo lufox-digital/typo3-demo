@@ -1,14 +1,14 @@
 ---
 type: Installed Extension
 title: "netresearch/t3-cowriter"
-description: "The t3-cowriter extension as this instance installs it: AI writing assistant in CKEditor."
+description: "The t3-cowriter extension as this instance installs it: AI help for writing, revising and translating content, and suggestions for text fields."
 status: draft
 timestamp: 2026-11-27
 ---
 
 # Definition
 
-The package `netresearch/t3-cowriter` (AI writing assistant in CKEditor) as this instance installs it. `composer.json` names the allowed range and `composer.lock` the version the image contains. The instance requires the package directly, so its version can differ from the version the TYPO3 AI Edition tested.
+The package `netresearch/t3-cowriter` (AI help for writing, revising and translating content, and suggestions for text fields) as this instance installs it. `composer.json` names the allowed range and `composer.lock` the version the image contains. The instance requires the package directly, so its version can differ from the version the TYPO3 AI Edition tested.
 
 # Neighbours
 
