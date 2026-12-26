@@ -27,10 +27,11 @@ describeSites('sitemap', (site) => {
       const broken: string[] = [];
       for (const path of paths) {
         const response = await request.get(path, { maxRedirects: 0 });
+        const error = (await response.text()).match(ERROR_TEXT);
         if (response.status() !== 200) {
           broken.push(`${path}: status ${response.status()}`);
-        } else if (ERROR_TEXT.test(await response.text())) {
-          broken.push(`${path}: contains "Oops, an error occurred"`);
+        } else if (error) {
+          broken.push(`${path}: contains "${error[0].trim()}"`);
         }
       }
       console.log(`${site.name} ${sitemap}: ${paths.length} pages requested`);
