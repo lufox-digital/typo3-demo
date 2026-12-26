@@ -4,8 +4,13 @@ import { sites, type Site } from './sites';
 export { expect };
 export const test = base;
 
-/** Text TYPO3 prints in place of a content element that threw; the page still answers 200. */
-export const ERROR_TEXT = /Oops, an error occurred/i;
+/**
+ * Text of a failure on a page that still answers 200: TYPO3 prints the first in
+ * place of a content element that threw, PHP the second for a fatal error while
+ * display_errors is on, as in a Development context. In the source PHP's text
+ * has a tag before the colon.
+ */
+export const ERROR_TEXT = /Oops, an error occurred|\b(?:Fatal|Parse) error(?:<\/b>)?:\s/i;
 
 const dismissCookieNotice = (context: BrowserContext, site: Site) =>
   context.addCookies([{ name: 'cookieconsent_status', value: 'dismiss', url: site.url }]);
