@@ -265,7 +265,8 @@ jobs:
             echo "=== TYPO3 error log ==="
             docker compose exec -T web sh -c "cat var/log/typo3_*.log" | python3 scripts/show-log-errors.py || true
             echo "=== HTTP response ==="
-            docker compose exec -T web sh -c "curl -sL http://127.0.0.1/ 2>&1 | head -50" || true
+            # Not the page: the debug page of TYPO3 shows arguments of the trace.
+            docker compose exec -T web sh -c "curl -sL -o /dev/null -w 'status %{http_code}, %{size_download} bytes\n' http://127.0.0.1/" || true
             echo "=== Container status ==="
             docker compose ps -a
             exit 1
