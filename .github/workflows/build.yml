@@ -120,14 +120,15 @@ jobs:
       - name: Verify the seed holds no chats, logs, sessions or login credentials
         run: python3 scripts/check-seed-tables.py
 
-  # Runs on main *and* on pull requests, but gets its image from a different
-  # place in each case. On main `build` has just published the image, so pulling
-  # it validates the exact artifact the deploy will roll out. On a pull request
-  # nothing is published — `build` sets `push` false there — so a `docker compose
-  # pull` would fetch main's `:latest` and report on code the PR does not
-  # contain. That is worse than not running, because it looks like a safeguard.
-  # The pull-request path therefore builds the image here and loads it into the
-  # local daemon under the tag compose.yml names.
+  # Tests the image of this run, never `:latest`: with two overlapping runs that
+  # tag names the image of whichever published last. On main (a push or a build
+  # started by hand) `build` has published the image, and this job pulls it by
+  # the digest that `build` reports. On a pull request, and on a build started
+  # by hand for another branch, nothing is published; the job then builds the
+  # image itself and loads it into the local daemon under a tag of its own.
+  #
+  # A build started by hand on main is deployed like any other (update.yml), so
+  # it is tested like any other.
   #
   # Forks are excluded: the build needs COMPOSER_AUTH for the private
   # git.lufox.de VCS repository, and secrets are not exposed to them.
@@ -135,9 +136,14 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/main')
+      github.event_name == 'push'
+      || github.event_name == 'workflow_dispatch'
       || (github.event_name == 'pull_request'
       && github.event.pull_request.head.repo.full_name == github.repository)
+    env:
+      IMAGE: ghcr.io/lufox-digital/typo3-demo
+      # Same condition as the push input of `build`.
+      PUBLISHED: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -149,11 +155,27 @@ jobs:
           DHI_TOKEN: ${{ secrets.DHI_TOKEN }}
         run: echo "$DHI_TOKEN" | docker login dhi.io -u "$DHI_USERNAME" --password-stdin
 
+      # TYPO3_DEMO_IMAGE_TAG is the variable compose.yml reads; set in the job's
+      # environment it holds for every later `docker compose` and `make` call.
+      # Docker pulls by the digest and ignores the tag in front of it, which
+      # only shows in the log which commit the digest belongs to.
+      - name: Pull the image this run published
+        if: env.PUBLISHED == 'true'
+        env:
+          SUBJECTS: ${{ needs.build.outputs.sbom-subjects }}
+        run: |
+          digest=$(jq -er --arg name "$IMAGE" \
+            'map(select(.name == $name).digest) | if length == 1 then .[0] else error("not exactly one digest") end' \
+            <<<"$SUBJECTS") || { echo "::error::build reported no single digest for $IMAGE"; exit 1; }
+          tag="sha-$GITHUB_SHA@$digest"
+          docker pull "$IMAGE:$tag"
+          echo "TYPO3_DEMO_IMAGE_TAG=$tag" >> "$GITHUB_ENV"
+
       # docker-container driver: the default docker driver cannot read the GHA
       # layer cache, and without that cache this rebuilds composer install and
       # the whole TYPO3 tree on every pull request.
       - name: Set up Docker Buildx
-        if: github.event_name == 'pull_request'
+        if: env.PUBLISHED != 'true'
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       # Same bake target the published image comes from, so a change to the
@@ -165,11 +187,12 @@ jobs:
       # result; and no cache export, because `build` already wrote the cache
       # this run reads and a second writer buys nothing.
       #
-      # GIT_SHA stays unset, so the HCL emits exactly one tag,
-      # ghcr.io/lufox-digital/typo3-demo:latest — the tag compose.yml resolves.
+      # GIT_SHA stays unset, so the HCL emits exactly one tag, the one of TAG.
+      # The registry has no such tag, so it cannot stand for another image.
       - name: Build the image under test
-        if: github.event_name == 'pull_request'
+        if: env.PUBLISHED != 'true'
         env:
+          TAG: run-${{ github.run_id }}
           COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.GITHUB_TOKEN }}"}, "gitlab-token": {"git.lufox.de": "${{ secrets.GITLAB_COMPOSER_TOKEN }}"}}'
         run: |
           # Pre-flight, because this step failed once with "Invalid credentials"
@@ -194,11 +217,10 @@ jobs:
             --set web.platform=linux/amd64 \
             --set web.cache-to= \
             --load
-          docker image inspect ghcr.io/lufox-digital/typo3-demo:latest >/dev/null
+          docker image inspect "$IMAGE:$TAG" >/dev/null
+          echo "TYPO3_DEMO_IMAGE_TAG=$TAG" >> "$GITHUB_ENV"
 
       - name: Start services
-        env:
-          EVENT_NAME: ${{ github.event_name }}
         run: |
           cp .env.example .env
           # The seed has no passwords, so a fresh install gets the one of
@@ -231,13 +253,8 @@ jobs:
           } >> .env
           echo "127.0.0.1 falkenquell.netresearch.local" | sudo tee -a /etc/hosts
 
-          # Only on main is there something to pull. On a pull request the image
-          # under test is already in the local store and `pull` would replace it
-          # with main's — `compose up` still fetches db, valkey and caddy, which
-          # it does not have.
-          if [ "$EVENT_NAME" = "push" ]; then
-            docker compose pull
-          fi
+          # No `docker compose pull`: the image under test is in the local store,
+          # and `up` fetches db, valkey and caddy, which are not.
           docker compose up -d --wait --timeout 300 || {
             echo "=== DB logs ==="
             docker compose logs db
@@ -251,6 +268,22 @@ jobs:
             docker compose ps -a
             exit 1
           }
+
+      # Compose also has a build section for this image and would start another
+      # one without a word if the reference above did not reach it.
+      - name: Verify the stack runs the image of this run
+        run: |
+          reference="$IMAGE:$TYPO3_DEMO_IMAGE_TAG"
+          expected=$(docker image inspect --format '{{.Id}}' "$reference")
+          echo "Image under test: $reference ($expected)" | tee -a "$GITHUB_STEP_SUMMARY"
+          checked=0
+          while read -r name used id; do
+            case "$used" in "$IMAGE"[:@]*) ;; *) continue ;; esac
+            echo "$name: $used ($id)"
+            [ "$id" = "$expected" ] || { echo "::error::$name does not run $reference"; exit 1; }
+            checked=$((checked + 1))
+          done < <(docker compose ps -aq | xargs docker inspect --format '{{.Name}} {{.Config.Image}} {{.Image}}')
+          [ "$checked" -gt 0 ] || { echo "::error::no container runs $IMAGE"; exit 1; }
 
       # Caddy terminates TLS with its own internal CA, so every check below would
       # otherwise have to pass `-k` and accept *any* certificate — which keeps a
