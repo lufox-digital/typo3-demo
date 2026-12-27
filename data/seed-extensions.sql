@@ -5970,9 +5970,9 @@ INSERT IGNORE INTO tx_nrllm_skill_source
     (uid, pid, title, type, url, ref, pinned_sha,
      github_token, trust_level, sync_status, last_synced, enabled, tstamp, crdate, deleted, hidden)
 VALUES
-    (9401, 0, 'german-technical-writing', 'single_file', 'https://raw.githubusercontent.com/netresearch/german-technical-writing-skill/675a4911dc729b6aadbaeb60b5b28dc069a2a656/skills/german-technical-writing/SKILL.md', '675a4911dc729b6aadbaeb60b5b28dc069a2a656', '675a4911dc729b6aadbaeb60b5b28dc069a2a656',
+    (9401, 0, 'german-technical-writing', 'single_file', 'https://raw.githubusercontent.com/lufox-digital/german-technical-writing-skill/675a4911dc729b6aadbaeb60b5b28dc069a2a656/skills/german-technical-writing/SKILL.md', '675a4911dc729b6aadbaeb60b5b28dc069a2a656', '675a4911dc729b6aadbaeb60b5b28dc069a2a656',
      '', 'first_party', 'synced', UNIX_TIMESTAMP(), 1, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0),
-    (9402, 0, 'typo3-typoscript-ref', 'single_file', 'https://raw.githubusercontent.com/netresearch/typo3-typoscript-ref-skill/80e42feaf507fb52b561b571ae25f3d2d5c59f12/skills/typo3-typoscript-ref/SKILL.md', '80e42feaf507fb52b561b571ae25f3d2d5c59f12', '80e42feaf507fb52b561b571ae25f3d2d5c59f12',
+    (9402, 0, 'typo3-typoscript-ref', 'single_file', 'https://raw.githubusercontent.com/lufox-digital/typo3-typoscript-ref-skill/80e42feaf507fb52b561b571ae25f3d2d5c59f12/skills/typo3-typoscript-ref/SKILL.md', '80e42feaf507fb52b561b571ae25f3d2d5c59f12', '80e42feaf507fb52b561b571ae25f3d2d5c59f12',
      '', 'first_party', 'synced', UNIX_TIMESTAMP(), 1, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0);
 
 INSERT IGNORE INTO tx_nrllm_skill
@@ -6103,12 +6103,14 @@ scripts/lookup.sh --update
 UPDATE tx_nrllm_skill SET enabled = 1, orphaned = 0, hidden = 0, deleted = 0,
        identifier = '9401:skills/german-technical-writing/SKILL.md',
        body_checksum = '358350ff236dacc6575f4b57efd3217314a1b9199b10b8b9a44129c00b0b6cdf' WHERE uid = 9411 AND source = 9401;
-UPDATE tx_nrllm_skill_source SET enabled = 1, hidden = 0, deleted = 0,
+UPDATE tx_nrllm_skill_source SET url = 'https://raw.githubusercontent.com/lufox-digital/german-technical-writing-skill/675a4911dc729b6aadbaeb60b5b28dc069a2a656/skills/german-technical-writing/SKILL.md',
+       enabled = 1, hidden = 0, deleted = 0,
        sync_status = 'synced', pinned_sha = '675a4911dc729b6aadbaeb60b5b28dc069a2a656' WHERE uid = 9401;
 UPDATE tx_nrllm_skill SET enabled = 1, orphaned = 0, hidden = 0, deleted = 0,
        identifier = '9402:skills/typo3-typoscript-ref/SKILL.md',
        body_checksum = '7ef3a934e73e8a8e4b232e6bff3ebc9cd896538f43b7084ea3eb17570bb47c2e' WHERE uid = 9412 AND source = 9402;
-UPDATE tx_nrllm_skill_source SET enabled = 1, hidden = 0, deleted = 0,
+UPDATE tx_nrllm_skill_source SET url = 'https://raw.githubusercontent.com/lufox-digital/typo3-typoscript-ref-skill/80e42feaf507fb52b561b571ae25f3d2d5c59f12/skills/typo3-typoscript-ref/SKILL.md',
+       enabled = 1, hidden = 0, deleted = 0,
        sync_status = 'synced', pinned_sha = '80e42feaf507fb52b561b571ae25f3d2d5c59f12' WHERE uid = 9402;
 
 -- =============================================================================
@@ -6813,7 +6815,7 @@ INSERT IGNORE INTO tx_nrllm_skill_source
     (uid, pid, title, type, url, ref, pinned_sha,
      github_token, trust_level, sync_status, last_synced, enabled, tstamp, crdate, deleted, hidden)
 VALUES
-    (9403, 0, 'editorial-response-guidelines', 'single_file', 'https://raw.githubusercontent.com/netresearch/typo3-demo/6d0cc33aaac48ac5409a480c72b257d3d04f4b5c/data/skills/editorial-response-guidelines/SKILL.md', '6d0cc33aaac48ac5409a480c72b257d3d04f4b5c', '6d0cc33aaac48ac5409a480c72b257d3d04f4b5c',
+    (9403, 0, 'editorial-response-guidelines', 'single_file', 'https://raw.githubusercontent.com/lufox-digital/typo3-demo/6d0cc33aaac48ac5409a480c72b257d3d04f4b5c/data/skills/editorial-response-guidelines/SKILL.md', '6d0cc33aaac48ac5409a480c72b257d3d04f4b5c', '6d0cc33aaac48ac5409a480c72b257d3d04f4b5c',
      '', 'first_party', 'synced', UNIX_TIMESTAMP(), 1, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0);
 
 INSERT IGNORE INTO tx_nrllm_skill
@@ -6832,7 +6834,7 @@ UPDATE tx_nrllm_skill SET name = 'editorial-response-guidelines', description = 
        support_status = 'full', trust_level = 'first_party',
        identifier = '9403:data/skills/editorial-response-guidelines/SKILL.md',
        enabled = 1, orphaned = 0, hidden = 0, deleted = 0 WHERE uid = 9421 AND source = 9403;
-UPDATE tx_nrllm_skill_source SET url = 'https://raw.githubusercontent.com/netresearch/typo3-demo/6d0cc33aaac48ac5409a480c72b257d3d04f4b5c/data/skills/editorial-response-guidelines/SKILL.md', ref = '6d0cc33aaac48ac5409a480c72b257d3d04f4b5c',
+UPDATE tx_nrllm_skill_source SET url = 'https://raw.githubusercontent.com/lufox-digital/typo3-demo/6d0cc33aaac48ac5409a480c72b257d3d04f4b5c/data/skills/editorial-response-guidelines/SKILL.md', ref = '6d0cc33aaac48ac5409a480c72b257d3d04f4b5c',
        enabled = 1, hidden = 0, deleted = 0,
        sync_status = 'synced', pinned_sha = '6d0cc33aaac48ac5409a480c72b257d3d04f4b5c' WHERE uid = 9403;
 
