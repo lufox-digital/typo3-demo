@@ -99,7 +99,7 @@ def check_pins(rel: str, raw: bytes, seed: str) -> list[str]:
     pins = sorted(
         set(
             re.findall(
-                rf"raw\.githubusercontent\.com/netresearch/typo3-demo/([0-9a-f]{{40}})/{re.escape(rel)}", seed
+                rf"raw\.githubusercontent\.com/lufox-digital/typo3-demo/([0-9a-f]{{40}})/{re.escape(rel)}", seed
             )
         )
     )
