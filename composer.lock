@@ -3918,16 +3918,16 @@
         },
         {
             "name": "netresearch/nr-mcp-agent",
-            "version": "v0.40.1",
+            "version": "v0.40.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-mcp-agent.git",
-                "reference": "40df14bbd4698f00509c547273b9daf914694089"
+                "reference": "0fbd94ee3d9fbb6d2a7b8e19331550c030032361"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-mcp-agent/zipball/40df14bbd4698f00509c547273b9daf914694089",
-                "reference": "40df14bbd4698f00509c547273b9daf914694089",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-mcp-agent/zipball/0fbd94ee3d9fbb6d2a7b8e19331550c030032361",
+                "reference": "0fbd94ee3d9fbb6d2a7b8e19331550c030032361",
                 "shasum": ""
             },
             "require": {
@@ -3995,8 +3995,8 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-mcp-agent/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-mcp-agent"
             },
-            "time": "2026-12-11T04:55:38+00:00",
-            "published-time": "2026-12-11T05:15:02+00:00"
+            "time": "2026-12-27T01:23:43+00:00",
+            "published-time": "2026-12-27T01:46:47+00:00"
         },
         {
             "name": "netresearch/nr-passkeys-be",
