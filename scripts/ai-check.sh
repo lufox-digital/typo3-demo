@@ -13,15 +13,18 @@ set -eu
 limit=${1:-300}
 
 query() {
-  echo "$1" | docker compose exec -T db sh -c \
+  sql=$1
+  echo "$sql" | docker compose exec -T db sh -c \
     'MYSQL_PWD="$MARIADB_PASSWORD" mariadb -N -u "$MARIADB_USER" "$MARIADB_DATABASE"'
 }
 # Lines of the TYPO3 log that hold one of the words.
 lines_with() {
-  docker compose exec -T web sh -c 'cat var/log/typo3_*.log 2>/dev/null' | grep -c -i -E "$1" || true
+  words=$1
+  docker compose exec -T web sh -c 'cat var/log/typo3_*.log 2>/dev/null' | grep -c -i -E "$words" || true
 }
 fail() {
-  echo "::error title=AI check::$1"
+  reason=$1
+  echo "::error title=AI check::$reason"
   exit 1
 }
 
@@ -41,7 +44,10 @@ run=$(printf '%s' "$output" | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12
 waited=0
 while :; do
   status=$(query "SELECT status FROM tx_nrllm_agentrun WHERE uuid = '$run';")
-  case "$status" in completed | failed | cancelled) break ;; esac
+  case "$status" in
+    completed | failed | cancelled) break ;;
+    *) ;; # queued or running
+  esac
   [ "$waited" -lt "$limit" ] || fail "The task is still '$status' after $waited seconds."
   sleep 10
   waited=$((waited + 10))
@@ -63,5 +69,6 @@ case "$class" in
     fi
     fail 'The provider refused with status 429; the log does not say whether credit or rate.'
     ;;
+  *) ;;
 esac
 fail "The task ended as '$status': ${class:-no error class}"
