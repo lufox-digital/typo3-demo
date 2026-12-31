@@ -98,7 +98,12 @@ jobs:
             # `make update` relies on how Compose orders a recreate when only
             # web and caddy are named; the log shows which Compose did it.
             docker compose version
-            make update
+            # Both run, and either one fails the deploy. The release is live
+            # by then: a red run says that it needs a look.
+            rc=0
+            make update || rc=1
+            make ai-check || rc=1
+            exit "$rc"
         env:
           # The commit to deploy: the one the triggering Build built, or for a
           # manual run the commit the run was dispatched on (main's head).
@@ -106,8 +111,8 @@ jobs:
           DHI_USERNAME: ${{ secrets.DHI_USERNAME }}
           DHI_TOKEN: ${{ secrets.DHI_TOKEN }}
           # Consumed by `make provision-llm-key` inside `make update`. Absent or
-          # empty, the deploy still succeeds and says the AI modules stay dead —
-          # a missing key must not take the whole instance down with it.
+          # empty, a key already stored in the vault is kept. Without any key the
+          # site runs, and `make ai-check` turns the run red.
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           # Consumed twice inside `make update`: `make persist-env-secret` writes
           # it into the host .env so it survives a reboot, and

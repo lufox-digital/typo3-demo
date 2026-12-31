@@ -386,6 +386,24 @@ If it succeeds, it has changed that database. A line
 be compared. Fix the cause and run Deploy (Update) again: it applies what is
 missing.
 
+### The AI check of a deploy
+
+After `make update`, Deploy (Update) runs `make ai-check`
+(`scripts/ai-check.sh`). It queues the task "Translate to German" with two
+words, waits up to 5 minutes until the scheduler service has run it, and prints
+the model and the seconds. This costs one short LLM call. The deploy fails when
+the AI does not answer; the new release is live then. The annotation "AI check"
+says why:
+
+| Annotation | Meaning |
+|------------|---------|
+| `insufficient_quota` | The credit of the provider account is used up. Only the owner of the account can change that. Another run does not help. |
+| `rate_limit_exceeded` | The account sent too many requests, also from other systems. |
+| `The task ended as 'failed': <class>` | Another error, for example a refused key (`ProviderAuthenticationException`). |
+| `The task is still 'queued' …` | The scheduler service does not run the queue. |
+
+**Remote Diagnostics** runs the same check when `ai_check` is set.
+
 ## Schema leftovers
 
 `make remove-schema-leftovers` removes the tables, columns and indexes that
@@ -1198,7 +1216,7 @@ Run these from the repo's **Actions** tab:
 | `Deploy (Fresh Install)` | Full reset + reinstall (wipes data — requires typing `yes`); sets the password of `nr_admin` to the `TYPO3_BE_ADMIN_PASSWORD` secret |
 | `Reset BE Admin Password` | Reset a backend user's password to the `TYPO3_BE_ADMIN_PASSWORD` secret |
 | `Set AI Tasks Editor Password` | Set the password of the non-admin demo editor `redakteur_ki` to the `TYPO3_BE_EDITOR_KI_PASSWORD` secret (run once after a fresh install or reset) |
-| `Remote Diagnostics` | Read-only host/DB snapshot, output encrypted with `DIAG_PASSPHRASE`; counts, identifiers and versions print in plain text, among them the checks after an update (nr-repurpose job columns, `extension:setup failed` in the web container log, nr-repurpose timeout-rule warnings, installed netresearch package versions) |
+| `Remote Diagnostics` | Read-only host/DB snapshot, output encrypted with `DIAG_PASSPHRASE`; counts, identifiers and versions print in plain text, among them the checks after an update (nr-repurpose job columns, `extension:setup failed` in the web container log, nr-repurpose timeout-rule warnings, installed netresearch package versions, failed LLM calls with the class of the error). With **ai_check** it also runs `make ai-check` |
 | `Export DB Seed` | Produce a **sanitized** DB dump (login credentials/API keys/secrets/chats/visitor input/logs stripped) as an encrypted artifact for review before committing |
 | `Host Maintenance` | Deeper disk reclaim (all unused images + build cache; never volumes) with `df` before/after |
 

@@ -105,6 +105,8 @@ jobs:
           persist-credentials: false
       - name: Test the result of make update
         run: python3 scripts/test_make_update.py
+      - name: Test the AI check of a deploy
+        run: python3 scripts/test_ai_check.py
       - name: Test the filter for the TYPO3 log
         run: python3 scripts/test_show_log_errors.py
 
