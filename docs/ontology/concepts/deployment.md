@@ -42,7 +42,7 @@ flowchart LR
 | Relation | Target | Evidence file | Evidence text | Status |
 |---|---|---|---|---|
 | `uses` | [Container image](container-image.md) | `.github/workflows/update.yml` | `workflows: ["Build"]` | asserted |
-| `uses` | [Extension seed](extension-seed.md) | `.github/workflows/update.yml` | `docker compose version make update` | asserted |
+| `uses` | [Extension seed](extension-seed.md) | `.github/workflows/update.yml` | `make update \|\| rc=1` | asserted |
 | `uses` | [TYPO3 demo instance](demo-instance.md) | `.github/workflows/update.yml` | `cd /opt/typo3-demo` | asserted |
 | `uses` | [Seed data](seed-data.md) | `.github/workflows/install.yml` | `make reset make up` | asserted |
 | `uses` | [Site package](site-package.md) | `Makefile` | `@rc=0; $(TYPO3) demo:schema:remove-leftovers` | asserted |

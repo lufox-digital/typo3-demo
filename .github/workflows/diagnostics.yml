@@ -13,6 +13,11 @@ name: Remote Diagnostics
 
 on:
   workflow_dispatch:
+    inputs:
+      ai_check:
+        description: "Also run one short AI task (one LLM call; everything else only reads)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,7 +37,10 @@ jobs:
           host: ${{ secrets.HETZNER_SSH_HOST }}
           username: ${{ vars.HETZNER_SSH_USER }}
           key: ${{ secrets.HETZNER_SSH_KEY }}
-          envs: DIAG_PASSPHRASE
+          envs: DIAG_PASSPHRASE,AI_CHECK
+          # The default of 10m would end a report with an AI check that waits
+          # its 5 minutes for the queue.
+          command_timeout: 20m
           script: |
             set -e
             cd /opt/typo3-demo
@@ -274,6 +282,16 @@ jobs:
               docker compose logs -t --no-log-prefix worker 2>&1 \
                 | logscan "worker container log: $lit" "$lit" || true
             done
+            # A provider answers a used-up credit and too many requests with
+            # the same status 429, and nr-llm logs both as one class. These
+            # words of the provider tell them apart; counts and times only.
+            echo "===== nr-llm status 429: credit or rate"
+            for lit in "exceeded your current quota" "insufficient_quota" "Rate limit reached" "rate_limit_exceeded"; do
+              for f in $logfiles; do
+                docker compose exec -T web cat "$f" \
+                  | logscan "$f: $lit" "$lit" || true
+              done
+            done
             # Installed netresearch packages, names and versions. The runtime
             # image carries vendor/ but no composer binary, so the versions
             # come from Composer's own InstalledVersions, the data composer
@@ -292,5 +310,8 @@ jobs:
             collect | gzip | enc
             echo
             echo "DIAG-END"
+            # Last: a failed check ends the run red, after the report.
+            if [ "$AI_CHECK" = true ]; then make ai-check; fi
         env:
           DIAG_PASSPHRASE: ${{ secrets.DIAG_PASSPHRASE }}
+          AI_CHECK: ${{ inputs.ai_check }}

@@ -1,4 +1,4 @@
-.PHONY: up down reset update logs shell db-shell seed seed-extensions provision-llm-key provision-deepl-key provision-social-webhook-secret install-usecase-packs persist-env-secret persist-hosts install-tool-check remove-schema-leftovers export-seed build clean dev dev-down prune help
+.PHONY: up down reset update ai-check logs shell db-shell seed seed-extensions provision-llm-key provision-deepl-key provision-social-webhook-secret install-usecase-packs persist-env-secret persist-hosts install-tool-check remove-schema-leftovers export-seed build clean dev dev-down prune help
 
 COMPOSE     := docker compose
 COMPOSE_DEV := docker compose -f compose.yml -f compose.dev.yml
@@ -186,6 +186,11 @@ update: ## Update code without purging data
 		while IFS= read -r problem; do echo "::error title=Database update::$$problem - see the output above and README.md#a-deploy-that-fails-at-the-end"; done < $(UPDATE_PROBLEMS); \
 		exit 1; \
 	fi
+
+ai-check: ## Run one short AI task and fail when the AI does not answer (costs one LLM call)
+	@# Not a step of `update`: the pull-request build runs `make update` without
+	@# a provider key. The deploy calls it after `update`.
+	@sh scripts/ai-check.sh
 
 install-usecase-packs: ## Install the nr-llm use-case packs this instance demonstrates
 	@# The Repurpose job form's five selectors — audience, tone of voice,
