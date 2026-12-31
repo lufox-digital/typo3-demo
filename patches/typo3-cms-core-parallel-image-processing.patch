@@ -1,0 +1,127 @@
+diff --git a/Classes/Resource/Processing/LocalImageProcessor.php b/Classes/Resource/Processing/LocalImageProcessor.php
+index ee9a97b4aa2..ed4b8cb7656 100644
+--- a/Classes/Resource/Processing/LocalImageProcessor.php
++++ b/Classes/Resource/Processing/LocalImageProcessor.php
+@@ -26,6 +26,7 @@ use TYPO3\CMS\Core\Resource\FileInterface;
+ use TYPO3\CMS\Core\Resource\FileType;
+ use TYPO3\CMS\Core\Type\File\ImageInfo;
+ use TYPO3\CMS\Core\Utility\GeneralUtility;
++use TYPO3\CMS\Core\Utility\StringUtility;
+ use TYPO3\CMS\Frontend\Imaging\GifBuilder;
+ 
+ /**
+@@ -64,6 +65,7 @@ class LocalImageProcessor implements ProcessorInterface, LoggerAwareInterface
+      */
+     protected function processTaskWithLocalFile(TaskInterface $task, ?string $localFile): void
+     {
++        $result = null;
+         try {
+             if ($task->getName() === 'CropScaleMask') {
+                 if ($localFile === null) {
+@@ -111,6 +113,11 @@ class LocalImageProcessor implements ProcessorInterface, LoggerAwareInterface
+             // @todo: For now, we at least log the situation.
+             $this->logger->error(sprintf('Processing task of image file'), ['exception' => $e]);
+             $task->setExecuted(false);
++        } finally {
++            // Storing the result moves the temporary file, it only still exists if that failed
++            if (is_file($result['temporaryFile'] ?? '')) {
++                @unlink($result['temporaryFile']);
++            }
+         }
+     }
+ 
+@@ -192,6 +199,8 @@ class LocalImageProcessor implements ProcessorInterface, LoggerAwareInterface
+ 
+         // Normal situation (no masking) - just scale the image
+         if (!is_array($configuration['maskImages'] ?? null)) {
++            // The temporary file is moved away afterwards, so parallel requests must not share it
++            $imageOperations->filenamePrefix = StringUtility::getUniqueId();
+             // the result info is an array with 0=width,1=height,2=extension,3=filename
+             $result = $imageOperations->resize(
+                 $originalFileName,
+@@ -216,28 +225,33 @@ class LocalImageProcessor implements ProcessorInterface, LoggerAwareInterface
+                     $configuration
+                 );
+                 if ($tempFileInfo !== null) {
+-                    // Scaling
+-                    $command = '-geometry ' . $tempFileInfo->getWidth() . 'x' . $tempFileInfo->getHeight() . '!';
+-                    $imageOperations->mask(
+-                        $tempFileInfo->getRealPath(),
+-                        $temporaryFileName,
+-                        $maskImage->getForLocalProcessing(false),
+-                        $maskBackgroundImage->getForLocalProcessing(false),
+-                        $command,
+-                        $configuration
+-                    );
+-                    $maskBottomImage = $configuration['maskImages']['maskBottomImage'] ?? null;
+-                    $maskBottomImageMask = $configuration['maskImages']['maskBottomImageMask'] ?? null;
+-                    if ($maskBottomImage instanceof FileInterface && $maskBottomImageMask instanceof FileInterface) {
+-                        // Uses the temporary PNG file from the previous step and applies another mask
++                    try {
++                        // Scaling
++                        $command = '-geometry ' . $tempFileInfo->getWidth() . 'x' . $tempFileInfo->getHeight() . '!';
+                         $imageOperations->mask(
++                            $tempFileInfo->getRealPath(),
+                             $temporaryFileName,
+-                            $temporaryFileName,
+-                            $maskBottomImage->getForLocalProcessing(false),
+-                            $maskBottomImageMask->getForLocalProcessing(false),
++                            $maskImage->getForLocalProcessing(false),
++                            $maskBackgroundImage->getForLocalProcessing(false),
+                             $command,
+                             $configuration
+                         );
++                        $maskBottomImage = $configuration['maskImages']['maskBottomImage'] ?? null;
++                        $maskBottomImageMask = $configuration['maskImages']['maskBottomImageMask'] ?? null;
++                        if ($maskBottomImage instanceof FileInterface && $maskBottomImageMask instanceof FileInterface) {
++                            // Uses the temporary PNG file from the previous step and applies another mask
++                            $imageOperations->mask(
++                                $temporaryFileName,
++                                $temporaryFileName,
++                                $maskBottomImage->getForLocalProcessing(false),
++                                $maskBottomImageMask->getForLocalProcessing(false),
++                                $command,
++                                $configuration
++                            );
++                        }
++                    } catch (\Throwable $e) {
++                        @unlink($temporaryFileName);
++                        throw $e;
+                     }
+                 }
+                 if ($tempFileInfo !== null && file_exists($temporaryFileName)) {
+@@ -265,6 +279,7 @@ class LocalImageProcessor implements ProcessorInterface, LoggerAwareInterface
+                     'width' => $result->getWidth(),
+                     'height' => $result->getHeight(),
+                     'filePath' => $result->getRealPath(),
++                    'temporaryFile' => $result->getRealPath(),
+                     'remapProcessedTargetFileExtension' => $remapProcessedTargetFileExtension,
+                 ];
+             } else {
+@@ -304,7 +319,7 @@ class LocalImageProcessor implements ProcessorInterface, LoggerAwareInterface
+     protected function getFilenameForImageCropScaleMask(TaskInterface $task): string
+     {
+         $targetFileExtension = $task->getTargetFileExtension();
+-        $name = $this->generateProcessedFileNameWithoutExtension($task);
++        $name = $this->generateProcessedFileNameWithoutExtension($task) . '_' . StringUtility::getUniqueId();
+         return Environment::getPublicPath() . '/typo3temp/' . $name . '.' . ltrim(trim($targetFileExtension), '.');
+     }
+ 
+@@ -418,6 +433,8 @@ class LocalImageProcessor implements ProcessorInterface, LoggerAwareInterface
+     {
+         // Create the temporary file
+         $imageService = GeneralUtility::makeInstance(GraphicalFunctions::class);
++        // The temporary file is moved away afterwards, so parallel requests must not share it
++        $imageService->filenamePrefix = StringUtility::getUniqueId();
+         $result = $imageService->resize($originalFileName, 'WEB', $configuration['width'] . 'm', $configuration['height'] . 'm', '', ['sample' => true]);
+         if ($result) {
+             $targetFilePath = $result->getRealPath();
+@@ -434,6 +451,8 @@ class LocalImageProcessor implements ProcessorInterface, LoggerAwareInterface
+ 
+         return [
+             'filePath' => $targetFilePath,
++            // An image that already has the requested size is not scaled, the result is the original file then
++            'temporaryFile' => $targetFilePath !== realpath($originalFileName) ? $targetFilePath : null,
+         ];
+     }
+ }

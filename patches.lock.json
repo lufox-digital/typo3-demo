@@ -1,5 +1,5 @@
 {
-    "_hash": "e3908d85bd24b26c0292870f29710ccf8bbdaaab4eb493af1bfa6200391fd765",
+    "_hash": "476108d3730b2c75c8235fe0175dfdc23519606b38b4f2bf1ead467b0f41efdc",
     "patches": {
         "b13/ai-label": [
             {
@@ -19,6 +19,18 @@
                 "description": "Bootstrap Package indexing: read an item's or element's field only where the record's type has it; Record::get() throws for a field outside the type (a carousel item of type \"header\" has no bodytext, one of type \"image\" no subheader), and the throw dropped the whole page from the index",
                 "url": "patches/lochmueller-index-bootstrap-package-optional-fields.patch",
                 "sha256": "b3f11fb9d301bf72691dea7a8840e4295530f8fd02054769625ff737c38de377",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            }
+        ],
+        "typo3/cms-core": [
+            {
+                "package": "typo3/cms-core",
+                "description": "Two requests that scale the same image at the same moment shared one temporary file: the first one moved it away, and the second one failed with a TypeError, so the page answered with status 500 (https://github.com/lufox-digital/typo3-demo/issues/654). Remove this patch when typo3/cms-core contains the fix",
+                "url": "patches/typo3-cms-core-parallel-image-processing.patch",
+                "sha256": "67d228ce8d4114a68ea5a07491412929cbbb7b2ac4383731ee9b6bdc59d0086b",
                 "depth": 1,
                 "extra": {
                     "provenance": "root"

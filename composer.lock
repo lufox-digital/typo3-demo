@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "af26aec1a188c19f018191195012af24",
+    "content-hash": "86d16ed825b4b19c29c05a433959dcf3",
     "packages": [
         {
             "name": "b13/ai-bots-love-markdown",

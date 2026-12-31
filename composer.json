@@ -126,6 +126,9 @@
             "lochmueller/index": {
                 "Bootstrap Package indexing: read an item's or element's field only where the record's type has it; Record::get() throws for a field outside the type (a carousel item of type \"header\" has no bodytext, one of type \"image\" no subheader), and the throw dropped the whole page from the index": "patches/lochmueller-index-bootstrap-package-optional-fields.patch"
             },
+            "typo3/cms-core": {
+                "Two requests that scale the same image at the same moment shared one temporary file: the first one moved it away, and the second one failed with a TypeError, so the page answered with status 500 (https://github.com/lufox-digital/typo3-demo/issues/654). Remove this patch when typo3/cms-core contains the fix": "patches/typo3-cms-core-parallel-image-processing.patch"
+            },
             "typo3/cms-backend": {
       "Element information of a record that does not exist (deleted, or a stale link) showed an info message for pages but threw a TypeError for every other table: getRecordWSOL() returns null and the controller's $row is typed array": "patches/typo3-cms-backend-element-information-missing-record.patch"
     },
