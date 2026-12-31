@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6bedce6f57efbfe7a50a0c23044a6e50",
+    "content-hash": "af26aec1a188c19f018191195012af24",
     "packages": [
         {
             "name": "b13/ai-bots-love-markdown",
-            "version": "0.6.1",
+            "version": "1.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/b13/ai-bots-love-markdown.git",
-                "reference": "47060d5d97ab7dcbad177cc22b01a100e6c6326d"
+                "reference": "d5d653f66b8477c2680a3e1520d4f98f90b4b4e4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/b13/ai-bots-love-markdown/zipball/47060d5d97ab7dcbad177cc22b01a100e6c6326d",
-                "reference": "47060d5d97ab7dcbad177cc22b01a100e6c6326d",
+                "url": "https://api.github.com/repos/b13/ai-bots-love-markdown/zipball/d5d653f66b8477c2680a3e1520d4f98f90b4b4e4",
+                "reference": "d5d653f66b8477c2680a3e1520d4f98f90b4b4e4",
                 "shasum": ""
             },
             "require": {
@@ -44,13 +44,22 @@
             "license": [
                 "GPL-2.0-or-later"
             ],
-            "description": "Serve page content as Markdown for AI bots",
+            "authors": [
+                {
+                    "name": "b13 GmbH",
+                    "homepage": "https://b13.com/?utm_source=packagist&utm_medium=referral&utm_campaign=ai-bots-love-markdown"
+                }
+            ],
+            "description": "Serve TYPO3 pages as Markdown for AI crawlers",
+            "homepage": "https://b13.com/typo3-extensions/ai-bots-love-markdown?utm_source=packagist&utm_medium=referral&utm_campaign=ai-bots-love-markdown",
             "support": {
+                "docs": "https://b13.com/typo3-extensions/ai-bots-love-markdown/documentation?utm_source=packagist&utm_medium=referral&utm_campaign=ai-bots-love-markdown",
+                "email": "typo3@b13.com",
                 "issues": "https://github.com/b13/ai-bots-love-markdown/issues",
-                "source": "https://github.com/b13/ai-bots-love-markdown/tree/0.6.1"
+                "source": "https://github.com/b13/ai-bots-love-markdown"
             },
-            "time": "2026-05-26T08:55:26+00:00",
-            "published-time": "2026-05-26T08:56:00+00:00"
+            "time": "2026-12-19T09:37:50+00:00",
+            "published-time": "2026-12-19T09:39:31+00:00"
         },
         {
             "name": "b13/ai-label",
@@ -2088,22 +2097,22 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "8.8.1",
+            "version": "8.9.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4"
+                "reference": "69dc6662a952afe802faaf64798b6c3da5697fda"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
-                "reference": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/69dc6662a952afe802faaf64798b6c3da5697fda",
+                "reference": "69dc6662a952afe802faaf64798b6c3da5697fda",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
-                "guzzlehttp/promises": "^3.2",
-                "guzzlehttp/psr7": "^3.6.2",
+                "guzzlehttp/promises": "^3.3",
+                "guzzlehttp/psr7": "^3.8",
                 "php": "^7.4 || ^8.0",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
@@ -2195,7 +2204,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/8.8.1"
+                "source": "https://github.com/guzzle/guzzle/tree/8.9.1"
             },
             "funding": [
                 {
@@ -2211,21 +2220,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-17T00:46:46+00:00",
-            "published-time": "2026-12-17T00:48:01+00:00"
+            "time": "2026-12-26T19:51:20+00:00",
+            "published-time": "2026-12-26T19:51:47+00:00"
         },
         {
             "name": "guzzlehttp/promises",
-            "version": "3.2.0",
+            "version": "3.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/promises.git",
-                "reference": "a201cc78db93065f891278f86eaeaa1c97c5a158"
+                "reference": "04fb16461c6bc5222e5285fd226bf723d8df09fe"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/promises/zipball/a201cc78db93065f891278f86eaeaa1c97c5a158",
-                "reference": "a201cc78db93065f891278f86eaeaa1c97c5a158",
+                "url": "https://api.github.com/repos/guzzle/promises/zipball/04fb16461c6bc5222e5285fd226bf723d8df09fe",
+                "reference": "04fb16461c6bc5222e5285fd226bf723d8df09fe",
                 "shasum": ""
             },
             "require": {
@@ -2280,7 +2289,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/promises/issues",
-                "source": "https://github.com/guzzle/promises/tree/3.2.0"
+                "source": "https://github.com/guzzle/promises/tree/3.3.0"
             },
             "funding": [
                 {
@@ -2296,21 +2305,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-21T03:48:02+00:00",
-            "published-time": "2026-11-21T03:48:27+00:00"
+            "time": "2026-12-26T16:16:33+00:00",
+            "published-time": "2026-12-26T16:17:14+00:00"
         },
         {
             "name": "guzzlehttp/psr7",
-            "version": "3.7.0",
+            "version": "3.8.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/psr7.git",
-                "reference": "97cc897a292daba6e5d89d864d9012edb8d2d2f4"
+                "reference": "82a3b59c8ce7768139eb23cc8cf12749466f7252"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/psr7/zipball/97cc897a292daba6e5d89d864d9012edb8d2d2f4",
-                "reference": "97cc897a292daba6e5d89d864d9012edb8d2d2f4",
+                "url": "https://api.github.com/repos/guzzle/psr7/zipball/82a3b59c8ce7768139eb23cc8cf12749466f7252",
+                "reference": "82a3b59c8ce7768139eb23cc8cf12749466f7252",
                 "shasum": ""
             },
             "require": {
@@ -2402,7 +2411,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/psr7/issues",
-                "source": "https://github.com/guzzle/psr7/tree/3.7.0"
+                "source": "https://github.com/guzzle/psr7/tree/3.8.0"
             },
             "funding": [
                 {
@@ -2418,8 +2427,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-17T02:59:12+00:00",
-            "published-time": "2026-12-17T02:59:37+00:00"
+            "time": "2026-12-25T19:44:44+00:00",
+            "published-time": "2026-12-25T19:45:15+00:00"
         },
         {
             "name": "helgesverre/toon",
@@ -2848,16 +2857,16 @@
         },
         {
             "name": "league/html-to-markdown",
-            "version": "5.2.8",
+            "version": "5.2.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/html-to-markdown.git",
-                "reference": "41e24cb40841a5c432b78537120e83be6952b366"
+                "reference": "62fe1c6b8160c429d5d70614b20203affc4101ea"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/41e24cb40841a5c432b78537120e83be6952b366",
-                "reference": "41e24cb40841a5c432b78537120e83be6952b366",
+                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/62fe1c6b8160c429d5d70614b20203affc4101ea",
+                "reference": "62fe1c6b8160c429d5d70614b20203affc4101ea",
                 "shasum": ""
             },
             "require": {
@@ -2872,7 +2881,7 @@
                 "scrutinizer/ocular": "^1.6",
                 "symfony/process": "^5.4 || ^6.0 || ^7.0 || ^8.0",
                 "unleashedtech/php-coding-standard": "^2.7 || ^3.0",
-                "vimeo/psalm": "^4.22 || ^5.0 || ^6.0"
+                "vimeo/psalm": "^4.22 || ^5.0 || ^6.0 || ^7.0"
             },
             "bin": [
                 "bin/html-to-markdown"
@@ -2914,7 +2923,7 @@
             ],
             "support": {
                 "issues": "https://github.com/thephpleague/html-to-markdown/issues",
-                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.2.8"
+                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.2.11"
             },
             "funding": [
                 {
@@ -2930,8 +2939,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-28T03:32:28+00:00",
-            "published-time": "2026-12-28T11:10:25+00:00"
+            "time": "2026-12-30T00:59:56+00:00",
+            "published-time": "2026-12-30T03:54:25+00:00"
         },
         {
             "name": "lochmueller/index",
@@ -3662,16 +3671,16 @@
         },
         {
             "name": "netresearch/nr-landingpage",
-            "version": "v0.10.1",
+            "version": "v0.10.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/nr-landingpage.git",
-                "reference": "29933efe70c7c29ac8c779a609d36c85f886f326"
+                "reference": "176a777888b9a3cb9a7c94026221d52a1b2e27d1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/nr-landingpage/zipball/29933efe70c7c29ac8c779a609d36c85f886f326",
-                "reference": "29933efe70c7c29ac8c779a609d36c85f886f326",
+                "url": "https://api.github.com/repos/lufox-digital/nr-landingpage/zipball/176a777888b9a3cb9a7c94026221d52a1b2e27d1",
+                "reference": "176a777888b9a3cb9a7c94026221d52a1b2e27d1",
                 "shasum": ""
             },
             "require": {
@@ -3709,26 +3718,43 @@
             "license": [
                 "GPL-2.0-or-later"
             ],
+            "authors": [
+                {
+                    "name": "Lufox Digital GmbH",
+                    "homepage": "https://www.lufox.de/",
+                    "role": "Developer"
+                }
+            ],
             "description": "Landing Page Generator - Generate landing pages with an LLM in a step-by-step backend wizard.",
+            "homepage": "https://github.com/lufox-digital/nr-landingpage",
+            "keywords": [
+                "ai",
+                "backend",
+                "content",
+                "extension",
+                "landing-page",
+                "llm",
+                "typo3"
+            ],
             "support": {
                 "issues": "https://github.com/lufox-digital/nr-landingpage/issues",
-                "source": "https://github.com/lufox-digital/nr-landingpage/tree/v0.10.1"
+                "source": "https://github.com/lufox-digital/nr-landingpage"
             },
-            "time": "2026-12-16T01:01:08+00:00",
-            "published-time": "2026-12-16T01:12:09+00:00"
+            "time": "2026-12-29T20:53:48+00:00",
+            "published-time": "2026-12-29T21:20:18+00:00"
         },
         {
             "name": "netresearch/nr-llm",
-            "version": "v0.55.6",
+            "version": "v0.55.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-llm.git",
-                "reference": "ae6ebe41a4805630fb80e29c1f9761ed6423b9d2"
+                "reference": "ec6695aa9c85667c5f96c7b849a6b1fbde18e07d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-llm/zipball/ae6ebe41a4805630fb80e29c1f9761ed6423b9d2",
-                "reference": "ae6ebe41a4805630fb80e29c1f9761ed6423b9d2",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-llm/zipball/ec6695aa9c85667c5f96c7b849a6b1fbde18e07d",
+                "reference": "ec6695aa9c85667c5f96c7b849a6b1fbde18e07d",
                 "shasum": ""
             },
             "require": {
@@ -3781,7 +3807,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "0.55.6",
+                    "version": "0.55.8",
                     "web-dir": ".Build/Web",
                     "extension-key": "nr_llm"
                 },
@@ -3805,7 +3831,7 @@
                     "role": "Developer"
                 }
             ],
-            "description": "LLM Foundation - Shared AI foundation: configure LLM providers once for every AI extension, with encrypted API keys and services for chat, translation, vision and embeddings.",
+            "description": "LLM Foundation - Shared AI foundation: configure LLM providers once for every AI extension, with encrypted API keys and services for chat, translation, vision and embeddings. Needs a Composer-based TYPO3 installation.",
             "homepage": "https://github.com/lufox-digital/t3x-nr-llm",
             "keywords": [
                 "Gemini",
@@ -3826,21 +3852,21 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-llm/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-llm"
             },
-            "time": "2026-12-24T14:01:46+00:00",
-            "published-time": "2026-12-24T17:15:39+00:00"
+            "time": "2026-12-30T22:56:48+00:00",
+            "published-time": "2026-12-31T00:05:15+00:00"
         },
         {
             "name": "netresearch/nr-llm-compat",
-            "version": "v0.5.14",
+            "version": "v0.5.15",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-llm-compat.git",
-                "reference": "46c3e4bb049fa866e02727539d32f7f44481e939"
+                "reference": "a1d18f5c80afc63aec42352462968cc115f4280f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-llm-compat/zipball/46c3e4bb049fa866e02727539d32f7f44481e939",
-                "reference": "46c3e4bb049fa866e02727539d32f7f44481e939",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-llm-compat/zipball/a1d18f5c80afc63aec42352462968cc115f4280f",
+                "reference": "a1d18f5c80afc63aec42352462968cc115f4280f",
                 "shasum": ""
             },
             "require": {
@@ -3877,7 +3903,7 @@
             "type": "typo3-cms-extension",
             "extra": {
                 "typo3/cms": {
-                    "version": "0.5.14",
+                    "version": "0.5.15",
                     "web-dir": ".Build/Web",
                     "extension-key": "nr_llm_compat"
                 }
@@ -3913,21 +3939,21 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-llm-compat/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-llm-compat"
             },
-            "time": "2026-12-25T17:51:54+00:00",
-            "published-time": "2026-12-25T18:39:52+00:00"
+            "time": "2026-12-29T10:44:16+00:00",
+            "published-time": "2026-12-29T10:54:45+00:00"
         },
         {
             "name": "netresearch/nr-mcp-agent",
-            "version": "v0.40.1",
+            "version": "v0.40.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-mcp-agent.git",
-                "reference": "40df14bbd4698f00509c547273b9daf914694089"
+                "reference": "2f8d9777bf22aea64f4733223c8232d5fff68aba"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-mcp-agent/zipball/40df14bbd4698f00509c547273b9daf914694089",
-                "reference": "40df14bbd4698f00509c547273b9daf914694089",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-mcp-agent/zipball/2f8d9777bf22aea64f4733223c8232d5fff68aba",
+                "reference": "2f8d9777bf22aea64f4733223c8232d5fff68aba",
                 "shasum": ""
             },
             "require": {
@@ -3980,7 +4006,7 @@
                     "role": "Developer"
                 }
             ],
-            "description": "AI Chat - AI chat assistant for the TYPO3 backend, using nr-llm and an MCP server for tool calling.",
+            "description": "AI Chat - AI chat assistant for the TYPO3 backend, using nr-llm and an MCP server for tool calling. Needs a Composer-based TYPO3 installation.",
             "homepage": "https://github.com/lufox-digital/t3x-nr-mcp-agent",
             "keywords": [
                 "ai",
@@ -3995,21 +4021,21 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-mcp-agent/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-mcp-agent"
             },
-            "time": "2026-12-11T04:55:38+00:00",
-            "published-time": "2026-12-11T05:15:02+00:00"
+            "time": "2026-12-29T21:10:05+00:00",
+            "published-time": "2026-12-29T21:28:23+00:00"
         },
         {
             "name": "netresearch/nr-passkeys-be",
-            "version": "v1.4.1",
+            "version": "v1.4.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-passkeys-be.git",
-                "reference": "8c723e615d57bd5b0bf982a4a676c5051b783e80"
+                "reference": "b6fb4672aede4243c242382ab783df72a30bebaa"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-passkeys-be/zipball/8c723e615d57bd5b0bf982a4a676c5051b783e80",
-                "reference": "8c723e615d57bd5b0bf982a4a676c5051b783e80",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-passkeys-be/zipball/b6fb4672aede4243c242382ab783df72a30bebaa",
+                "reference": "b6fb4672aede4243c242382ab783df72a30bebaa",
                 "shasum": ""
             },
             "require": {
@@ -4081,8 +4107,8 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-passkeys-be/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-passkeys-be"
             },
-            "time": "2026-12-24T17:37:30+00:00",
-            "published-time": "2026-12-24T18:22:10+00:00"
+            "time": "2026-12-29T10:09:03+00:00",
+            "published-time": "2026-12-29T10:32:04+00:00"
         },
         {
             "name": "netresearch/nr-passkeys-fe",
@@ -4324,16 +4350,16 @@
         },
         {
             "name": "netresearch/nr-temporal-cache",
-            "version": "v1.1.0",
+            "version": "v1.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-temporal-cache.git",
-                "reference": "a6893f2db45da062858e539e643db088f8204d9c"
+                "reference": "97d83fa2be52ea6ade11aab49d6e2373d297d151"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-temporal-cache/zipball/a6893f2db45da062858e539e643db088f8204d9c",
-                "reference": "a6893f2db45da062858e539e643db088f8204d9c",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-temporal-cache/zipball/97d83fa2be52ea6ade11aab49d6e2373d297d151",
+                "reference": "97d83fa2be52ea6ade11aab49d6e2373d297d151",
                 "shasum": ""
             },
             "require": {
@@ -4358,7 +4384,7 @@
                 "typo3/cms": {
                     "extension-key": "nr_temporal_cache",
                     "web-dir": ".Build/public",
-                    "version": "1.1.0",
+                    "version": "1.1.1",
                     "Package": {
                         "providesPackages": {
                             "netresearch/nr-temporal-cache": "nr_temporal_cache"
@@ -4451,7 +4477,7 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-temporal-cache/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-temporal-cache"
             },
-            "time": "2026-12-09T23:47:12+00:00"
+            "time": "2026-12-29T11:10:29+00:00"
         },
         {
             "name": "netresearch/nr-textdb",
@@ -4558,16 +4584,16 @@
         },
         {
             "name": "netresearch/nr-vault",
-            "version": "v1.15.0",
+            "version": "v1.15.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-vault.git",
-                "reference": "5b6e8b477d1c8aba3066313e5349d58a9d73f8af"
+                "reference": "04963851828e832fd6e0f07f9dbc95fe33d8de01"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-vault/zipball/5b6e8b477d1c8aba3066313e5349d58a9d73f8af",
-                "reference": "5b6e8b477d1c8aba3066313e5349d58a9d73f8af",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-vault/zipball/04963851828e832fd6e0f07f9dbc95fe33d8de01",
+                "reference": "04963851828e832fd6e0f07f9dbc95fe33d8de01",
                 "shasum": ""
             },
             "require": {
@@ -4604,7 +4630,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "1.15.0",
+                    "version": "1.15.1",
                     "web-dir": ".Build/web",
                     "extension-key": "nr_vault"
                 },
@@ -4650,8 +4676,8 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-vault/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-vault"
             },
-            "time": "2026-12-24T17:36:51+00:00",
-            "published-time": "2026-12-24T19:15:30+00:00"
+            "time": "2026-12-29T10:48:43+00:00",
+            "published-time": "2026-12-29T11:29:38+00:00"
         },
         {
             "name": "netresearch/rte-ckeditor-image",
@@ -4823,16 +4849,16 @@
         },
         {
             "name": "netresearch/t3-cowriter",
-            "version": "v3.28.12",
+            "version": "v3.28.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-cowriter.git",
-                "reference": "513bb2ac8afe37435332839ce8ddd4d3839855a9"
+                "reference": "11007069c80c2b7c93a1125bd44f32e3dc797505"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-cowriter/zipball/513bb2ac8afe37435332839ce8ddd4d3839855a9",
-                "reference": "513bb2ac8afe37435332839ce8ddd4d3839855a9",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-cowriter/zipball/11007069c80c2b7c93a1125bd44f32e3dc797505",
+                "reference": "11007069c80c2b7c93a1125bd44f32e3dc797505",
                 "shasum": ""
             },
             "require": {
@@ -4903,22 +4929,28 @@
                     "homepage": "https://www.lufox.de/"
                 }
             ],
-            "description": "AI Cowriter - AI assistant in CKEditor that helps editors write page content.",
+            "description": "AI Cowriter - Helps editors write, revise and translate content with AI, and suggests page titles, URLs, SEO and social media texts. Image generation, tabs or accordions and audience variants can be switched on.",
             "homepage": "https://github.com/lufox-digital/t3x-cowriter",
             "keywords": [
+                "CKEditor",
                 "ai",
-                "backend",
+                "content",
                 "cowriter",
+                "editor",
                 "extension",
+                "image-generation",
+                "llm",
+                "seo",
+                "translation",
                 "typo3"
             ],
             "support": {
-                "docs": "https://github.com/lufox-digital/t3x-cowriter",
+                "docs": "https://docs.typo3.org/p/netresearch/t3-cowriter/main/en-us/",
                 "issues": "https://github.com/lufox-digital/t3x-cowriter/issues",
                 "source": "https://github.com/lufox-digital/t3x-cowriter"
             },
-            "time": "2026-12-10T08:00:08+00:00",
-            "published-time": "2026-12-10T10:03:00+00:00"
+            "time": "2026-12-26T20:48:37+00:00",
+            "published-time": "2026-12-26T22:31:11+00:00"
         },
         {
             "name": "netresearch/typo3-demo-site",
@@ -4926,10 +4958,10 @@
             "dist": {
                 "type": "path",
                 "url": "packages/netresearch-demo-site",
-                "reference": "73741e6efa725005ba1e6ff6d479193d8b804b5a"
+                "reference": "65edf77e2c316b16209404c80c8a0030d3dabc46"
             },
             "require": {
-                "b13/ai-bots-love-markdown": "^0.6.1",
+                "b13/ai-bots-love-markdown": "^1.0",
                 "b13/ai-label": "^1.3",
                 "bk2k/bootstrap-package": "^16.0",
                 "brotkrueml/schema": "^4.4",
@@ -5793,20 +5825,20 @@
         },
         {
             "name": "php-http/multipart-stream-builder",
-            "version": "1.4.2",
+            "version": "1.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-http/multipart-stream-builder.git",
-                "reference": "10086e6de6f53489cca5ecc45b6f468604d3460e"
+                "reference": "d6561408bd1f4d76b25c7af882a07bd8ed13b38d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-http/multipart-stream-builder/zipball/10086e6de6f53489cca5ecc45b6f468604d3460e",
-                "reference": "10086e6de6f53489cca5ecc45b6f468604d3460e",
+                "url": "https://api.github.com/repos/php-http/multipart-stream-builder/zipball/d6561408bd1f4d76b25c7af882a07bd8ed13b38d",
+                "reference": "d6561408bd1f4d76b25c7af882a07bd8ed13b38d",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.1 || ^8.0",
+                "php": "^7.4 || ^8.0",
                 "php-http/discovery": "^1.15",
                 "psr/http-factory-implementation": "^1.0"
             },
@@ -5814,7 +5846,7 @@
                 "nyholm/psr7": "^1.0",
                 "php-http/message": "^1.5",
                 "php-http/message-factory": "^1.0.2",
-                "phpunit/phpunit": "^7.5.15 || ^8.5 || ^9.3"
+                "phpunit/phpunit": "^8.5.50 || ^9.3 || ^10.0 || ^11.0 || ^12.0"
             },
             "type": "library",
             "autoload": {
@@ -5843,10 +5875,10 @@
             ],
             "support": {
                 "issues": "https://github.com/php-http/multipart-stream-builder/issues",
-                "source": "https://github.com/php-http/multipart-stream-builder/tree/1.4.2"
+                "source": "https://github.com/php-http/multipart-stream-builder/tree/1.5.0"
             },
-            "time": "2024-09-04T13:22:54+00:00",
-            "published-time": "2024-09-04T13:23:14+00:00"
+            "time": "2026-12-27T17:00:06+00:00",
+            "published-time": "2026-12-27T17:00:53+00:00"
         },
         {
             "name": "phpdocumentor/reflection-common",
@@ -5975,16 +6007,16 @@
         },
         {
             "name": "phpdocumentor/type-resolver",
-            "version": "2.1.0",
+            "version": "2.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpDocumentor/TypeResolver.git",
-                "reference": "dbe2133bb23e2e33a6834f4ed417f24a1b167769"
+                "reference": "9c80abdc54a571f4d7ab5edd7a9e54115a2568f6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpDocumentor/TypeResolver/zipball/dbe2133bb23e2e33a6834f4ed417f24a1b167769",
-                "reference": "dbe2133bb23e2e33a6834f4ed417f24a1b167769",
+                "url": "https://api.github.com/repos/phpDocumentor/TypeResolver/zipball/9c80abdc54a571f4d7ab5edd7a9e54115a2568f6",
+                "reference": "9c80abdc54a571f4d7ab5edd7a9e54115a2568f6",
                 "shasum": ""
             },
             "require": {
@@ -6027,10 +6059,10 @@
             "description": "A PSR-5 based resolver of Class names, Types and Structural Element Names",
             "support": {
                 "issues": "https://github.com/phpDocumentor/TypeResolver/issues",
-                "source": "https://github.com/phpDocumentor/TypeResolver/tree/2.1.0"
+                "source": "https://github.com/phpDocumentor/TypeResolver/tree/2.1.1"
             },
-            "time": "2026-09-27T19:32:54+00:00",
-            "published-time": "2026-09-28T18:39:55+00:00"
+            "time": "2026-12-26T11:57:00+00:00",
+            "published-time": "2026-12-26T11:58:31+00:00"
         },
         {
             "name": "phpoffice/math",
@@ -6910,16 +6942,16 @@
         },
         {
             "name": "spomky-labs/aes-key-wrap",
-            "version": "v7.0.1",
+            "version": "7.0.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Spomky-Labs/aes-key-wrap.git",
-                "reference": "08a83f62d311ab348f137cad30a893d5cbe58580"
+                "reference": "3a95351f6faf9ba6985e9120a28425c34e6c9b42"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Spomky-Labs/aes-key-wrap/zipball/08a83f62d311ab348f137cad30a893d5cbe58580",
-                "reference": "08a83f62d311ab348f137cad30a893d5cbe58580",
+                "url": "https://api.github.com/repos/Spomky-Labs/aes-key-wrap/zipball/3a95351f6faf9ba6985e9120a28425c34e6c9b42",
+                "reference": "3a95351f6faf9ba6985e9120a28425c34e6c9b42",
                 "shasum": ""
             },
             "require": {
@@ -6940,6 +6972,10 @@
             "authors": [
                 {
                     "name": "Florent Morselli",
+                    "homepage": "https://github.com/Spomky"
+                },
+                {
+                    "name": "All contributors",
                     "homepage": "https://github.com/Spomky-Labs/aes-key-wrap/contributors"
                 }
             ],
@@ -6958,7 +6994,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Spomky-Labs/aes-key-wrap/issues",
-                "source": "https://github.com/Spomky-Labs/aes-key-wrap/tree/v7.0.1"
+                "source": "https://github.com/Spomky-Labs/aes-key-wrap/tree/7.0.2"
             },
             "funding": [
                 {
@@ -6970,21 +7006,21 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-12-06T06:58:11+00:00",
-            "published-time": "2026-12-06T07:00:25+00:00"
+            "time": "2026-12-07T10:43:38+00:00",
+            "published-time": "2026-12-24T22:22:40+00:00"
         },
         {
             "name": "spomky-labs/cbor-php",
-            "version": "3.5.0",
+            "version": "3.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Spomky-Labs/cbor-php.git",
-                "reference": "bd9637e9dc31115c1616a419582425864a12e630"
+                "reference": "0fe47ba58ebba10c7748cdcca0ec69650dc669db"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Spomky-Labs/cbor-php/zipball/bd9637e9dc31115c1616a419582425864a12e630",
-                "reference": "bd9637e9dc31115c1616a419582425864a12e630",
+                "url": "https://api.github.com/repos/Spomky-Labs/cbor-php/zipball/0fe47ba58ebba10c7748cdcca0ec69650dc669db",
+                "reference": "0fe47ba58ebba10c7748cdcca0ec69650dc669db",
                 "shasum": ""
             },
             "require": {
@@ -6995,7 +7031,6 @@
             },
             "require-dev": {
                 "ext-json": "*",
-                "roave/security-advisories": "dev-latest",
                 "symfony/error-handler": "^6.4|^7.1|^8.0",
                 "symfony/var-dumper": "^6.4|^7.1|^8.0"
             },
@@ -7031,7 +7066,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Spomky-Labs/cbor-php/issues",
-                "source": "https://github.com/Spomky-Labs/cbor-php/tree/3.5.0"
+                "source": "https://github.com/Spomky-Labs/cbor-php/tree/3.5.1"
             },
             "funding": [
                 {
@@ -7043,21 +7078,21 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-12-05T22:33:32+00:00",
-            "published-time": "2026-12-05T22:54:43+00:00"
+            "time": "2026-12-23T15:14:15+00:00",
+            "published-time": "2026-12-24T22:22:43+00:00"
         },
         {
             "name": "spomky-labs/pki-framework",
-            "version": "1.6.5",
+            "version": "1.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Spomky-Labs/pki-framework.git",
-                "reference": "4f6f5a392a0175e7a2dd90c040325b669bbcfd1f"
+                "reference": "1b1f82dcc32c7d88257d73262899748160bbf135"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Spomky-Labs/pki-framework/zipball/4f6f5a392a0175e7a2dd90c040325b669bbcfd1f",
-                "reference": "4f6f5a392a0175e7a2dd90c040325b669bbcfd1f",
+                "url": "https://api.github.com/repos/Spomky-Labs/pki-framework/zipball/1b1f82dcc32c7d88257d73262899748160bbf135",
+                "reference": "1b1f82dcc32c7d88257d73262899748160bbf135",
                 "shasum": ""
             },
             "require": {
@@ -7076,7 +7111,7 @@
                 "ext-bcmath": "For better performance (or GMP)",
                 "ext-gmp": "For better performance (or BCMath)",
                 "ext-openssl": "For OpenSSL based cyphering",
-                "ext-sodium": "To verify Ed25519 signatures where the OpenSSL extension has no EdDSA"
+                "ext-sodium": "To verify Ed25519 signatures and derive missing Ed25519 and X25519 public keys where the OpenSSL extension cannot"
             },
             "type": "library",
             "autoload": {
@@ -7131,7 +7166,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Spomky-Labs/pki-framework/issues",
-                "source": "https://github.com/Spomky-Labs/pki-framework/tree/1.6.5"
+                "source": "https://github.com/Spomky-Labs/pki-framework/tree/1.7.0"
             },
             "funding": [
                 {
@@ -7143,8 +7178,8 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-12-23T17:40:10+00:00",
-            "published-time": "2026-12-23T19:57:17+00:00"
+            "time": "2026-12-23T21:13:03+00:00",
+            "published-time": "2026-12-24T10:18:23+00:00"
         },
         {
             "name": "symfony/ai-platform",
@@ -13933,16 +13968,16 @@
         },
         {
             "name": "web-auth/cose-lib",
-            "version": "4.9.0",
+            "version": "4.9.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/web-auth/cose-lib.git",
-                "reference": "76d4ab4aa298ce6257a270c004cf4052813e4977"
+                "reference": "ad5cc5b125038cc7a55ae253157dc5e7f5d0c40c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/web-auth/cose-lib/zipball/76d4ab4aa298ce6257a270c004cf4052813e4977",
-                "reference": "76d4ab4aa298ce6257a270c004cf4052813e4977",
+                "url": "https://api.github.com/repos/web-auth/cose-lib/zipball/ad5cc5b125038cc7a55ae253157dc5e7f5d0c40c",
+                "reference": "ad5cc5b125038cc7a55ae253157dc5e7f5d0c40c",
                 "shasum": ""
             },
             "require": {
@@ -14009,7 +14044,7 @@
             ],
             "support": {
                 "issues": "https://github.com/web-auth/cose-lib/issues",
-                "source": "https://github.com/web-auth/cose-lib/tree/4.9.0"
+                "source": "https://github.com/web-auth/cose-lib/tree/4.9.1"
             },
             "funding": [
                 {
@@ -14021,25 +14056,24 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-12-05T22:50:59+00:00",
-            "published-time": "2026-12-05T22:58:11+00:00"
+            "time": "2026-12-07T11:03:09+00:00",
+            "published-time": "2026-12-24T22:22:42+00:00"
         },
         {
             "name": "web-auth/webauthn-lib",
-            "version": "5.3.19",
+            "version": "5.4.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/web-auth/webauthn-lib.git",
-                "reference": "5fb645912480c0bb4d33b4c3fe5895dc97f83237"
+                "reference": "c85706ebd331589775c167c138cf559f36e66804"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/web-auth/webauthn-lib/zipball/5fb645912480c0bb4d33b4c3fe5895dc97f83237",
-                "reference": "5fb645912480c0bb4d33b4c3fe5895dc97f83237",
+                "url": "https://api.github.com/repos/web-auth/webauthn-lib/zipball/c85706ebd331589775c167c138cf559f36e66804",
+                "reference": "c85706ebd331589775c167c138cf559f36e66804",
                 "shasum": ""
             },
             "require": {
-                "ext-json": "*",
                 "ext-openssl": "*",
                 "paragonie/constant_time_encoding": "^2.6|^3.0",
                 "php": ">=8.2",
@@ -14055,7 +14089,7 @@
                 "symfony/property-info": "^6.4|^7.0|^8.0",
                 "symfony/serializer": "^6.4|^7.0|^8.0",
                 "symfony/uid": "^6.4|^7.0|^8.0",
-                "web-auth/cose-lib": "^4.8"
+                "web-auth/cose-lib": "^4.9"
             },
             "suggest": {
                 "psr/log-implementation": "Recommended to receive logs from the library",
@@ -14096,7 +14130,7 @@
                 "webauthn"
             ],
             "support": {
-                "source": "https://github.com/web-auth/webauthn-lib/tree/5.3.19"
+                "source": "https://github.com/web-auth/webauthn-lib/tree/5.4.4"
             },
             "funding": [
                 {
@@ -14108,8 +14142,8 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-12-04T09:04:46+00:00",
-            "published-time": "2026-12-12T08:56:32+00:00"
+            "time": "2026-12-25T14:25:48+00:00",
+            "published-time": "2026-12-29T21:50:35+00:00"
         },
         {
             "name": "webmozart/assert",
