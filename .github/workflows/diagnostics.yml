@@ -6,6 +6,10 @@ name: Remote Diagnostics
 # before it reaches the workflow log. Decrypt locally with:
 #   sed -n '/^DIAG-BEGIN$/,/^DIAG-END$/p' log | sed '1d;$d' \
 #     | openssl enc -d -aes-256-cbc -pbkdf2 -pass file:passphrase.txt -a -A | gunzip
+#
+# Before you start it by hand, look whether another run of the concurrency
+# group "deploy" waits, for example Deploy (Update). GitHub keeps one waiting
+# run per group, so a new start cancels the deployment that waits.
 
 on:
   workflow_dispatch:
@@ -178,9 +182,9 @@ jobs:
             # Warnings and errors of our extensions in the TYPO3 log per day:
             # day, level and component only. sed prints nothing for a line it
             # does not match, so no message reaches this report.
-            echo "===== warnings and errors of our extensions in var/log (per day, latest 40)"
+            echo "===== warnings and errors of our extensions in var/log (per day)"
             docker compose exec -T web sh -c \
-              'cat var/log/typo3_*.log 2>/dev/null | sed -nE "s/^[A-Za-z]{3}, ([0-9]{2} [A-Za-z]{3} [0-9]{4}) [^[]*\[(WARNING|ERROR|CRITICAL|ALERT|EMERGENCY)\] .*component=\"(Netresearch[A-Za-z0-9._]*)\".*/\1 \2 \3/p" | uniq -c | tail -n 40' || true
+              'cat var/log/typo3_*.log 2>/dev/null | sed -nE "s/^[A-Za-z]{3}, ([0-9]{2} [A-Za-z]{3} [0-9]{4}) [^[]*\[(WARNING|ERROR|CRITICAL|ALERT|EMERGENCY)\] .*component=\"(Netresearch[A-Za-z0-9._]*)\".*/\1 \2 \3/p" | LC_ALL=C sort -k3,3n -k2,2M -k1,1n -k4 | uniq -c | tail -n 60' || true
             # Rows whose served_model came out empty, by configuration and
             # caller: identifiers and counts only.
             q "nr-llm telemetry: empty served_model" "SELECT configuration_identifier, source_extension, source_operation, COUNT(*) calls, FROM_UNIXTIME(MAX(crdate)) newest FROM tx_nrllm_telemetry WHERE served_model = '' GROUP BY configuration_identifier, source_extension, source_operation ORDER BY calls DESC LIMIT 30;"
