@@ -5268,13 +5268,16 @@ UPDATE tx_nrllm_user_budget SET max_cost_per_month =  0.5000, is_active = 1, hid
 -- drops it (#397), after which a condition on it fails the whole import.
 UPDATE tt_content SET hidden = 1 WHERE uid = 149 AND pid = 35 AND CType = 'list';
 
-INSERT IGNORE INTO tt_content
+INSERT INTO tt_content
     (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES
     (9561, 35, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '',
 '<div class="alert alert-secondary" role="note">
-  <p class="mb-0">The Indexed Search plugin that used to sit here is not installed on this instance. Search on this demo is answered by the AI search built on nr_llm, not by the core index.</p>
-</div>', 0, 100, 0, 0);
+  <p class="mb-0">The Indexed Search plugin that used to sit here is not installed on this instance, so this page has no search field.</p>
+</div>', 0, 100, 0, 0)
+ON DUPLICATE KEY UPDATE
+  bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
+                VALUES(bodytext), bodytext);
 
 UPDATE tt_content SET hidden = 0, deleted = 0 WHERE uid = 9561 AND pid = 35;
 -- Extension pages: one header and one call to action on every page
