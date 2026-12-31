@@ -103,7 +103,7 @@ index ee9a97b4aa2..ed4b8cb7656 100644
      {
          $targetFileExtension = $task->getTargetFileExtension();
 -        $name = $this->generateProcessedFileNameWithoutExtension($task);
-+        $name = $this->generateProcessedFileNameWithoutExtension($task) . '_' . StringUtility::getUniqueId();
++        $name = $task->getConfigurationChecksum() . '_' . StringUtility::getUniqueId();
          return Environment::getPublicPath() . '/typo3temp/' . $name . '.' . ltrim(trim($targetFileExtension), '.');
      }
  

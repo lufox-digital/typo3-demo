@@ -1,5 +1,5 @@
 {
-    "_hash": "476108d3730b2c75c8235fe0175dfdc23519606b38b4f2bf1ead467b0f41efdc",
+    "_hash": "c61793c12d5663dc29152e2375179f19b058d32ad205d8ed445ad28e81cbe545",
     "patches": {
         "b13/ai-label": [
             {
@@ -30,7 +30,7 @@
                 "package": "typo3/cms-core",
                 "description": "Two requests that scale the same image at the same moment shared one temporary file: the first one moved it away, and the second one failed with a TypeError, so the page answered with status 500 (https://github.com/lufox-digital/typo3-demo/issues/654). Remove this patch when typo3/cms-core contains the fix",
                 "url": "patches/typo3-cms-core-parallel-image-processing.patch",
-                "sha256": "67d228ce8d4114a68ea5a07491412929cbbb7b2ac4383731ee9b6bdc59d0086b",
+                "sha256": "8b911edcedce9a8d96ee1f03e14a69fc5f7b9d0aebfb1417da3fb1cc0855293c",
                 "depth": 1,
                 "extra": {
                     "provenance": "root"
