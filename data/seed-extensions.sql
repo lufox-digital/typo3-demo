@@ -3474,7 +3474,7 @@ VALUES (626, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 410, 410, 'html', 'Lufo
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">RTE CKEditor Image</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Blockbilder, Inlinebilder, Lightbox und verlinkte Bilder im Rich-Text-Editor.</p>
-      <a href="/de/extensions/rte-ckeditor-image/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
+      <a href="/de/erweiterungen/rte-ckeditor-image" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
@@ -3484,7 +3484,7 @@ VALUES (626, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 410, 410, 'html', 'Lufo
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">AI Cowriter</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Inhalte mit KI schreiben, überarbeiten und übersetzen, dazu Vorschläge für Seitentitel, SEO- und Social-Media-Texte.</p>
-      <a href="/de/extensions/cowriter/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
+      <a href="/de/erweiterungen/cowriter" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
@@ -3494,7 +3494,7 @@ VALUES (626, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 410, 410, 'html', 'Lufo
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Landingpage-Generator</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Vollständige Landingpages mit Hero, Funktionsübersicht und Handlungsaufrufen per KI erzeugen.</p>
-      <a href="/de/extensions/landing-page/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
+      <a href="/de/erweiterungen/landingpage-generator" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
@@ -3504,7 +3504,7 @@ VALUES (626, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 410, 410, 'html', 'Lufo
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Content Repurpose</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Bestehende Seiten per KI zu Social-Media-Beiträgen, Zusammenfassungen und kanalfertigen Varianten weiterverwerten.</p>
-      <a href="/de/extensions/repurpose/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
+      <a href="/de/erweiterungen/repurpose" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
 </div>
@@ -3518,7 +3518,7 @@ VALUES (626, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 410, 410, 'html', 'Lufo
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">NR LLM</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Eine KI-Konfiguration für alle Erweiterungen: Anbieter, Modelle, Aufgabenvorlagen und ein Backend-Modul dafür.</p>
-      <a href="/de/extensions/nr-llm/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
+      <a href="/de/erweiterungen/nr-llm" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
@@ -3528,7 +3528,7 @@ VALUES (626, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 410, 410, 'html', 'Lufo
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">KI-Chat im Backend</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Ein Chat-Assistent im TYPO3-Backend, der die Website über MCP-Werkzeuge ausliest und bearbeitet.</p>
-      <a href="/de/extensions/ai-agent/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
+      <a href="/de/erweiterungen/ki-chat-agent" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
 </div>
@@ -3542,7 +3542,7 @@ VALUES (626, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 410, 410, 'html', 'Lufo
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Passkeys (Backend)</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Anmeldung ohne Passwort per WebAuthn für Backend-Benutzer, mit Richtlinien je Benutzergruppe.</p>
-      <a href="/de/extensions/passkeys-be/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
+      <a href="/de/erweiterungen/passkeys-backend" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
@@ -3552,7 +3552,7 @@ VALUES (626, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 410, 410, 'html', 'Lufo
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Passkeys (Frontend)</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Passkey-Anmeldung für Website-Benutzer. <a href="/de/anmelden" style="color: var(--lx-brand-blue);">Demo ausprobieren</a>.</p>
-      <a href="/de/extensions/passkeys-fe/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
+      <a href="/de/erweiterungen/passkeys-frontend" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
   <div class="col-md-4">
@@ -3562,7 +3562,7 @@ VALUES (626, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 410, 410, 'html', 'Lufo
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Secrets Vault</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Envelope-Verschlüsselung, Zugriffssteuerung, Schlüsselwechsel und Protokollierung jedes Zugriffs.</p>
-      <a href="/de/extensions/vault/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
+      <a href="/de/erweiterungen/vault" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
 </div>
@@ -3576,7 +3576,7 @@ VALUES (626, 101, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 410, 410, 'html', 'Lufo
         <h6 class="card-title fw-bold mb-0" style="font-size: 1rem;">Temporal Cache</h6>
       </div>
       <p class="card-text text-muted" style="font-size: 1rem;">Der Cache wird automatisch ungültig, sobald zeitgesteuerte Inhalte erscheinen oder ablaufen.</p>
-      <a href="/de/extensions/temporal-cache/" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
+      <a href="/de/erweiterungen/temporal-cache" class="fw-semibold text-decoration-none" style="font-size: 1rem; color: var(--lx-brand-blue);">Ansehen &rarr;</a>
     </div></div>
   </div>
 </div>
@@ -4560,7 +4560,7 @@ INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPo
 VALUES (9223, 9003, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '',
 '<div class="alert alert-light border" role="alert">
   <p class="mb-2"><strong style="color: var(--lx-brand-blue);">That is not on this page.</strong></p>
-  <p class="mb-0" style="font-size: 1rem;">The assistant answers from this page alone, so it declines rather than inventing something. This box is what an editor can put in place of that refusal &mdash; here, two places worth trying: the <a href="/search">site search</a> covers every page, and the <a href="/contact">contact page</a> reaches a person. On your own site this would be whatever actually helps.</p>
+  <p class="mb-0" style="font-size: 1rem;">The assistant answers from this page alone, so it declines rather than inventing something. This box is what an editor can put in place of that refusal &mdash; here, two places worth trying: the <a href="/extensions">overview of the extensions</a> shows what this demo offers, and the <a href="/content-examples/default-title">contact page</a> reaches a person. On your own site this would be whatever actually helps.</p>
 </div>', 99, 400, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
@@ -4747,7 +4747,7 @@ INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent,
 VALUES (9224, 9003, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 9223, 9223, 'html', '',
 '<div class="alert alert-light border" role="alert">
   <p class="mb-2"><strong style="color: var(--lx-brand-blue);">Das steht nicht auf dieser Seite.</strong></p>
-  <p class="mb-0" style="font-size: 1rem;">Der Assistent antwortet ausschließlich aus dieser Seite und lehnt deshalb ab, statt sich etwas auszudenken. Dieser Kasten ist das, was die Redaktion anstelle der Absage zeigen kann &mdash; hier zwei Anlaufstellen: die <a href="/de/suche">Suche</a> erfasst alle Seiten, die <a href="/de/kontakt">Kontaktseite</a> führt zu einem Menschen. Auf Ihrer eigenen Website stünde hier, was tatsächlich weiterhilft.</p>
+  <p class="mb-0" style="font-size: 1rem;">Der Assistent antwortet ausschließlich aus dieser Seite und lehnt deshalb ab, statt sich etwas auszudenken. Dieser Kasten ist das, was die Redaktion anstelle der Absage zeigen kann &mdash; hier zwei Anlaufstellen: die <a href="/de/erweiterungen">Übersicht der Erweiterungen</a> zeigt, was diese Demo bietet, die <a href="/de/kontakt">Kontaktseite</a> führt zu einem Menschen. Auf Ihrer eigenen Website stünde hier, was tatsächlich weiterhilft.</p>
 </div>', 99, 400, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
@@ -5268,13 +5268,16 @@ UPDATE tx_nrllm_user_budget SET max_cost_per_month =  0.5000, is_active = 1, hid
 -- drops it (#397), after which a condition on it fails the whole import.
 UPDATE tt_content SET hidden = 1 WHERE uid = 149 AND pid = 35 AND CType = 'list';
 
-INSERT IGNORE INTO tt_content
+INSERT INTO tt_content
     (uid, pid, tstamp, crdate, CType, header, bodytext, colPos, sorting, hidden, deleted)
 VALUES
     (9561, 35, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '',
 '<div class="alert alert-secondary" role="note">
-  <p class="mb-0">The Indexed Search plugin that used to sit here is not installed on this instance. Search on this demo is answered by the AI search built on nr_llm, not by the core index.</p>
-</div>', 0, 100, 0, 0);
+  <p class="mb-0">The Indexed Search plugin that used to sit here is not installed on this instance, so this page has no search field.</p>
+</div>', 0, 100, 0, 0)
+ON DUPLICATE KEY UPDATE
+  bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
+                VALUES(bodytext), bodytext);
 
 UPDATE tt_content SET hidden = 0, deleted = 0 WHERE uid = 9561 AND pid = 35;
 -- Extension pages: one header and one call to action on every page
