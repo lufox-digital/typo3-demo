@@ -61,6 +61,9 @@ fi
 
 class=$(query "SELECT error_class FROM tx_nrllm_agentrun WHERE uuid = '$run';")
 case "$class" in
+  *CreditExhaustedException)
+    fail 'insufficient_quota: the credit of the provider account is used up.'
+    ;;
   *RateLimitException)
     if [ "$(lines_with "$credit")" -gt "$credit_before" ]; then
       fail 'insufficient_quota: the credit of the provider account is used up.'
