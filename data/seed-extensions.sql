@@ -4560,7 +4560,7 @@ INSERT INTO tt_content (uid, pid, tstamp, crdate, CType, header, bodytext, colPo
 VALUES (9223, 9003, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 'html', '',
 '<div class="alert alert-light border" role="alert">
   <p class="mb-2"><strong style="color: var(--lx-brand-blue);">That is not on this page.</strong></p>
-  <p class="mb-0" style="font-size: 1rem;">The assistant answers from this page alone, so it declines rather than inventing something. This box is what an editor can put in place of that refusal &mdash; here, two places worth trying: the <a href="/content-examples/form-elements/search">site search</a> covers every page, and the <a href="/content-examples/default-title">contact page</a> reaches a person. On your own site this would be whatever actually helps.</p>
+  <p class="mb-0" style="font-size: 1rem;">The assistant answers from this page alone, so it declines rather than inventing something. This box is what an editor can put in place of that refusal &mdash; here, two places worth trying: the <a href="/extensions">overview of the extensions</a> shows what this demo offers, and the <a href="/content-examples/default-title">contact page</a> reaches a person. On your own site this would be whatever actually helps.</p>
 </div>', 99, 400, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
@@ -4747,7 +4747,7 @@ INSERT INTO tt_content (uid, pid, tstamp, crdate, sys_language_uid, l18n_parent,
 VALUES (9224, 9003, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 1, 9223, 9223, 'html', '',
 '<div class="alert alert-light border" role="alert">
   <p class="mb-2"><strong style="color: var(--lx-brand-blue);">Das steht nicht auf dieser Seite.</strong></p>
-  <p class="mb-0" style="font-size: 1rem;">Der Assistent antwortet ausschließlich aus dieser Seite und lehnt deshalb ab, statt sich etwas auszudenken. Dieser Kasten ist das, was die Redaktion anstelle der Absage zeigen kann &mdash; hier zwei Anlaufstellen: die <a href="/de/content-examples/form-elements/search">Suche</a> erfasst alle Seiten, die <a href="/de/kontakt">Kontaktseite</a> führt zu einem Menschen. Auf Ihrer eigenen Website stünde hier, was tatsächlich weiterhilft.</p>
+  <p class="mb-0" style="font-size: 1rem;">Der Assistent antwortet ausschließlich aus dieser Seite und lehnt deshalb ab, statt sich etwas auszudenken. Dieser Kasten ist das, was die Redaktion anstelle der Absage zeigen kann &mdash; hier zwei Anlaufstellen: die <a href="/de/erweiterungen">Übersicht der Erweiterungen</a> zeigt, was diese Demo bietet, die <a href="/de/kontakt">Kontaktseite</a> führt zu einem Menschen. Auf Ihrer eigenen Website stünde hier, was tatsächlich weiterhilft.</p>
 </div>', 99, 400, 0, 0)
 ON DUPLICATE KEY UPDATE
   bodytext = IF(pid = VALUES(pid) AND CType = VALUES(CType) AND header = VALUES(header),
