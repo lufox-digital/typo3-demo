@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5d158c4b487ae8071f2988cadaf0df58",
+    "content-hash": "317c1644461eadd888ec11ea647f37c8",
     "packages": [
         {
             "name": "b13/ai-bots-love-markdown",
@@ -3944,16 +3944,16 @@
         },
         {
             "name": "netresearch/nr-mcp-agent",
-            "version": "v0.40.4",
+            "version": "v0.40.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-mcp-agent.git",
-                "reference": "be88f5f94825b5cf9def0d48dab5e827d7ca64c8"
+                "reference": "584a0fece5e786498d2e6033862e4fb19429e735"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-mcp-agent/zipball/be88f5f94825b5cf9def0d48dab5e827d7ca64c8",
-                "reference": "be88f5f94825b5cf9def0d48dab5e827d7ca64c8",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-mcp-agent/zipball/584a0fece5e786498d2e6033862e4fb19429e735",
+                "reference": "584a0fece5e786498d2e6033862e4fb19429e735",
                 "shasum": ""
             },
             "require": {
@@ -3971,6 +3971,8 @@
                 "phpunit/phpunit": "^10.5 || ^11.0",
                 "typo3/cms-dashboard": "^13.4 || ^14.3",
                 "typo3/cms-fluid-styled-content": "^13.4 || ^14.3",
+                "typo3/cms-info": "^13.4 || ^14.3",
+                "typo3/cms-linkvalidator": "^13.4 || ^14.3",
                 "typo3/cms-seo": "^13.4 || ^14.3",
                 "typo3/cms-workspaces": "^13.4 || ^14.3"
             },
@@ -3978,6 +3980,7 @@
                 "netresearch/nr-vault": "For secure API key storage (^0.16.0 || ^1.1)",
                 "phpoffice/phpspreadsheet": "^3.0 — Required for XLSX upload support",
                 "typo3/cms-dashboard": "For the \"AI Chat\" dashboard widget",
+                "typo3/cms-linkvalidator": "For the number of broken links on the dashboard",
                 "typo3/cms-seo": "For the social-image and SEO-title checks behind the dashboard's page suggestions"
             },
             "type": "typo3-cms-extension",
@@ -4021,8 +4024,8 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-mcp-agent/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-mcp-agent"
             },
-            "time": "2026-12-31T22:37:33+00:00",
-            "published-time": "2026-12-31T22:59:42+00:00"
+            "time": "2027-01-01T08:26:28+00:00",
+            "published-time": "2027-01-01T08:52:37+00:00"
         },
         {
             "name": "netresearch/nr-passkeys-be",
@@ -13085,6 +13088,74 @@
             ],
             "time": "2026-12-15T08:25:04+00:00",
             "published-time": "2026-12-15T08:31:12+00:00"
+        },
+        {
+            "name": "typo3/cms-linkvalidator",
+            "version": "v14.3.14",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/TYPO3-CMS/linkvalidator.git",
+                "reference": "b939e2e62aea521c2fdf544e6ecb82ac17e61e9e"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/TYPO3-CMS/linkvalidator/zipball/b939e2e62aea521c2fdf544e6ecb82ac17e61e9e",
+                "reference": "b939e2e62aea521c2fdf544e6ecb82ac17e61e9e",
+                "shasum": ""
+            },
+            "require": {
+                "typo3/cms-core": "14.3.14"
+            },
+            "conflict": {
+                "typo3/cms": "*"
+            },
+            "suggest": {
+                "typo3/cms-scheduler": "Regular checks of links"
+            },
+            "type": "typo3-cms-framework",
+            "extra": {
+                "typo3/cms": {
+                    "extension-key": "linkvalidator"
+                },
+                "branch-alias": {
+                    "dev-main": "14.3.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "TYPO3\\CMS\\Linkvalidator\\": "Classes/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "TYPO3 Core Team",
+                    "email": "typo3cms@typo3.org",
+                    "role": "Developer"
+                }
+            ],
+            "description": "TYPO3 CMS LinkValidator - Checks for broken links and displays results in the (Info>LinkValidator) backend module.",
+            "homepage": "https://typo3.community/",
+            "support": {
+                "chat": "https://typo3.community/meet/slack/",
+                "docs": "https://docs.typo3.org/c/typo3/cms-linkvalidator/main/en-us/",
+                "forum": "https://talk.typo3.org/",
+                "issues": "https://forge.typo3.org/issues/",
+                "rss": "https://news.typo3.com/rss/",
+                "security": "https://typo3.org/security/",
+                "source": "https://github.com/TYPO3/typo3/"
+            },
+            "funding": [
+                {
+                    "url": "https://typo3.org/membership",
+                    "type": "membership"
+                }
+            ],
+            "time": "2026-12-15T08:25:04+00:00",
+            "published-time": "2026-12-15T08:31:19+00:00"
         },
         {
             "name": "typo3/cms-lowlevel",

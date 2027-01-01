@@ -383,7 +383,8 @@ services:
   #     a deploy does to a container in the middle of a run.
   #   * autotranslate:batch:run translates the items of the Batch Translation
   #     module that are waiting.
-  # They read the provider key as be_user 994 (worker.technicalBeUserUid, written
+  #   * TYPO3's link check asks the linked websites once a week.
+  # The AI tasks read the provider key as be_user 994 (worker.technicalBeUserUid, written
   # by entrypoint.sh). fileadmin is mounted because a vision run reads and scales
   # the image here. `timeout` is well above the 240s time limit of the worker, and
   # the tasks allow overlapping executions, so a deploy that kills this container
