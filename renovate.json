@@ -19,6 +19,14 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["dhi.io/mariadb", "dhi.io/caddy", "/^dhi\\.io\\//"],
       "enabled": false
+    },
+    {
+      "description": "A refresh of composer.lock has no release date, and Composer cannot leave out young versions, so a person checks that every new version is at least three days old and then merges. The status renovate/stability-days would stay pending for good; timestamp-optional keeps it from hiding whether the checks passed.",
+      "matchManagers": ["composer"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "automerge": false,
+      "addLabels": ["deps-no-automerge"]
     }
   ],
   "hostRules": [
