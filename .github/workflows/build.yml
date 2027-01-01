@@ -260,6 +260,9 @@ jobs:
           # No `docker compose pull`: the image under test is in the local store,
           # and `up` fetches db, valkey and caddy, which are not.
           docker compose up -d --wait --timeout 300 || {
+            # Names the process when the start fails with "address already in use".
+            echo "=== Sockets on port 443 ==="
+            sudo ss -atunp 'sport = :443' || true
             echo "=== DB logs ==="
             docker compose logs db
             echo "=== Web logs ==="
