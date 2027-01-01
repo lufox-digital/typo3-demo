@@ -688,8 +688,8 @@ in `docker/web/entrypoint.sh`.
 ## Background AI runs
 
 nr-llm stores a background run and leaves it there. The `scheduler` service runs
-`scheduler:run` once a minute, and four Scheduler tasks (seeded in
-`data/seed-extensions.sql`, step 3g, uids 9001 to 9004) are what it executes:
+`scheduler:run` once a minute, and six Scheduler tasks (seeded in
+`data/seed-extensions.sql`, step 3g) are what it executes:
 
 - `nrllm:agent:work` every minute and `nrllm:agent:reap` every minute. Without
   them a queued run stays queued. They replaced the former `llm-agent-worker`
@@ -699,6 +699,11 @@ nr-llm stores a background run and leaves it there. The `scheduler` service runs
   Batch Translation module.
 - `nrllm:a2a:poll` every minute delivers the push notifications of the A2A server
   role (next section).
+- TYPO3's link check, one task per website, once a week. It checks internal, file
+  and external links and sends no mail. The result stands under **Link Management >
+  Check Links** and as a number in the dashboard widget "Recommended for your
+  website". The external links get a request with the address of the demo in the
+  user agent. The first run starts one hour after the seed created the tasks.
 
 Frequency and the disabled flag can be changed in the Scheduler module; a deploy
 does not reset a changed row. The tasks allow overlapping executions, so a task a

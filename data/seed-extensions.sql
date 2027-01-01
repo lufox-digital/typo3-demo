@@ -146,6 +146,20 @@ UPDATE tt_content
    SET bodytext = REPLACE(bodytext, '</strong></h4>', '</strong></h2>')
  WHERE uid IN (225, 226) AND CType = 'text' AND bodytext LIKE '%</strong></h4>%';
 
+-- tt_content 175 also holds links that lead nowhere: two addresses of an archive
+-- without its host, and a form that sends to a page that is gone. Without an
+-- action the form sends to its own page, and with POST, because TYPO3 answers
+-- 404 to parameters in the address that it does not know.
+UPDATE tt_content
+   SET bodytext = REPLACE(REPLACE(REPLACE(bodytext,
+         '<a href="http://http:///web/20110926020946/http://developer.yahoo.com/yui">developer.yahoo.com/yui</a>',
+         '<a href="https://html.spec.whatwg.org/multipage/">HTML Standard</a>'),
+         '<a href="http://http:///web/20110926020946/http://yuiblog.com/">the YUI Blog</a>',
+         '<a href="https://developer.mozilla.org/en-US/docs/Web/HTML">HTML on MDN Web Docs</a>'),
+         '<form action="/web/20110926020946/http://www.cs.tut.fi/cgi-bin/run/~jkorpela/echo.cgi">',
+         '<form method="post">')
+ WHERE uid = 175 AND CType = 'html' AND bodytext LIKE '%/web/20110926020946/%';
+
 -- 1 on a fresh install: every run of this file leaves the sentinel page 9999
 -- (see "uid band sentinel" below), and data/db.sql.gz does not have it. Read
 -- before this run inserts it; "Graphics instead of the staff photos" uses it.
@@ -2686,6 +2700,37 @@ SELECT IF(EXISTS (SELECT 1 FROM tx_scheduler_task WHERE uid = 9004), NULL, 9004)
      CONCAT('{"start":', UNIX_TIMESTAMP(), ',"end":0,"interval":60,"multiple":true,"cronCmd":"","isNewSingleExecution":false}')
 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM tx_scheduler_task WHERE tasktype = 'nrllm:a2a:poll');
+
+-- TYPO3's link check (EXT:linkvalidator), once a week per website: the editor
+-- sees the number of broken links in the dashboard of nr_mcp_agent and the
+-- list under Link Management > Check Links. The list shows internal, file and
+-- external links; the core checks external ones only where "linktypes" names
+-- them. 70 different external addresses take about 40 seconds (2027-01-01);
+-- leave "external" out when they become more than 100. The recipient of the
+-- report stays empty, so the task sends no mail. The first run is due one hour
+-- after the seed: the stack of a CI run is gone by then and asks no other
+-- website. Found by command and start page, not by uid, as the poll task.
+INSERT INTO tx_scheduler_task
+    (pid, crdate, disable, deleted, description, nextexecution, tasktype, parameters, execution_details,
+     tx_linkvalidator_page, tx_linkvalidator_depth, tx_linkvalidator_languages, tx_linkvalidator_configuration,
+     tx_linkvalidator_email)
+SELECT 0, UNIX_TIMESTAMP(), 0, 0,
+     CONCAT('Checks the internal, file and external links of the website "', site.title, '". Sends no mail.'),
+     UNIX_TIMESTAMP() + 3600, 'TYPO3\\CMS\\Linkvalidator\\Task\\ValidatorTask', '{}',
+     CONCAT('{"start":', UNIX_TIMESTAMP() + 3600, ',"end":0,"interval":604800,"multiple":true,"cronCmd":"","isNewSingleExecution":false}'),
+     site.uid, 999, '',
+     'mod.linkvalidator {
+  linktypes = db,file,external
+  linktypesConfig.external {
+    httpAgentUrl = https://typo3-demo.lufox.de/
+    timeout = 10
+  }
+}',
+     ''
+  FROM (SELECT 1 AS uid, 'Demo Project' AS title UNION ALL SELECT 9300, 'Falkenquell') AS site
+ WHERE NOT EXISTS (SELECT 1 FROM tx_scheduler_task AS task
+                    WHERE task.tasktype = 'TYPO3\\CMS\\Linkvalidator\\Task\\ValidatorTask'
+                      AND task.tx_linkvalidator_page = site.uid);
 
 -- A writing tool ships switched off, and the tool state lives in the database.
 -- IGNORE keeps a decision an admin made in AI > Tools.
@@ -9282,6 +9327,10 @@ SELECT CONCAT('SEED-PROBLEM: tx_scheduler_task ', e.uid, ' ', e.tasktype, ' miss
 UNION ALL
 SELECT 'SEED-PROBLEM: tx_scheduler_task nrllm:a2a:poll missing' FROM DUAL
  WHERE NOT EXISTS (SELECT 1 FROM tx_scheduler_task WHERE tasktype = 'nrllm:a2a:poll')
+UNION ALL
+SELECT CONCAT('SEED-PROBLEM: tx_scheduler_task for the link check of page ', e.page, ' missing') FROM (SELECT 1 AS page UNION ALL SELECT 9300) e
+ WHERE NOT EXISTS (SELECT 1 FROM tx_scheduler_task
+                    WHERE tasktype = 'TYPO3\\CMS\\Linkvalidator\\Task\\ValidatorTask' AND tx_linkvalidator_page = e.page)
 UNION ALL
 SELECT 'SEED-PROBLEM: tx_nrllm_model 90 text-embedding-3-small missing or foreign' FROM DUAL
  WHERE NOT EXISTS (SELECT 1 FROM tx_nrllm_model WHERE uid = 90 AND identifier = 'text-embedding-3-small' AND deleted = 0)
