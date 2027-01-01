@@ -36,6 +36,7 @@ case "$*" in
 esac
 """
 RATE_LIMIT = r"Netresearch\NrLlm\Provider\Exception\ProviderRateLimitException"
+CREDIT_EXHAUSTED = r"Netresearch\NrLlm\Provider\Exception\ProviderCreditExhaustedException"
 
 
 class AiCheckTest(unittest.TestCase):
@@ -74,6 +75,11 @@ class AiCheckTest(unittest.TestCase):
 
     def test_a_used_up_credit_is_named(self) -> None:
         code, output = self.check("failed", RATE_LIMIT, CREDIT)
+        self.assertEqual(1, code)
+        self.assertIn("::error title=AI check::insufficient_quota", output)
+
+    def test_the_class_for_used_up_credit_is_enough(self) -> None:
+        code, output = self.check("failed", CREDIT_EXHAUSTED)
         self.assertEqual(1, code)
         self.assertIn("::error title=AI check::insufficient_quota", output)
 
