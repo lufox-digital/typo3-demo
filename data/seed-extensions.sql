@@ -2732,6 +2732,21 @@ SELECT 0, UNIX_TIMESTAMP(), 0, 0,
                     WHERE task.tasktype = 'TYPO3\\CMS\\Linkvalidator\\Task\\ValidatorTask'
                       AND task.tx_linkvalidator_page = site.uid);
 
+-- TYPO3's integrity check of the redirects, once a day: it marks a redirect
+-- whose source is the address of a page, and one that another redirect always
+-- precedes. The dashboard widget "Check website" of nr_mcp_agent counts the
+-- marks, and the redirects module lists them. The check reads the database
+-- only. Found by its command, not by uid, as the poll task.
+INSERT INTO tx_scheduler_task
+    (pid, crdate, disable, deleted, description, nextexecution, tasktype, parameters, execution_details)
+SELECT 0, UNIX_TIMESTAMP(), 0, 0,
+     'Marks the redirects that conflict with a page or with another redirect.',
+     UNIX_TIMESTAMP(), 'redirects:checkintegrity',
+     '{"arguments":{},"options":[],"optionValues":[]}',
+     CONCAT('{"start":', UNIX_TIMESTAMP(), ',"end":0,"interval":86400,"multiple":true,"cronCmd":"","isNewSingleExecution":false}')
+  FROM DUAL
+ WHERE NOT EXISTS (SELECT 1 FROM tx_scheduler_task WHERE tasktype = 'redirects:checkintegrity');
+
 -- A writing tool ships switched off, and the tool state lives in the database.
 -- IGNORE keeps a decision an admin made in AI > Tools.
 INSERT IGNORE INTO tx_nrllm_tool_state (pid, tool_name, enabled)
@@ -9331,6 +9346,9 @@ UNION ALL
 SELECT CONCAT('SEED-PROBLEM: tx_scheduler_task for the link check of page ', e.page, ' missing') FROM (SELECT 1 AS page UNION ALL SELECT 9300) e
  WHERE NOT EXISTS (SELECT 1 FROM tx_scheduler_task
                     WHERE tasktype = 'TYPO3\\CMS\\Linkvalidator\\Task\\ValidatorTask' AND tx_linkvalidator_page = e.page)
+UNION ALL
+SELECT 'SEED-PROBLEM: tx_scheduler_task redirects:checkintegrity missing' FROM DUAL
+ WHERE NOT EXISTS (SELECT 1 FROM tx_scheduler_task WHERE tasktype = 'redirects:checkintegrity')
 UNION ALL
 SELECT 'SEED-PROBLEM: tx_nrllm_model 90 text-embedding-3-small missing or foreign' FROM DUAL
  WHERE NOT EXISTS (SELECT 1 FROM tx_nrllm_model WHERE uid = 90 AND identifier = 'text-embedding-3-small' AND deleted = 0)

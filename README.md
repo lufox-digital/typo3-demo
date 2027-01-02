@@ -688,7 +688,7 @@ in `docker/web/entrypoint.sh`.
 ## Background AI runs
 
 nr-llm stores a background run and leaves it there. The `scheduler` service runs
-`scheduler:run` once a minute, and six Scheduler tasks (seeded in
+`scheduler:run` once a minute, and seven Scheduler tasks (seeded in
 `data/seed-extensions.sql`, step 3g) are what it executes:
 
 - `nrllm:agent:work` every minute and `nrllm:agent:reap` every minute. Without
@@ -704,6 +704,9 @@ nr-llm stores a background run and leaves it there. The `scheduler` service runs
   Check Links** and as a number in the dashboard widget "Recommended for your
   website". The external links get a request with the address of the demo in the
   user agent. The first run starts one hour after the seed created the tasks.
+- `redirects:checkintegrity` once a day marks the redirects that conflict with a
+  page or with another redirect. The dashboard widget "Check website" shows their
+  number while there is one, and **Redirects** lists them.
 
 Frequency and the disabled flag can be changed in the Scheduler module; a deploy
 does not reset a changed row. The tasks allow overlapping executions, so a task a
