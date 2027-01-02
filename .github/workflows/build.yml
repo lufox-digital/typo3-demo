@@ -254,6 +254,10 @@ jobs:
             echo "FALKENQUELL_BASIC_AUTH_USER=ci"
             # Compose interpolates .env, so a literal dollar is written twice.
             echo "FALKENQUELL_BASIC_AUTH_HASH=${hash//\$/\$\$}"
+            # On some hosted runners a process of the runner ("outbound-proxy")
+            # listens on 127.0.0.2:443. Port 443 on all addresses is then in
+            # use, and Caddy does not start. One address is enough for this job.
+            echo "CADDY_HTTPS_PORT=127.0.0.1:443"
           } >> .env
           echo "127.0.0.1 falkenquell.netresearch.local" | sudo tee -a /etc/hosts
 
