@@ -159,6 +159,16 @@ jobs:
             docker compose exec -T web sh -c \
               'cat var/log/*.log 2>/dev/null | grep -c "Could not list file-based forms"' || true
             q "EXT:form counts" "SELECT (SELECT COUNT(*) FROM form_definition WHERE deleted = 0) database_forms, (SELECT COUNT(*) FROM tt_content WHERE CType = 'form_formframework' AND deleted = 0 AND hidden = 0 AND pi_flexform REGEXP '>[0-9]+:/[^<]*[.]form[.]yaml<') visible_form_elements_on_file_mounts;"
+            # The Scheduler tasks behind two dashboard widgets: the weekly link
+            # check, one task per website, and the daily check of the redirects.
+            # In plain text: times, flags and counts. lastexecution_failure holds
+            # an exception that can name anything, so only failed yes/no is shown.
+            # `running` stays 1 when a deploy killed a run. tx_linkvalidator_link
+            # holds the broken links only, so an empty table after a run without a
+            # failure means that none was found.
+            q "link check and redirect check, last runs" "SELECT uid, SUBSTRING_INDEX(tasktype, '\\\\', -1) task, tx_linkvalidator_page page, disable, deleted, FROM_UNIXTIME(NULLIF(lastexecution_time, 0)) last_run, LENGTH(COALESCE(lastexecution_failure, '')) > 0 failed, LENGTH(COALESCE(serialized_executions, '')) > 0 running, FROM_UNIXTIME(NULLIF(nextexecution, 0)) next_run FROM tx_scheduler_task WHERE tasktype LIKE '%ValidatorTask' OR tasktype = 'redirects:checkintegrity' ORDER BY uid;"
+            q "broken links by type" "SELECT link_type, COUNT(*) broken, FROM_UNIXTIME(MAX(last_check)) newest_check FROM tx_linkvalidator_link GROUP BY link_type;"
+            q "redirects by integrity status" "SELECT integrity_status, COUNT(*) redirects FROM sys_redirect WHERE deleted = 0 GROUP BY integrity_status;"
             # nr_ai_search index state, in plain text: counts only. Since
             # ADR-050 a page or file indexed before its state was recorded is
             # not returned until it is indexed again; the wizard

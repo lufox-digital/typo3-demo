@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "317c1644461eadd888ec11ea647f37c8",
+    "content-hash": "15383ac442cb142f8976a9a8639a3a4f",
     "packages": [
         {
             "name": "b13/ai-bots-love-markdown",
@@ -3240,16 +3240,16 @@
         },
         {
             "name": "netresearch/contexts",
-            "version": "v5.2.0",
+            "version": "v5.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-contexts.git",
-                "reference": "75ac13d87788554a1563c935d90d92c09174d79c"
+                "reference": "ee7a280acc2f56e0d68c851f8186ae2b41d1dfbb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-contexts/zipball/75ac13d87788554a1563c935d90d92c09174d79c",
-                "reference": "75ac13d87788554a1563c935d90d92c09174d79c",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-contexts/zipball/ee7a280acc2f56e0d68c851f8186ae2b41d1dfbb",
+                "reference": "ee7a280acc2f56e0d68c851f8186ae2b41d1dfbb",
                 "shasum": ""
             },
             "require": {
@@ -3270,7 +3270,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "5.2.0",
+                    "version": "5.2.1",
                     "extension-key": "contexts"
                 },
                 "captainhook": {
@@ -3307,8 +3307,8 @@
                 "issues": "https://github.com/lufox-digital/t3x-contexts/issues",
                 "source": "https://github.com/lufox-digital/t3x-contexts"
             },
-            "time": "2026-12-10T12:23:09+00:00",
-            "published-time": "2026-12-10T15:18:59+00:00"
+            "time": "2027-01-01T09:53:54+00:00",
+            "published-time": "2027-01-01T10:11:16+00:00"
         },
         {
             "name": "netresearch/falkenquell-site",
@@ -3944,16 +3944,16 @@
         },
         {
             "name": "netresearch/nr-mcp-agent",
-            "version": "v0.40.5",
+            "version": "v0.40.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-mcp-agent.git",
-                "reference": "584a0fece5e786498d2e6033862e4fb19429e735"
+                "reference": "15f5b93fa2ceac1667bf75020cb5f91c015fd035"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-mcp-agent/zipball/584a0fece5e786498d2e6033862e4fb19429e735",
-                "reference": "584a0fece5e786498d2e6033862e4fb19429e735",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-mcp-agent/zipball/15f5b93fa2ceac1667bf75020cb5f91c015fd035",
+                "reference": "15f5b93fa2ceac1667bf75020cb5f91c015fd035",
                 "shasum": ""
             },
             "require": {
@@ -3971,8 +3971,10 @@
                 "phpunit/phpunit": "^10.5 || ^11.0",
                 "typo3/cms-dashboard": "^13.4 || ^14.3",
                 "typo3/cms-fluid-styled-content": "^13.4 || ^14.3",
+                "typo3/cms-form": "^13.4 || ^14.3",
                 "typo3/cms-info": "^13.4 || ^14.3",
                 "typo3/cms-linkvalidator": "^13.4 || ^14.3",
+                "typo3/cms-redirects": "^13.4 || ^14.3",
                 "typo3/cms-seo": "^13.4 || ^14.3",
                 "typo3/cms-workspaces": "^13.4 || ^14.3"
             },
@@ -3981,6 +3983,7 @@
                 "phpoffice/phpspreadsheet": "^3.0 — Required for XLSX upload support",
                 "typo3/cms-dashboard": "For the \"AI Chat\" dashboard widget",
                 "typo3/cms-linkvalidator": "For the number of broken links on the dashboard",
+                "typo3/cms-redirects": "For the number of conflicting redirects on the dashboard",
                 "typo3/cms-seo": "For the social-image and SEO-title checks behind the dashboard's page suggestions"
             },
             "type": "typo3-cms-extension",
@@ -4024,8 +4027,8 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-mcp-agent/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-mcp-agent"
             },
-            "time": "2027-01-01T08:26:28+00:00",
-            "published-time": "2027-01-01T08:52:37+00:00"
+            "time": "2027-01-01T20:11:15+00:00",
+            "published-time": "2027-01-01T20:31:38+00:00"
         },
         {
             "name": "netresearch/nr-passkeys-be",
@@ -4587,16 +4590,16 @@
         },
         {
             "name": "netresearch/nr-vault",
-            "version": "v1.15.2",
+            "version": "v1.16.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lufox-digital/t3x-nr-vault.git",
-                "reference": "9a048fbfc56dfb3b4e31b43118876dcece3d0f03"
+                "reference": "619ec8297d85defe9bcdb3432e3a9a03df30ae21"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-vault/zipball/9a048fbfc56dfb3b4e31b43118876dcece3d0f03",
-                "reference": "9a048fbfc56dfb3b4e31b43118876dcece3d0f03",
+                "url": "https://api.github.com/repos/lufox-digital/t3x-nr-vault/zipball/619ec8297d85defe9bcdb3432e3a9a03df30ae21",
+                "reference": "619ec8297d85defe9bcdb3432e3a9a03df30ae21",
                 "shasum": ""
             },
             "require": {
@@ -4633,7 +4636,7 @@
                     "Package": {
                         "providesPackages": []
                     },
-                    "version": "1.15.2",
+                    "version": "1.16.1",
                     "web-dir": ".Build/web",
                     "extension-key": "nr_vault"
                 },
@@ -4679,8 +4682,8 @@
                 "issues": "https://github.com/lufox-digital/t3x-nr-vault/issues",
                 "source": "https://github.com/lufox-digital/t3x-nr-vault"
             },
-            "time": "2026-12-31T13:52:22+00:00",
-            "published-time": "2026-12-31T14:30:04+00:00"
+            "time": "2027-01-02T03:45:01+00:00",
+            "published-time": "2027-01-02T04:42:57+00:00"
         },
         {
             "name": "netresearch/rte-ckeditor-image",
